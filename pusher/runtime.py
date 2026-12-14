@@ -1,0 +1,186 @@
+"""Load the native flow encoder and the fused energy calculator once per session."""
+
+import math
+import os
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from functools import cached_property
+from importlib.metadata import version
+from pathlib import Path
+
+import torch
+
+from pusher_model.inference import WEIGHTS_SHA256, flow_numerics, load_flow, load_snapshot_flow
+from pusher_model.joint_flow import JOINT_FORMAT, JointFlow
+from pusher_model.tace_encoder import TACE_SHA256
+from pusher_selector.sample import DEFAULT, load_selector
+from pusher_selector.schedule import STRATEGIES
+
+from . import __version__
+from .artifacts import sha
+from .physics import PROTOCOL, calculator
+
+JOINT = DEFAULT / "pusher-tace-joint.pt"
+DEFAULT_SELECTOR = DEFAULT / "pusher-selector.json"
+JOINT_SHA = "c98bcb37a7d3b4371b74c8127a0297b4c609d40f850d87760d428402a809f8a7"
+SELECTOR_SHA = "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2"
+
+
+def tace_path():
+    return Path(os.environ.get("TACE_CHECKPOINT", "models/TACE-OAM-L.pt"))
+
+
+@dataclass(frozen=True)
+class Config:
+    samples: int = 4
+    seed: int = 13
+    max_sites: int = 48
+    strategy: str | None = None
+    temperature: float = 1.0
+    diversity: float = 1.0
+    generator: str = "flow"
+    checkpoint: Path = JOINT
+    selector: Path | None = None
+    tace: Path = field(default_factory=tace_path)
+    device: str = "auto"
+    threads: int = 2
+
+    def __post_init__(self):
+        if not all(type(x) is int and x >= 1 for x in (self.samples, self.threads, self.max_sites)):
+            raise ValueError("Expected positive integral samples, threads and site cap")
+        if type(self.seed) is not int or not 0 <= self.seed < 2**64:
+            raise ValueError("Seed must be an unsigned 64-bit integer")
+        if (self.strategy is not None and self.strategy not in STRATEGIES) or self.generator not in (
+            "flow",
+            "source",
+            "fixed",
+        ):
+            raise ValueError("Unknown selector strategy or coefficient generator")
+        if not (0 < self.temperature < math.inf and 0 <= self.diversity < math.inf):
+            raise ValueError("Use finite positive temperature and nonnegative diversity")
+
+
+@contextmanager
+def native_backend():
+    """TACEAseCalc sets process-wide acceleration flags during construction."""
+    names = ["TACE_USE_" + k for k in ("OEQ", "CUE", "EQT", "COMPILE")]
+    saved = {k: os.environ.get(k) for k in names}
+    try:
+        os.environ.update(dict.fromkeys(names, "0"))
+        yield
+    finally:
+        for k, value in saved.items():
+            if value is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = value
+
+
+class Session:
+    """One serial run, possibly over many parents. Keep the two TACE backends distinct."""
+
+    def __init__(self, config):
+        self.config = config
+        os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+        torch.set_num_threads(config.threads)
+        name = config.device
+        if name == "auto":
+            name = "cuda" if torch.cuda.is_available() else "cpu"
+        self.device = torch.device(name)
+        if self.device.type not in ("cpu", "cuda"):
+            raise ValueError("Expected device auto, cpu, cuda or cuda:N")
+        if self.device.type == "cuda":
+            if not torch.cuda.is_available():
+                raise RuntimeError("CUDA unavailable")
+            if self.device.index is not None:
+                torch.cuda.set_device(self.device)
+        torch.set_float32_matmul_precision("highest")
+        torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
+
+    @cached_property
+    def calc(self):
+        with native_backend():
+            return calculator(self.config.tace, self.device)
+
+    @cached_property
+    def checkpoint_digest(self):
+        path = Path(self.config.checkpoint)
+        digest = sha(path)
+        if path.resolve() == JOINT.resolve() and digest != JOINT_SHA:
+            raise ValueError("Shipped joint checkpoint digest mismatch")
+        return digest
+
+    @cached_property
+    def strategy(self):
+        if self.config.strategy is not None:
+            return self.config.strategy
+        if self.checkpoint_digest == JOINT_SHA:
+            return "portfolio"
+        state = torch.load(self.config.checkpoint, weights_only=True, map_location="cpu")
+        return "portfolio" if state.get("format") == JOINT_FORMAT else "deterministic"
+
+    @cached_property
+    def model(self):
+        with native_backend(), flow_numerics(self.device):
+            if self.checkpoint_digest == WEIGHTS_SHA256:
+                flow = load_flow(self.config.checkpoint, sha(DEFAULT.parent / "settings.json"), self.device)
+            else:
+                flow = load_snapshot_flow(self.config.checkpoint, self.config.tace, self.device)
+        if self.config.generator != "flow" and not isinstance(flow, JointFlow):
+            raise ValueError("Source and fixed controls require a joint or folded checkpoint")
+        return flow
+
+    @cached_property
+    def selector(self):
+        cfg = self.config
+        model, digest = load_selector(self.strategy, cfg.selector)
+        if (
+            digest
+            and Path(cfg.selector or DEFAULT_SELECTOR).resolve() == DEFAULT_SELECTOR.resolve()
+            and digest != SELECTOR_SHA
+        ):
+            raise ValueError("Shipped selector digest mismatch")
+        return model, digest
+
+    @cached_property
+    def identity(self):
+        cfg = self.config
+        return dict(
+            pusher=__version__,
+            protocol=PROTOCOL,
+            tace_sha256=TACE_SHA256,
+            selector_sha256=self.selector[1],
+            checkpoint_sha256=self.checkpoint_digest,
+            strategy=self.strategy,
+            temperature=cfg.temperature,
+            diversity=cfg.diversity,
+            samples=cfg.samples,
+            max_sites=cfg.max_sites,
+            generator=cfg.generator,
+            runtime=self.runtime,
+        )
+
+    @cached_property
+    def runtime(self):
+        return dict(
+            device=str(self.device),
+            threads=self.config.threads,
+            gpu=torch.cuda.get_device_name(self.device) if self.device.type == "cuda" else None,
+            torch=str(torch.__version__),
+            cuda=torch.version.cuda,
+            packages={
+                p: version(p)
+                for p in (
+                    "numpy",
+                    "scipy",
+                    "ase",
+                    "phonopy",
+                    "pymatgen-core",
+                    "spglib",
+                    "tace",
+                    "e3nn",
+                    "torch-geometric",
+                    "matscipy",
+                )
+            },
+        )

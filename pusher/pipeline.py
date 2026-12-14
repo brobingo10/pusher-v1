@@ -1,0 +1,206 @@
+"""Orchestrate one immutable parent run. Sampling and evaluation share exact coordinates."""
+
+from pathlib import Path
+
+from pusher_model.daughter_physics import geometry_sha256
+from pusher_selector.sample import screened_parent
+
+from .artifacts import bind, exclusive, load, sha
+from .evaluation import measure
+from .physics import POLICY, PROTOCOL, screen_parent
+from .replay import replay
+from .runtime import Config, Session
+from .sampling import sample
+from .structures import import_parent, read_crystal, write_cif
+
+
+def _prepare(source, out, session):
+    folder = out / "parent"
+    if source.is_dir():
+        return import_parent(source, folder)
+    screen = screen_parent(read_crystal(source), session.calc, folder)
+    bind(folder / "replay.json", replay(folder, parent=True))
+    write_cif(folder / "parent.cif", load(folder / "relaxed.json")["geometry"])
+    if screen["decision"] != "qualified":
+        return None, None, screen
+    return screened_parent(folder)
+
+
+def _receipt(out):
+    return dict(
+        plan_sha256=sha(out / "plan.json"),
+        screen_sha256=sha(out / "parent/screen.json"),
+        draws_sha256=sha(out / "draws.json"),
+    )
+
+
+def _read_run(out):
+    if load(out / "receipt.json") != _receipt(out):
+        raise ValueError("Plan, screen or draws changed after sampling")
+    plan = load(out / "plan.json")
+    batch = load(out / "draws.json")
+    if plan["protocol"] != PROTOCOL:
+        raise ValueError("Incompatible physics protocol")
+    if load(out / "parent/protocol.json") != POLICY:
+        raise ValueError("Stored parent protocol changed")
+    if batch["parent_decision"] == "qualified":
+        screened_parent(out / "parent")
+    if batch["draws"]:
+        if len(batch["draws"]) != plan["samples"]:
+            raise ValueError("Missing proposals")
+    return plan, batch
+
+
+def _propose(source, out, session, seed):
+    identity = (
+        {"screen_sha256": sha(source / "screen.json"), "protocol_sha256": sha(source / "protocol.json")}
+        if source.is_dir()
+        else {"structure_sha256": sha(source)}
+    )
+    plan = dict(session.identity, seed=seed, source=identity)
+    path = out / "plan.json"
+    if not path.exists() and any(p.name != ".lock" for p in out.iterdir()):
+        raise ValueError("Use an empty output directory or an existing Pusher run")
+    if not source.is_dir() and session.device.type != "cuda":
+        raise RuntimeError("Screening a raw crystal requires CUDA. Use a screened directory for CPU sampling.")
+    bind(path, plan)
+    if (out / "receipt.json").exists():
+        return _read_run(out)[1]
+    parent, catalog, screen = _prepare(source, out, session)
+    if parent is None:
+        draws, reason = [], screen["reason"]
+    else:
+        draws, reason = sample(session, parent, catalog, seed)
+    for i, draw in enumerate(draws):
+        draw["cif"] = f"draw-{i + 1:03d}.cif"
+        write_cif(out / "proposals" / draw["cif"], draw["geometry"])
+    batch = dict(
+        parent_decision=screen["decision"],
+        condition_sha256=screen.get("condition_sha256"),
+        spectrum_sha256=screen.get("spectrum_sha256"),
+        reason=reason,
+        draws=draws,
+    )
+    bind(out / "draws.json", batch)
+    bind(out / "receipt.json", _receipt(out))
+    return batch
+
+
+def _export(out, summary, *, checking):
+    daughters = []
+    for group in summary["groups"]:
+        if group["decision"] != "qualified":
+            continue
+        i = group["rep"]
+        item = load(out / "evaluation" / str(i) / "relaxed.json")
+        g = item["geometry"]
+        if geometry_sha256(g) != group["geometry_sha256"]:
+            raise ValueError("Relaxed structure changed after evaluation")
+        folder = "stable" if group["strict"] else "tolerance_only"
+        stem = f"{folder}/daughter-{i + 1:03d}"
+        if checking:
+            if load(out / (stem + ".json")) != item:
+                raise ValueError("Exported daughter record changed")
+        else:
+            bind(out / (stem + ".json"), item)
+            write_cif(out / (stem + ".cif"), g)
+        daughters.append(
+            dict(
+                rep=i,
+                members=group["members"],
+                strict=group["strict"],
+                geometry_sha256=group["geometry_sha256"],
+                cif=stem + ".cif",
+                record=stem + ".json",
+                fmax_ev_a=item["fmax_ev_a"],
+                delta_mev_atom=summary["attempts"][i]["relaxed_mev_atom"],
+                minima_thz=group["minima_thz"],
+            )
+        )
+    return daughters
+
+
+def _evaluate(out, session):
+    plan, batch = _read_run(out)
+    folder = out / "evaluation"
+    draws = batch["draws"]
+    if draws:
+        # Do not pin a run to a runtime that cannot start the physical calculation.
+        calc = None if (folder / "summary.json").exists() else session.calc
+        bind(
+            folder / "inputs.json",
+            dict(receipt_sha256=sha(out / "receipt.json"), protocol=PROTOCOL, runtime=session.runtime),
+        )
+        summary = measure(folder, draws, calc)
+    else:
+        summary = dict(protocol=PROTOCOL, attempts=[], groups=[])
+    report = _report(out, plan, batch, summary, checking=False)
+    bind(out / "report.json", report)
+    return report
+
+
+def _report(out, plan, batch, summary, *, checking):
+    draws = batch["draws"]
+    daughters = _export(out, summary, checking=checking)
+    counts = dict(
+        requested=plan["samples"],
+        proposed=len(draws),
+        representatives=len(summary["groups"]),
+        qualified=len(daughters),
+        strict=sum(d["strict"] for d in daughters),
+        qualified_draws=sum(len(d["members"]) for d in daughters),
+        strict_draws=sum(len(d["members"]) for d in daughters if d["strict"]),
+        steps=sum(a["steps"] for a in summary["attempts"]),
+    )
+    return dict(
+        parent_decision=batch["parent_decision"],
+        reason=batch["reason"],
+        counts=counts,
+        receipt_sha256=sha(out / "receipt.json"),
+        daughters=daughters,
+        **summary,
+    )
+
+
+def run_parent(source, out, session, *, seed=None, proposals_only=False):
+    """Reuse a serial Session across parents without sharing schedule history."""
+    source, out = Path(source), Path(out)
+    with exclusive(out):
+        batch = _propose(source, out, session, session.config.seed if seed is None else seed)
+        return batch if proposals_only else _evaluate(out, session)
+
+
+def generate(parent, out, *, config=None, proposals_only=False):
+    """Generate from a CIF, POSCAR or screened directory. Return the on-disk report."""
+    return run_parent(parent, out, Session(config or Config()), proposals_only=proposals_only)
+
+
+def evaluate(out, *, device="auto", threads=2, tace=None):
+    """Finish a proposals-only run, even when the proposals used another device."""
+    out = Path(out)
+    config = Config(device=device, threads=threads, **({"tace": Path(tace)} if tace else {}))
+    with exclusive(out):
+        return _evaluate(out, Session(config))
+
+
+def verify(out):
+    """Recompute physical decisions from raw arrays without a flow or GPU."""
+    out = Path(out)
+    with exclusive(out):
+        plan, batch = _read_run(out)
+        report = load(out / "report.json")
+        if report["receipt_sha256"] != sha(out / "receipt.json"):
+            raise ValueError("Report belongs to another run")
+        if "structure_sha256" in plan["source"]:
+            replay(out / "parent", parent=True)
+        if batch["draws"]:
+            folder = out / "evaluation"
+            if load(folder / "inputs.json")["receipt_sha256"] != report["receipt_sha256"]:
+                raise ValueError("Evaluation belongs to another run")
+            summary = measure(folder, batch["draws"], None, checking=True)
+        else:
+            summary = dict(protocol=PROTOCOL, attempts=[], groups=[])
+        expected = _report(out, plan, batch, summary, checking=True)
+        if expected != report:
+            raise ValueError("Report disagrees with verified representatives")
+        return report

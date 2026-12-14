@@ -1,0 +1,165 @@
+"""Replay the signed forces with independent direct Phonopy solves."""
+
+import numpy as np
+from ase.optimize import BFGS
+
+from . import mesh as ranges
+from .artifacts import load, sha
+from .physics import POLICY, PROTOCOL, atoms, fd, gamma_diagnostic, geometry_sha256
+
+
+def direct_mesh(ph, c):
+    """Full direct solves, with the 16³ mesh embedded as even addresses of the 32³ grid."""
+    n = c["grid"][0]
+    addr = np.indices((n, n, n)).reshape(3, -1).T
+    gamma = ph.run_qpoints([[0.0, 0.0, 0.0]], with_eigenvectors=True)
+    m = np.sqrt(ph.primitive.masses / ph.primitive.masses.sum())
+    basis = (m[:, None, None] * np.eye(3)).reshape(-1, 3)
+    weights = np.sum(abs(basis.T @ gamma.eigenvectors[0]) ** 2, axis=0)
+    rigid = np.argsort(weights)[-3:]
+    if not (np.min(weights[rigid]) > 0.99):
+        raise ValueError("Could not identify three rigid translations in direct replay")
+    all_freq = np.empty((len(addr), len(m) * 3))
+    all_freq[0] = gamma.frequencies[0]
+    all_freq[0, rigid] = np.inf
+    for start in range(1, len(addr), 512):
+        sub = slice(start, start + 512)
+        all_freq[sub] = ph.run_qpoints(addr[sub] / n).frequencies
+    errors = []
+    for receipt, arr in [(c, all_freq), (c["half_mesh"], all_freq[(addr % 2 == 0).all(axis=1)])]:
+        below = arr < POLICY["frequency_floor_thz"]
+        if not (len(arr) == receipt["q_points"]):
+            raise ValueError("Grid size mismatch")
+        if not (int(below.any(axis=1).sum()) == receipt["below_floor_q_points"]):
+            raise ValueError("Unstable point count changed")
+        if not (int(below.sum()) == receipt["below_floor_modes"]):
+            raise ValueError("Unstable mode count changed")
+        errors.append(abs(float(arr.min()) - receipt["minimum_frequency_thz"]))
+    return errors
+
+
+def replay(directory, *, parent=False):
+    rec = load(directory / "relaxed.json")
+    g = rec["geometry"]
+    tag = geometry_sha256(g)
+    receipt = load(directory / ("screen.json" if parent else "verification.json"))
+    full = receipt["decision"] == "qualified"
+    if tag != rec["geometry_sha256"]:
+        raise ValueError(f"Geometry digest mismatch at {directory}")
+    if not receipt["cells"]:
+        if receipt["reason"] == "gamma_translations":
+            diag = receipt["diagnostic"]
+            if not (receipt["decision"] == "inconclusive" and not full):
+                raise ValueError("Unexpected decision for ambiguous translations")
+            again = gamma_diagnostic(rec, directory, diag["force_cell"])
+            for key in ["ifc_sha256", "baseline_sha256"]:
+                if not (again[key] == diag[key]):
+                    raise ValueError("Gamma evidence digest mismatch")
+            np.testing.assert_allclose(again["gamma_thz"], diag["gamma_thz"], atol=1e-9)
+            for c in receipt["completed_cells"]:
+                if not (sha(directory / f"fc{c['force_cell']}" / "raw.npz") == c["ifc_sha256"]):
+                    raise ValueError("IFCs changed for a completed cell")
+        else:
+            if not (receipt["decision"] == "nonconverged" and not rec["converged"]):
+                raise ValueError("Invalid nonconvergence receipt")
+        return None
+    if [c["force_cell"] for c in receipt["cells"]] != POLICY["force_cells"]:
+        raise ValueError("Replay requires both distinct force cells in protocol order")
+    n = len(g["species"])
+    errors = []
+    for c in receipt["cells"]:
+        if [m["grid"] for m in (c["half_mesh"], c)] != [[k] * 3 for k in POLICY["meshes"]]:
+            raise ValueError("Unexpected phonon grid")
+        size = c["force_cell"]
+        d = directory / f"fc{size}"
+        if not (sha(d / "baseline.npz") == c["baseline_sha256"]):
+            raise ValueError("Baseline digest mismatch")
+        if not (sha(d / "raw.npz") == c["ifc_sha256"]):
+            raise ValueError("Signed force digest mismatch")
+        if not (load(d / "identity.json") == dict(geometry_sha256=tag, protocol=PROTOCOL, force_cell=size)):
+            raise ValueError("Force cell identity mismatch")
+        ph = fd._phonon(g, atoms(g).get_masses(), np.eye(3, dtype=int) * size, POLICY)
+        with np.load(d / "raw.npz", allow_pickle=False) as ar:
+            signed = ar["signed_forces_ev_a"]
+            if not (signed.shape == (n, 3, 2, n * size**3, 3)):
+                raise ValueError("Wrong signed force dimensions")
+            if not (np.isfinite(signed).all()):
+                raise ValueError("Nonfinite signed forces")
+            fc = (signed[:, :, 0] - signed[:, :, 1]) / (2 * POLICY["displacement_angstrom"])
+            ph.force_constants = np.ascontiguousarray(fc.transpose(0, 2, 1, 3))
+            ph.symmetrize_force_constants(level=2, show_drift=False)
+            np.testing.assert_allclose(
+                ph.force_constants, ar["compact_fc_conditioned_ev_a2"], rtol=0, atol=1.0e-10
+            )
+        if full:
+            errors.extend(direct_mesh(ph, c))
+        for level in [c, c["half_mesh"]]:
+            q = level["minimum_q_fractional"]
+            solution = ph.run_qpoints([q], with_eigenvectors=True)
+            freq = solution.frequencies[0]
+            if np.max(np.abs(q)) < 1.0e-10:
+                m = np.sqrt(ph.primitive.masses / ph.primitive.masses.sum())
+                T = (m[:, None, None] * np.eye(3)).reshape(3 * n, 3)
+                overlap = np.sum(abs(T.T @ solution.eigenvectors[0]) ** 2, axis=0)
+                freq = np.delete(freq, np.argsort(overlap)[-3:])
+            errors.append(abs(float(np.min(freq)) - level["minimum_frequency_thz"]))
+        with np.load(d / "baseline.npz", allow_pickle=False) as ar:
+            np.testing.assert_array_equal(ar["fractional_coordinates"], g["fractional_coordinates"])
+            np.testing.assert_array_equal(ar["lattice_columns_angstrom"], g["lattice_columns_angstrom"])
+            if not (np.isfinite(ar["forces_ev_a"]).all()):
+                raise ValueError("Nonfinite baseline forces")
+            if not (float(np.linalg.norm(ar["forces_ev_a"], axis=1).max()) == c["max_force_ev_a"]):
+                raise ValueError("Baseline maximum force changed")
+    if not (max(errors) < 2e-5):
+        raise ValueError("Phonon minima disagree by at least 0.00002 THz")
+    decision, reason = ranges.decide(receipt["cells"], "parent" if parent else "target", POLICY)
+    if not ((decision, reason) == (receipt["decision"], receipt["reason"])):
+        raise ValueError("Replayed decision differs from the recorded outcome")
+    return dict(
+        max_delta_thz=max(errors),
+        decision=decision,
+        role="parent" if parent else "target",
+        full_grid=full,
+    )
+
+
+def check_trajectory(start, result, path):
+    """Validate cached state and reconstruct ASE BFGS updates from every saved force."""
+    n = len(start["species"])
+    steps = result["steps"]
+    g = result["geometry"]
+    if any(g[k] != start[k] for k in ("species", "lattice_columns_angstrom")):
+        raise ValueError("Relaxation changed the cell or species")
+    force = np.asarray(result["forces_ev_a"])
+    if (
+        force.shape != (n, 3)
+        or np.linalg.norm(force, axis=1).max() != result["fmax_ev_a"]
+        or result["converged"] != (result["fmax_ev_a"] <= POLICY["relax_fmax_ev_a"])
+    ):
+        raise ValueError("Rebuilt forces and convergence flag disagree")
+    with np.load(path, allow_pickle=False) as tr:
+        positions, forces, energies = tr["positions_angstrom"], tr["forces_ev_a"], tr["energy_ev"]
+    if (
+        positions.shape != forces.shape
+        or positions.shape != (steps + 1, n, 3)
+        or energies.shape != (steps + 1,)
+        or steps > POLICY["steps"]
+        or not all(np.isfinite(a).all() for a in (positions, forces, energies))
+    ):
+        raise ValueError(f"Malformed BFGS trajectory at {path}")
+    original = atoms(start)
+    final = atoms(g)
+    np.testing.assert_allclose(positions[0], original.positions, atol=1e-10, rtol=0)
+    wraps = np.linalg.solve(final.cell.array.T, (positions[-1] - final.positions).T)
+    np.testing.assert_allclose(wraps, np.rint(wraps), atol=1e-10, rtol=0)
+    norms = np.linalg.norm(forces, axis=2).max(axis=1)
+    tol = POLICY["relax_fmax_ev_a"]
+    if np.any(norms[:-1] < tol) or (steps < POLICY["steps"] and norms[-1] >= tol):
+        raise ValueError(f"Unexpected BFGS stopping point at {path}")
+    opt = BFGS(original, logfile=None)
+    for pos, f, expected in zip(positions[:-1], forces[:-1], positions[1:], strict=True):
+        delta, lengths = opt.prepare_step(pos.ravel(), -f.ravel())
+        actual = pos.ravel() + opt.determine_step(delta, lengths)
+        if not np.max(np.abs(actual - expected.ravel())) <= 1.0e-8:
+            raise ValueError(f"BFGS update differs by more than 1e-8 angstrom at {path}")
+    return float(energies[0])

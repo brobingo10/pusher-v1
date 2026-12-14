@@ -1,0 +1,135 @@
+"""Group lower, nonparent endpoints and verify one representative per group."""
+
+import numpy as np
+from tqdm import tqdm
+
+from pusher_model.release_geometry import _Geometries
+
+from .artifacts import bind, sha
+from .artifacts import load as read
+from .physics import PROTOCOL, atoms, qualify, relax
+from .replay import check_trajectory, replay
+
+PARENT_MATCH = dict(
+    ltol=1e-5, stol=0.002, angle_tol=0.001, scale=False, primitive_cell=False, attempt_supercell=False
+)
+
+
+def parent_equivalent(expanded, child):
+    # Compare identical generation cells with no primitive reduction. A relaxed
+    # soft distortion can be smaller than the grouping tolerance for two minima.
+    from pymatgen.analysis.structure_matcher import ElementComparator, StructureMatcher
+    from pymatgen.core import Structure
+
+    def structure(g):
+        return Structure(
+            np.asarray(g["lattice_columns_angstrom"]).T, g["species"], g["fractional_coordinates"]
+        )
+
+    sm = StructureMatcher(comparator=ElementComparator(), **PARENT_MATCH)
+    a, b = structure(expanded), structure(child)
+    return sm.fit(a, b) or sm.fit(b, a)
+
+
+def relax_one(loc, draw, i, calc, matches):
+    parent, g = draw["parent"], draw["geometry"]
+    if any(parent[k] != g[k] for k in ("lattice_columns_angstrom", "species")):
+        raise ValueError(f"Cell or site order changed at {loc}")
+    # Store the reference in the same expanded cell for reproducible resumes.
+    reference = loc / "reference.json"
+    if not reference.exists():
+        bind(reference, dict(parent=parent, energy_ev=float(atoms(parent, calc).get_potential_energy())))
+    ref = read(reference)
+    if ref["parent"] != parent:
+        raise ValueError(f"Changed parent in {loc}")
+    result = relax(g, calc, loc)
+    key = matches.add(result["geometry"], result["geometry_sha256"])
+    scale = 1000 / len(g["species"])
+    delta = (result["energy_ev"] - ref["energy_ev"]) * scale
+    raw = (check_trajectory(g, result, loc / "trajectory.npz") - ref["energy_ev"]) * scale
+    if not result["converged"]:
+        status = "nonconverged"
+    elif parent_equivalent(parent, result["geometry"]):
+        status = "parent_equivalent"
+    elif delta >= 0:
+        status = "not_lower"
+    else:
+        status = "candidate"
+    return dict(
+        draw=i,
+        geometry_sha256=key,
+        relaxed_sha256=sha(loc / "relaxed.json"),
+        sites=len(g["species"]),
+        raw_mev_atom=raw,
+        relaxed_mev_atom=delta,
+        fmax=result["fmax_ev_a"],
+        steps=result["steps"],
+        status=status,
+    )
+
+
+def measure(folder, draws, calc, *, checking=False):
+    matches = _Geometries()
+    attempts, groups = [], []
+    for i, draw in enumerate(tqdm(draws, desc="Fixed-cell relaxation", unit="draw")):
+        loc = folder / str(i)
+        if checking:
+            for name in ("start.json", "relaxed.json", "reference.json", "trajectory.npz"):
+                if not (loc / name).is_file():
+                    raise ValueError(f"Missing relaxation evidence at {loc / name}")
+        attempt = relax_one(loc, draw, i, calc, matches)
+        attempts.append(attempt)
+        print(
+            folder, i, attempt["status"], attempt["steps"], round(attempt["relaxed_mev_atom"], 4), flush=True
+        )
+
+    # One representative per method, parent and distinct minimum, chosen before phonons.
+    for a in sorted(attempts, key=lambda t: t["fmax"]):
+        if a["status"] != "candidate":
+            continue
+        key = a["geometry_sha256"]
+        group = next((g for g in groups if matches.same(key, g["geometry_sha256"])), None)
+        if group is None:
+            loc = folder / str(a["draw"])
+            path = loc / "verification.json"
+            if not checking and not path.exists():
+                bind(path, qualify(read(loc / "relaxed.json"), calc, loc, "target"))
+            evidence = read(path)
+            group = dict(
+                rep=a["draw"],
+                geometry_sha256=key,
+                verification_sha256=sha(path),
+                decision=evidence["decision"],
+                reason=evidence["reason"],
+                members=[],
+            )
+            groups.append(group)
+            print(folder, a["draw"], group["decision"], group["reason"], flush=True)
+        group["members"].append(a["draw"])
+        a["status"] = group["decision"]
+    for group in groups:
+        loc = folder / str(group["rep"])
+        check = replay(loc)
+        if checking:
+            original = read(loc / "replay.json")
+            # Last-bit differences in independent CPU eigensolves are allowed.
+            if check is not None and original is not None:
+                if not 0 <= original["max_delta_thz"] < 2e-5:
+                    raise ValueError("Invalid recorded phonon replay error")
+                check["max_delta_thz"] = original["max_delta_thz"]
+            if check != original:
+                raise ValueError(f"Changed phonon decision at {loc}")
+        else:
+            bind(loc / "replay.json", check)
+        cells = read(loc / "verification.json")["cells"]
+        minima = [level["minimum_frequency_thz"] for cell in cells for level in (cell["half_mesh"], cell)]
+        group.update(
+            minima_thz=minima, strict=group["decision"] == "qualified" and min(minima) >= 0, replay=check
+        )
+    summary = dict(protocol=PROTOCOL, attempts=attempts, groups=groups)
+    if checking:
+        if read(folder / "summary.json") != summary:
+            raise ValueError("Physical summary disagrees with replay")
+    else:
+        bind(folder / "summary.json", summary)
+    return summary

@@ -1,0 +1,32 @@
+{
+  "parents": {
+    "mp-1256": {
+      "proposed": 4,
+      "qualified": 2,
+      "qualified_draws": 3,
+      "representatives": 2,
+      "requested": 4,
+      "steps": 377,
+      "strict": 2,
+      "strict_archive_matches": [
+        2,
+        0
+      ],
+      "strict_draws": 3
+    }
+  },
+  "totals": {
+    "multiple_strict": 1,
+    "parents": 1,
+    "proposed": 4,
+    "qualified": 2,
+    "qualified_draws": 3,
+    "representatives": 2,
+    "requested": 4,
+    "steps": 377,
+    "strict": 2,
+    "strict_archive_matches": 2,
+    "strict_draws": 3,
+    "strict_parents": 1
+  }
+}

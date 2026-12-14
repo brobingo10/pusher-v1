@@ -1,0 +1,1900 @@
+{
+  "checkpoint": "c98bcb37a7d3b4371b74c8127a0297b4c609d40f850d87760d428402a809f8a7",
+  "data": {
+    "counts": {
+      "test": {
+        "multiple_parents": 9,
+        "pairs": 41,
+        "parents": 29
+      },
+      "train": {
+        "multiple_parents": 134,
+        "pairs": 543,
+        "parents": 351
+      },
+      "validation": {
+        "multiple_parents": 13,
+        "pairs": 53,
+        "parents": 34
+      }
+    },
+    "index": "pairs.jsonl",
+    "index_sha256": "29302f979ffbc7cd16db6ad04692f753c0415de0d580b488b725ff840487c125",
+    "manifest_sha256": "dabf43432f77202a8622a087268860bd4d90dbc9843584ef1d112d71a99efc70",
+    "physics": {
+      "backend": "OpenEquivariance",
+      "checkpoint_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+      "conditioning_grid": 8,
+      "convergence_tolerance_thz": 0.02,
+      "displacement_angstrom": 0.01,
+      "fixed_cell": true,
+      "float32": true,
+      "force_cells": [
+        3,
+        4
+      ],
+      "force_tolerance_ev_a": 0.001,
+      "frequency_floor_thz": -0.1,
+      "meshes": [
+        16,
+        32
+      ],
+      "model": "TACE-OAM-L",
+      "nac": false,
+      "prototype": "5f02e11f980bbf17787884ea99cbb42c27fd134b",
+      "relax_fmax_ev_a": 0.0005,
+      "steps": 300,
+      "symprec": 1e-07,
+      "tf32": false,
+      "unit_frequency_factor_thz": 15.633302
+    },
+    "snapshot": "6345bb63e6f7f31c"
+  },
+  "draws": 512,
+  "folded": false,
+  "rows": [
+    {
+      "branch": "path-03/plus",
+      "formula": "ZrBe2",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.0469557046890259,
+          "signed": 1.1167118549346924
+        },
+        "joint": {
+          "amplitude": 0.990825355052948,
+          "signed": 1.0297141075134277
+        },
+        "matched": {
+          "amplitude": 1.074946641921997,
+          "signed": 1.0254758596420288
+        },
+        "shuffled": {
+          "amplitude": 0.9755808711051941,
+          "signed": 1.0183815956115723
+        },
+        "source": {
+          "amplitude": 1.2366044521331787,
+          "signed": 1.3018498420715332
+        }
+      },
+      "parent": "mp-1252",
+      "target_norm": 0.23160827159881592
+    },
+    {
+      "branch": "path-07/plus",
+      "formula": "ZrBe2",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.6062500476837158,
+          "signed": 0.2938356399536133
+        },
+        "joint": {
+          "amplitude": 1.2542424201965332,
+          "signed": 0.6764854192733765
+        },
+        "matched": {
+          "amplitude": 1.3705999851226807,
+          "signed": 0.6758702993392944
+        },
+        "shuffled": {
+          "amplitude": 1.2043170928955078,
+          "signed": 0.6521241664886475
+        },
+        "source": {
+          "amplitude": 0.2608453035354614,
+          "signed": 0.130649596452713
+        }
+      },
+      "parent": "mp-1252",
+      "target_norm": 3.557154917843697e-11
+    },
+    {
+      "branch": "path-04/plus",
+      "formula": "Hg4Pt",
+      "ids": [
+        0,
+        1
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.3548918068408966,
+          "signed": 0.4285794496536255
+        },
+        "joint": {
+          "amplitude": 0.5579406023025513,
+          "signed": 0.57505202293396
+        },
+        "matched": {
+          "amplitude": 0.6460808515548706,
+          "signed": 0.5639588832855225
+        },
+        "shuffled": {
+          "amplitude": 0.5154631733894348,
+          "signed": 0.5478509664535522
+        },
+        "source": {
+          "amplitude": 0.30719447135925293,
+          "signed": 0.44737708568573
+        }
+      },
+      "parent": "mp-936",
+      "target_norm": 0.07036995142698288
+    },
+    {
+      "branch": "path-07/minus",
+      "formula": "TaRu",
+      "ids": [
+        0,
+        1,
+        6
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.5989128351211548,
+          "signed": 0.2856958508491516
+        },
+        "joint": {
+          "amplitude": 0.7576169371604919,
+          "signed": 0.4366951584815979
+        },
+        "matched": {
+          "amplitude": 0.8654859066009521,
+          "signed": 0.426272451877594
+        },
+        "shuffled": {
+          "amplitude": 0.6804444789886475,
+          "signed": 0.381691038608551
+        },
+        "source": {
+          "amplitude": 0.2610682249069214,
+          "signed": 0.128667950630188
+        }
+      },
+      "parent": "mp-1601",
+      "target_norm": 8.27569214328569e-14
+    },
+    {
+      "branch": "path-01/plus",
+      "formula": "B",
+      "ids": [
+        0,
+        27
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.725822925567627,
+          "signed": 0.900949239730835
+        },
+        "joint": {
+          "amplitude": 0.7242436408996582,
+          "signed": 0.9286429286003113
+        },
+        "matched": {
+          "amplitude": 0.7398925423622131,
+          "signed": 0.9366145730018616
+        },
+        "shuffled": {
+          "amplitude": 0.7416574954986572,
+          "signed": 0.9417468309402466
+        },
+        "source": {
+          "amplitude": 0.951229453086853,
+          "signed": 1.074031114578247
+        }
+      },
+      "parent": "mp-632401",
+      "target_norm": 0.17674073576927185
+    },
+    {
+      "branch": "path-00/minus",
+      "formula": "B",
+      "ids": [
+        0,
+        27
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.7494872212409973,
+          "signed": 0.904582142829895
+        },
+        "joint": {
+          "amplitude": 0.735975980758667,
+          "signed": 0.9592306613922119
+        },
+        "matched": {
+          "amplitude": 0.7740124464035034,
+          "signed": 0.9672514796257019
+        },
+        "shuffled": {
+          "amplitude": 0.754815936088562,
+          "signed": 0.9713010787963867
+        },
+        "source": {
+          "amplitude": 1.001579761505127,
+          "signed": 1.1154544353485107
+        }
+      },
+      "parent": "mp-632401",
+      "target_norm": 0.18736331164836884
+    },
+    {
+      "branch": "path-00/minus",
+      "formula": "Rb6C5",
+      "ids": [
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.954162836074829,
+          "signed": 2.1180973052978516
+        },
+        "joint": {
+          "amplitude": 1.3940443992614746,
+          "signed": 1.791976809501648
+        },
+        "matched": {
+          "amplitude": 1.5079143047332764,
+          "signed": 1.7999528646469116
+        },
+        "shuffled": {
+          "amplitude": 1.423994541168213,
+          "signed": 1.792095422744751
+        },
+        "source": {
+          "amplitude": 2.201935052871704,
+          "signed": 2.3119616508483887
+        }
+      },
+      "parent": "mp-33056",
+      "target_norm": 0.6609913110733032
+    },
+    {
+      "branch": "path-01/plus",
+      "formula": "Rb6C5",
+      "ids": [
+        3,
+        4,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.5997883081436157,
+          "signed": 0.29394763708114624
+        },
+        "joint": {
+          "amplitude": 1.1354708671569824,
+          "signed": 0.6303538084030151
+        },
+        "matched": {
+          "amplitude": 1.2649245262145996,
+          "signed": 0.6287832260131836
+        },
+        "shuffled": {
+          "amplitude": 1.0708961486816406,
+          "signed": 0.5854899883270264
+        },
+        "source": {
+          "amplitude": 0.25385546684265137,
+          "signed": 0.127366304397583
+        }
+      },
+      "parent": "mp-33056",
+      "target_norm": 4.470348358154297e-08
+    },
+    {
+      "branch": "path-03/minus",
+      "formula": "CaZn",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.8537198305130005,
+          "signed": 2.1920006275177
+        },
+        "joint": {
+          "amplitude": 1.0415899753570557,
+          "signed": 1.8085790872573853
+        },
+        "matched": {
+          "amplitude": 1.058536171913147,
+          "signed": 1.812300443649292
+        },
+        "shuffled": {
+          "amplitude": 1.046424388885498,
+          "signed": 1.8279544115066528
+        },
+        "source": {
+          "amplitude": 2.209662914276123,
+          "signed": 2.3996689319610596
+        }
+      },
+      "parent": "mp-1095001",
+      "target_norm": 0.7199116945266724
+    },
+    {
+      "branch": "path-08/minus",
+      "formula": "CaZn",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.7950936555862427,
+          "signed": 1.9555938243865967
+        },
+        "joint": {
+          "amplitude": 1.3511278629302979,
+          "signed": 1.6545617580413818
+        },
+        "matched": {
+          "amplitude": 1.4265456199645996,
+          "signed": 1.6626070737838745
+        },
+        "shuffled": {
+          "amplitude": 1.3514193296432495,
+          "signed": 1.671080470085144
+        },
+        "source": {
+          "amplitude": 2.038717269897461,
+          "signed": 2.1573708057403564
+        }
+      },
+      "parent": "mp-1095001",
+      "target_norm": 0.5560958981513977
+    },
+    {
+      "branch": "path-06/plus",
+      "formula": "PmAs3",
+      "ids": [
+        0,
+        2,
+        8
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.4785132110118866,
+          "signed": 0.40732598304748535
+        },
+        "joint": {
+          "amplitude": 0.6083095073699951,
+          "signed": 0.5025301575660706
+        },
+        "matched": {
+          "amplitude": 0.6649240255355835,
+          "signed": 0.49429237842559814
+        },
+        "shuffled": {
+          "amplitude": 0.5894544124603271,
+          "signed": 0.49432337284088135
+        },
+        "source": {
+          "amplitude": 0.34656864404678345,
+          "signed": 0.3829210698604584
+        }
+      },
+      "parent": "mp-1186535",
+      "target_norm": 0.0595339760184288
+    },
+    {
+      "branch": "path-02/minus",
+      "formula": "Ru3W3C2",
+      "ids": [
+        0,
+        2,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.4323749542236328,
+          "signed": 1.5363249778747559
+        },
+        "joint": {
+          "amplitude": 1.019824743270874,
+          "signed": 1.3932993412017822
+        },
+        "matched": {
+          "amplitude": 1.237088918685913,
+          "signed": 1.4169111251831055
+        },
+        "shuffled": {
+          "amplitude": 1.0253562927246094,
+          "signed": 1.398075819015503
+        },
+        "source": {
+          "amplitude": 1.6428617238998413,
+          "signed": 1.71871817111969
+        }
+      },
+      "parent": "mp-1219510",
+      "target_norm": 0.3605321943759918
+    },
+    {
+      "branch": "path-07/plus",
+      "formula": "Ru3W3C2",
+      "ids": [
+        0,
+        2,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.0957746505737305,
+          "signed": 1.2434464693069458
+        },
+        "joint": {
+          "amplitude": 0.7309393286705017,
+          "signed": 1.1604949235916138
+        },
+        "matched": {
+          "amplitude": 0.9459904432296753,
+          "signed": 1.1748827695846558
+        },
+        "shuffled": {
+          "amplitude": 0.7235288023948669,
+          "signed": 1.1659151315689087
+        },
+        "source": {
+          "amplitude": 1.275655746459961,
+          "signed": 1.3920148611068726
+        }
+      },
+      "parent": "mp-1219510",
+      "target_norm": 0.24849122762680054
+    },
+    {
+      "branch": "path-08/minus",
+      "formula": "Ru3W3C2",
+      "ids": [
+        0,
+        2,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.8150900602340698,
+          "signed": 1.9277914762496948
+        },
+        "joint": {
+          "amplitude": 1.6126434803009033,
+          "signed": 1.7766869068145752
+        },
+        "matched": {
+          "amplitude": 1.597488522529602,
+          "signed": 1.7676761150360107
+        },
+        "shuffled": {
+          "amplitude": 1.6248317956924438,
+          "signed": 1.7686556577682495
+        },
+        "source": {
+          "amplitude": 2.037074565887451,
+          "signed": 2.122053623199463
+        }
+      },
+      "parent": "mp-1219510",
+      "target_norm": 0.5446774959564209
+    },
+    {
+      "branch": "path-06/minus",
+      "formula": "Ru3W3C2",
+      "ids": [
+        0,
+        2,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.330488681793213,
+          "signed": 1.569084882736206
+        },
+        "joint": {
+          "amplitude": 0.8629587888717651,
+          "signed": 1.4219450950622559
+        },
+        "matched": {
+          "amplitude": 1.055246353149414,
+          "signed": 1.4414186477661133
+        },
+        "shuffled": {
+          "amplitude": 0.864555299282074,
+          "signed": 1.4341559410095215
+        },
+        "source": {
+          "amplitude": 1.6161693334579468,
+          "signed": 1.7564913034439087
+        }
+      },
+      "parent": "mp-1219510",
+      "target_norm": 0.3763907849788666
+    },
+    {
+      "branch": "path-05/minus",
+      "formula": "Rh",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.672583818435669,
+          "signed": 1.1762230396270752
+        },
+        "joint": {
+          "amplitude": 0.4408358931541443,
+          "signed": 1.0835907459259033
+        },
+        "matched": {
+          "amplitude": 0.3373221158981323,
+          "signed": 1.0707387924194336
+        },
+        "shuffled": {
+          "amplitude": 0.44156163930892944,
+          "signed": 1.0957717895507812
+        },
+        "source": {
+          "amplitude": 1.0901869535446167,
+          "signed": 1.355002760887146
+        }
+      },
+      "parent": "mp-2647000",
+      "target_norm": 0.24318045377731323
+    },
+    {
+      "branch": "path-04/minus",
+      "formula": "HoGa2",
+      "ids": [
+        0,
+        1,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.6863330602645874,
+          "signed": 0.7891716957092285
+        },
+        "joint": {
+          "amplitude": 0.5940644145011902,
+          "signed": 0.7795988321304321
+        },
+        "matched": {
+          "amplitude": 0.6541287899017334,
+          "signed": 0.7786683440208435
+        },
+        "shuffled": {
+          "amplitude": 0.5998141765594482,
+          "signed": 0.7815892696380615
+        },
+        "source": {
+          "amplitude": 0.7768995761871338,
+          "signed": 0.8665890097618103
+        }
+      },
+      "parent": "mp-1256",
+      "target_norm": 0.13256698846817017
+    },
+    {
+      "branch": "path-07/plus",
+      "formula": "HoGa2",
+      "ids": [
+        0,
+        1,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.48656514286994934,
+          "signed": 0.4893566370010376
+        },
+        "joint": {
+          "amplitude": 0.5526506900787354,
+          "signed": 0.5203957557678223
+        },
+        "matched": {
+          "amplitude": 0.4933715760707855,
+          "signed": 0.4931766986846924
+        },
+        "shuffled": {
+          "amplitude": 0.5511903166770935,
+          "signed": 0.5185645818710327
+        },
+        "source": {
+          "amplitude": 0.4389234185218811,
+          "signed": 0.5059729814529419
+        }
+      },
+      "parent": "mp-1256",
+      "target_norm": 0.07612206041812897
+    },
+    {
+      "branch": "path-06/minus",
+      "formula": "HoGa2",
+      "ids": [
+        0,
+        1,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.6036670207977295,
+          "signed": 0.2791129946708679
+        },
+        "joint": {
+          "amplitude": 0.4695724844932556,
+          "signed": 0.277826726436615
+        },
+        "matched": {
+          "amplitude": 0.5529488921165466,
+          "signed": 0.2692541480064392
+        },
+        "shuffled": {
+          "amplitude": 0.42795342206954956,
+          "signed": 0.24712681770324707
+        },
+        "source": {
+          "amplitude": 0.25766411423683167,
+          "signed": 0.12405559420585632
+        }
+      },
+      "parent": "mp-1256",
+      "target_norm": 2.6644622619365066e-10
+    },
+    {
+      "branch": "path-01/plus",
+      "formula": "HfZrCoSb2Rh",
+      "ids": [
+        0,
+        34,
+        129
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.6026490926742554,
+          "signed": 0.2801443934440613
+        },
+        "joint": {
+          "amplitude": 0.7495796084403992,
+          "signed": 0.42931878566741943
+        },
+        "matched": {
+          "amplitude": 0.8704862594604492,
+          "signed": 0.41877079010009766
+        },
+        "shuffled": {
+          "amplitude": 0.6832252144813538,
+          "signed": 0.3818972706794739
+        },
+        "source": {
+          "amplitude": 0.267372727394104,
+          "signed": 0.1286989152431488
+        }
+      },
+      "parent": "mp-1224248",
+      "target_norm": 4.893154681440137e-08
+    },
+    {
+      "branch": "path-00/plus",
+      "formula": "MgCrPbO3",
+      "ids": [
+        0,
+        2,
+        4
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.0181610584259033,
+          "signed": 1.1275348663330078
+        },
+        "joint": {
+          "amplitude": 0.8333219289779663,
+          "signed": 1.0794970989227295
+        },
+        "matched": {
+          "amplitude": 0.9227986335754395,
+          "signed": 1.087098240852356
+        },
+        "shuffled": {
+          "amplitude": 0.8568786978721619,
+          "signed": 1.110747218132019
+        },
+        "source": {
+          "amplitude": 1.1984655857086182,
+          "signed": 1.2911157608032227
+        }
+      },
+      "parent": "mp-2240153",
+      "target_norm": 0.2242462933063507
+    },
+    {
+      "branch": "path-06/minus",
+      "formula": "MgCrPbO3",
+      "ids": [
+        0,
+        2,
+        4
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.0809255838394165,
+          "signed": 1.2191874980926514
+        },
+        "joint": {
+          "amplitude": 0.9701427221298218,
+          "signed": 1.1727526187896729
+        },
+        "matched": {
+          "amplitude": 0.9944301247596741,
+          "signed": 1.18211030960083
+        },
+        "shuffled": {
+          "amplitude": 0.9881379008293152,
+          "signed": 1.17814302444458
+        },
+        "source": {
+          "amplitude": 1.2816927433013916,
+          "signed": 1.3743600845336914
+        }
+      },
+      "parent": "mp-2240153",
+      "target_norm": 0.24624831974506378
+    },
+    {
+      "branch": "path-07/plus",
+      "formula": "MgCrPbO3",
+      "ids": [
+        0,
+        2,
+        4
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.1681692600250244,
+          "signed": 1.258209466934204
+        },
+        "joint": {
+          "amplitude": 0.9859665036201477,
+          "signed": 1.1866981983184814
+        },
+        "matched": {
+          "amplitude": 1.0591747760772705,
+          "signed": 1.2005412578582764
+        },
+        "shuffled": {
+          "amplitude": 1.0060665607452393,
+          "signed": 1.1970816850662231
+        },
+        "source": {
+          "amplitude": 1.3597595691680908,
+          "signed": 1.4371880292892456
+        }
+      },
+      "parent": "mp-2240153",
+      "target_norm": 0.2692161798477173
+    },
+    {
+      "branch": "path-04/minus",
+      "formula": "MgCrPbO3",
+      "ids": [
+        0,
+        2,
+        4
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.6139196157455444,
+          "signed": 0.877170205116272
+        },
+        "joint": {
+          "amplitude": 0.5347657203674316,
+          "signed": 0.8583866357803345
+        },
+        "matched": {
+          "amplitude": 0.54010009765625,
+          "signed": 0.8545049428939819
+        },
+        "shuffled": {
+          "amplitude": 0.5461105704307556,
+          "signed": 0.8755168318748474
+        },
+        "source": {
+          "amplitude": 0.8777879476547241,
+          "signed": 1.0421937704086304
+        }
+      },
+      "parent": "mp-2240153",
+      "target_norm": 0.1727828085422516
+    },
+    {
+      "branch": "path-01/minus",
+      "formula": "Sr2VMoO6",
+      "ids": [
+        0,
+        2,
+        3
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.6138048768043518,
+          "signed": 1.0301899909973145
+        },
+        "joint": {
+          "amplitude": 0.44582563638687134,
+          "signed": 0.9834691286087036
+        },
+        "matched": {
+          "amplitude": 0.4422125220298767,
+          "signed": 0.9751769304275513
+        },
+        "shuffled": {
+          "amplitude": 0.44737088680267334,
+          "signed": 0.9747989177703857
+        },
+        "source": {
+          "amplitude": 0.9450873136520386,
+          "signed": 1.1878355741500854
+        }
+      },
+      "parent": "mp-1218388",
+      "target_norm": 0.19937214255332947
+    },
+    {
+      "branch": "path-02/plus",
+      "formula": "Lu2I2O",
+      "ids": [
+        0,
+        2,
+        7
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.4795799255371094,
+          "signed": 1.602137565612793
+        },
+        "joint": {
+          "amplitude": 1.2223138809204102,
+          "signed": 1.5023400783538818
+        },
+        "matched": {
+          "amplitude": 1.2867646217346191,
+          "signed": 1.4929490089416504
+        },
+        "shuffled": {
+          "amplitude": 1.2547435760498047,
+          "signed": 1.528196930885315
+        },
+        "source": {
+          "amplitude": 1.6838531494140625,
+          "signed": 1.7825936079025269
+        }
+      },
+      "parent": "mp-1210842",
+      "target_norm": 0.3858826756477356
+    },
+    {
+      "branch": "path-06/minus",
+      "formula": "Lu2I2O",
+      "ids": [
+        0,
+        2,
+        7
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.6553164720535278,
+          "signed": 2.0135715007781982
+        },
+        "joint": {
+          "amplitude": 1.4273929595947266,
+          "signed": 1.8930144309997559
+        },
+        "matched": {
+          "amplitude": 1.3805612325668335,
+          "signed": 1.8992316722869873
+        },
+        "shuffled": {
+          "amplitude": 1.441931128501892,
+          "signed": 1.9121627807617188
+        },
+        "source": {
+          "amplitude": 1.9846125841140747,
+          "signed": 2.195549964904785
+        }
+      },
+      "parent": "mp-1210842",
+      "target_norm": 0.5790956020355225
+    },
+    {
+      "branch": "path-09/plus",
+      "formula": "Lu2I2O",
+      "ids": [
+        0,
+        2,
+        7
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.2838215827941895,
+          "signed": 1.35270094871521
+        },
+        "joint": {
+          "amplitude": 1.0793038606643677,
+          "signed": 1.235276699066162
+        },
+        "matched": {
+          "amplitude": 1.144394874572754,
+          "signed": 1.2533541917800903
+        },
+        "shuffled": {
+          "amplitude": 1.110548973083496,
+          "signed": 1.2541413307189941
+        },
+        "source": {
+          "amplitude": 1.4945142269134521,
+          "signed": 1.5539560317993164
+        }
+      },
+      "parent": "mp-1210842",
+      "target_norm": 0.3079913258552551
+    },
+    {
+      "branch": "path-04/minus",
+      "formula": "Li2FeN",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.524258017539978,
+          "signed": 0.5223740339279175
+        },
+        "joint": {
+          "amplitude": 0.480721116065979,
+          "signed": 0.5698902606964111
+        },
+        "matched": {
+          "amplitude": 0.7035383582115173,
+          "signed": 0.5958013534545898
+        },
+        "shuffled": {
+          "amplitude": 0.44318175315856934,
+          "signed": 0.5397143363952637
+        },
+        "source": {
+          "amplitude": 0.5332485437393188,
+          "signed": 0.5871874690055847
+        }
+      },
+      "parent": "mp-1210756",
+      "target_norm": 0.09161534160375595
+    },
+    {
+      "branch": "path-00/from-plus-gamma-minus",
+      "formula": "Ac3Cl",
+      "ids": [
+        0,
+        7,
+        38
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.9992998838424683,
+          "signed": 2.123542070388794
+        },
+        "joint": {
+          "amplitude": 1.7311677932739258,
+          "signed": 2.0435948371887207
+        },
+        "matched": {
+          "amplitude": 1.8592820167541504,
+          "signed": 2.0543155670166016
+        },
+        "shuffled": {
+          "amplitude": 1.7355678081512451,
+          "signed": 2.048663854598999
+        },
+        "source": {
+          "amplitude": 2.248086929321289,
+          "signed": 2.3416197299957275
+        }
+      },
+      "parent": "mp-1183113",
+      "target_norm": 0.682408332824707
+    },
+    {
+      "branch": "path-03/plus",
+      "formula": "Lu5Ga3",
+      "ids": [
+        0,
+        1,
+        35
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.9658393859863281,
+          "signed": 1.1942002773284912
+        },
+        "joint": {
+          "amplitude": 0.6888025403022766,
+          "signed": 1.0690293312072754
+        },
+        "matched": {
+          "amplitude": 0.7771278619766235,
+          "signed": 1.0849295854568481
+        },
+        "shuffled": {
+          "amplitude": 0.6904963850975037,
+          "signed": 1.0845236778259277
+        },
+        "source": {
+          "amplitude": 1.2034460306167603,
+          "signed": 1.3534584045410156
+        }
+      },
+      "parent": "mp-1189223",
+      "target_norm": 0.242111936211586
+    },
+    {
+      "branch": "path-03/minus",
+      "formula": "Rh3Cl4",
+      "ids": [
+        0,
+        41,
+        157
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.1519166231155396,
+          "signed": 1.2514005899429321
+        },
+        "joint": {
+          "amplitude": 0.6859281063079834,
+          "signed": 1.0406135320663452
+        },
+        "matched": {
+          "amplitude": 1.0131866931915283,
+          "signed": 1.113178014755249
+        },
+        "shuffled": {
+          "amplitude": 0.6812511086463928,
+          "signed": 1.0476528406143188
+        },
+        "source": {
+          "amplitude": 1.344980001449585,
+          "signed": 1.4249587059020996
+        }
+      },
+      "parent": "mp-1147675",
+      "target_norm": 0.2633320987224579
+    },
+    {
+      "branch": "path-05/minus",
+      "formula": "Eu2HCl2",
+      "ids": [
+        0,
+        1,
+        14
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.5592898726463318,
+          "signed": 0.29779165983200073
+        },
+        "joint": {
+          "amplitude": 2.09818696975708,
+          "signed": 1.0791223049163818
+        },
+        "matched": {
+          "amplitude": 2.135817289352417,
+          "signed": 1.0789902210235596
+        },
+        "shuffled": {
+          "amplitude": 2.0635221004486084,
+          "signed": 1.0787343978881836
+        },
+        "source": {
+          "amplitude": 0.2170620709657669,
+          "signed": 0.13506770133972168
+        }
+      },
+      "parent": "mp-1206586",
+      "target_norm": 0.00921119749546051
+    },
+    {
+      "branch": "path-04/plus",
+      "formula": "Eu2HCl2",
+      "ids": [
+        0,
+        1,
+        14
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.5466164350509644,
+          "signed": 0.29561471939086914
+        },
+        "joint": {
+          "amplitude": 2.1018691062927246,
+          "signed": 1.087024211883545
+        },
+        "matched": {
+          "amplitude": 2.143381118774414,
+          "signed": 1.087221384048462
+        },
+        "shuffled": {
+          "amplitude": 2.0709986686706543,
+          "signed": 1.0856413841247559
+        },
+        "source": {
+          "amplitude": 0.22090847790241241,
+          "signed": 0.14098888635635376
+        }
+      },
+      "parent": "mp-1206586",
+      "target_norm": 0.011179061606526375
+    },
+    {
+      "branch": "path-00/minus",
+      "formula": "EuTmO3",
+      "ids": [
+        0,
+        1,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.6016054153442383,
+          "signed": 1.9121981859207153
+        },
+        "joint": {
+          "amplitude": 0.8809585571289062,
+          "signed": 1.6291186809539795
+        },
+        "matched": {
+          "amplitude": 0.9827243089675903,
+          "signed": 1.634817123413086
+        },
+        "shuffled": {
+          "amplitude": 0.8939236402511597,
+          "signed": 1.599508285522461
+        },
+        "source": {
+          "amplitude": 1.9397915601730347,
+          "signed": 2.1123147010803223
+        }
+      },
+      "parent": "mp-1184353",
+      "target_norm": 0.5440873503684998
+    },
+    {
+      "branch": "path-04/minus",
+      "formula": "EuTmO3",
+      "ids": [
+        0,
+        1,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.6355650424957275,
+          "signed": 1.9624948501586914
+        },
+        "joint": {
+          "amplitude": 0.8819276094436646,
+          "signed": 1.6719064712524414
+        },
+        "matched": {
+          "amplitude": 0.9671733379364014,
+          "signed": 1.6692947149276733
+        },
+        "shuffled": {
+          "amplitude": 0.8959289193153381,
+          "signed": 1.6912410259246826
+        },
+        "source": {
+          "amplitude": 1.987837314605713,
+          "signed": 2.1672868728637695
+        }
+      },
+      "parent": "mp-1184353",
+      "target_norm": 0.5747642517089844
+    },
+    {
+      "branch": "path-00/plus",
+      "formula": "YbGeAu",
+      "ids": [
+        0,
+        3,
+        12
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.257589340209961,
+          "signed": 1.3600213527679443
+        },
+        "joint": {
+          "amplitude": 0.8411105871200562,
+          "signed": 1.1510313749313354
+        },
+        "matched": {
+          "amplitude": 1.050339698791504,
+          "signed": 1.193987250328064
+        },
+        "shuffled": {
+          "amplitude": 0.8828668594360352,
+          "signed": 1.1694444417953491
+        },
+        "source": {
+          "amplitude": 1.471707820892334,
+          "signed": 1.5500351190567017
+        }
+      },
+      "parent": "mp-1215498",
+      "target_norm": 0.306057870388031
+    },
+    {
+      "branch": "path-04/plus",
+      "formula": "YbGeAu",
+      "ids": [
+        0,
+        3,
+        12
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.181471824645996,
+          "signed": 1.295755386352539
+        },
+        "joint": {
+          "amplitude": 0.8711365461349487,
+          "signed": 1.189682960510254
+        },
+        "matched": {
+          "amplitude": 1.0090489387512207,
+          "signed": 1.192744493484497
+        },
+        "shuffled": {
+          "amplitude": 0.8782466650009155,
+          "signed": 1.1915873289108276
+        },
+        "source": {
+          "amplitude": 1.371533989906311,
+          "signed": 1.455620527267456
+        }
+      },
+      "parent": "mp-1215498",
+      "target_norm": 0.27080515027046204
+    },
+    {
+      "branch": "path-03/minus",
+      "formula": "BaCaMnSnO6",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.7977060079574585,
+          "signed": 1.2914445400238037
+        },
+        "joint": {
+          "amplitude": 0.4894182085990906,
+          "signed": 1.1734482049942017
+        },
+        "matched": {
+          "amplitude": 0.43103718757629395,
+          "signed": 1.173468828201294
+        },
+        "shuffled": {
+          "amplitude": 0.4877862334251404,
+          "signed": 1.188450574874878
+        },
+        "source": {
+          "amplitude": 1.1820242404937744,
+          "signed": 1.4507365226745605
+        }
+      },
+      "parent": "mp-1518884",
+      "target_norm": 0.2689945697784424
+    },
+    {
+      "branch": "path-03/minus",
+      "formula": "LiHO2",
+      "ids": [
+        0,
+        3,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.4886029958724976,
+          "signed": 1.7900795936584473
+        },
+        "joint": {
+          "amplitude": 0.8157132267951965,
+          "signed": 1.4701576232910156
+        },
+        "matched": {
+          "amplitude": 0.9311220049858093,
+          "signed": 1.4916064739227295
+        },
+        "shuffled": {
+          "amplitude": 0.8231205344200134,
+          "signed": 1.444100260734558
+        },
+        "source": {
+          "amplitude": 1.821041464805603,
+          "signed": 1.9960064888000488
+        }
+      },
+      "parent": "mp-632417",
+      "target_norm": 0.48549219965934753
+    },
+    {
+      "branch": "path-01/plus",
+      "formula": "LiHO2",
+      "ids": [
+        0,
+        3,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.6532033681869507,
+          "signed": 1.9710438251495361
+        },
+        "joint": {
+          "amplitude": 0.9543322920799255,
+          "signed": 1.617634654045105
+        },
+        "matched": {
+          "amplitude": 0.9780263900756836,
+          "signed": 1.6252331733703613
+        },
+        "shuffled": {
+          "amplitude": 0.9612772464752197,
+          "signed": 1.6178313493728638
+        },
+        "source": {
+          "amplitude": 1.995395302772522,
+          "signed": 2.1765480041503906
+        }
+      },
+      "parent": "mp-632417",
+      "target_norm": 0.5808483362197876
+    },
+    {
+      "branch": "path-00/minus",
+      "formula": "NaCu5S3",
+      "ids": [
+        0,
+        120,
+        201
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 2.22121000289917,
+          "signed": 2.312203884124756
+        },
+        "joint": {
+          "amplitude": 1.5685291290283203,
+          "signed": 1.9215984344482422
+        },
+        "matched": {
+          "amplitude": 1.7889208793640137,
+          "signed": 1.9724774360656738
+        },
+        "shuffled": {
+          "amplitude": 1.5856938362121582,
+          "signed": 1.950150489807129
+        },
+        "source": {
+          "amplitude": 2.464414358139038,
+          "signed": 2.537933588027954
+        }
+      },
+      "parent": "mp-28317",
+      "target_norm": 0.8434487581253052
+    },
+    {
+      "branch": "path-07/minus",
+      "formula": "Y4Al",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 2.40094256401062,
+          "signed": 2.546440362930298
+        },
+        "joint": {
+          "amplitude": 1.7659533023834229,
+          "signed": 2.1310291290283203
+        },
+        "matched": {
+          "amplitude": 1.8441684246063232,
+          "signed": 2.1289029121398926
+        },
+        "shuffled": {
+          "amplitude": 1.7655867338180542,
+          "signed": 2.1361756324768066
+        },
+        "source": {
+          "amplitude": 2.653217077255249,
+          "signed": 2.752699375152588
+        }
+      },
+      "parent": "mp-1207806",
+      "target_norm": 1.0362123250961304
+    },
+    {
+      "branch": "path-05/plus",
+      "formula": "BiAsO2",
+      "ids": [
+        1,
+        4,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.5735146999359131,
+          "signed": 0.29440444707870483
+        },
+        "joint": {
+          "amplitude": 0.6798155903816223,
+          "signed": 0.3681131601333618
+        },
+        "matched": {
+          "amplitude": 0.709358811378479,
+          "signed": 0.3677191138267517
+        },
+        "shuffled": {
+          "amplitude": 0.6510148048400879,
+          "signed": 0.35159528255462646
+        },
+        "source": {
+          "amplitude": 0.23705072700977325,
+          "signed": 0.13403010368347168
+        }
+      },
+      "parent": "mp-1214200",
+      "target_norm": 0.00545586459338665
+    },
+    {
+      "branch": "path-02/plus",
+      "formula": "Rb3YBr6",
+      "ids": [
+        0,
+        1,
+        5
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.9271245002746582,
+          "signed": 2.1034674644470215
+        },
+        "joint": {
+          "amplitude": 1.2709834575653076,
+          "signed": 1.8101714849472046
+        },
+        "matched": {
+          "amplitude": 1.4331345558166504,
+          "signed": 1.8271809816360474
+        },
+        "shuffled": {
+          "amplitude": 1.301123857498169,
+          "signed": 1.8538180589675903
+        },
+        "source": {
+          "amplitude": 2.1993443965911865,
+          "signed": 2.3160431385040283
+        }
+      },
+      "parent": "mp-1114104",
+      "target_norm": 0.6838113069534302
+    },
+    {
+      "branch": "path-01/minus",
+      "formula": "SmCo3",
+      "ids": [
+        0,
+        4
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.6584333181381226,
+          "signed": 0.3199002146720886
+        },
+        "joint": {
+          "amplitude": 0.33556443452835083,
+          "signed": 0.19525569677352905
+        },
+        "matched": {
+          "amplitude": 0.3816046416759491,
+          "signed": 0.19318944215774536
+        },
+        "shuffled": {
+          "amplitude": 0.29912063479423523,
+          "signed": 0.16830158233642578
+        },
+        "source": {
+          "amplitude": 0.24436625838279724,
+          "signed": 0.12223738431930542
+        }
+      },
+      "parent": "mp-1101053",
+      "target_norm": 2.378352792486993e-10
+    },
+    {
+      "branch": "path-01/minus",
+      "formula": "Sm5Tl3",
+      "ids": [
+        0,
+        87
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.6591721773147583,
+          "signed": 0.3195856213569641
+        },
+        "joint": {
+          "amplitude": 0.8325991630554199,
+          "signed": 0.4539351463317871
+        },
+        "matched": {
+          "amplitude": 0.9015858769416809,
+          "signed": 0.44826310873031616
+        },
+        "shuffled": {
+          "amplitude": 0.7493830323219299,
+          "signed": 0.39158904552459717
+        },
+        "source": {
+          "amplitude": 0.2519066333770752,
+          "signed": 0.1258430778980255
+        }
+      },
+      "parent": "mp-1188446",
+      "target_norm": 1.370426450271467e-12
+    },
+    {
+      "branch": "path-00/plus",
+      "formula": "Ca4Mn2Al2O11",
+      "ids": [
+        0,
+        1,
+        30
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.9010704159736633,
+          "signed": 1.1360514163970947
+        },
+        "joint": {
+          "amplitude": 0.6563201546669006,
+          "signed": 1.0317853689193726
+        },
+        "matched": {
+          "amplitude": 0.7304007411003113,
+          "signed": 1.0349438190460205
+        },
+        "shuffled": {
+          "amplitude": 0.6636083722114563,
+          "signed": 1.0398449897766113
+        },
+        "source": {
+          "amplitude": 1.1526374816894531,
+          "signed": 1.2978193759918213
+        }
+      },
+      "parent": "mp-1247637",
+      "target_norm": 0.2282857745885849
+    },
+    {
+      "branch": "path-02/plus",
+      "formula": "TiAu2",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 2.73386549949646,
+          "signed": 2.8761825561523438
+        },
+        "joint": {
+          "amplitude": 1.7157219648361206,
+          "signed": 2.2277047634124756
+        },
+        "matched": {
+          "amplitude": 2.034898042678833,
+          "signed": 2.263993978500366
+        },
+        "shuffled": {
+          "amplitude": 1.6724931001663208,
+          "signed": 2.285139799118042
+        },
+        "source": {
+          "amplitude": 2.995302438735962,
+          "signed": 3.092010021209717
+        }
+      },
+      "parent": "mp-1172831",
+      "target_norm": 1.466043472290039
+    },
+    {
+      "branch": "path-00/minus",
+      "formula": "TcB4",
+      "ids": [
+        0,
+        69,
+        83
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.6017786264419556,
+          "signed": 0.2939966320991516
+        },
+        "joint": {
+          "amplitude": 0.971381664276123,
+          "signed": 0.5018576383590698
+        },
+        "matched": {
+          "amplitude": 1.009690523147583,
+          "signed": 0.5010648965835571
+        },
+        "shuffled": {
+          "amplitude": 0.9401037096977234,
+          "signed": 0.48670458793640137
+        },
+        "source": {
+          "amplitude": 0.25897544622421265,
+          "signed": 0.13000142574310303
+        }
+      },
+      "parent": "mp-1105617",
+      "target_norm": 8.404371328651905e-06
+    },
+    {
+      "branch": "path-00/plus",
+      "formula": "TcB4",
+      "ids": [
+        0,
+        69,
+        83
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.7436951994895935,
+          "signed": 0.7674154043197632
+        },
+        "joint": {
+          "amplitude": 0.7236177921295166,
+          "signed": 0.73486328125
+        },
+        "matched": {
+          "amplitude": 0.8349757790565491,
+          "signed": 0.7575987577438354
+        },
+        "shuffled": {
+          "amplitude": 0.7273895740509033,
+          "signed": 0.742821216583252
+        },
+        "source": {
+          "amplitude": 0.8658542633056641,
+          "signed": 0.9066120982170105
+        }
+      },
+      "parent": "mp-1105617",
+      "target_norm": 0.14625075459480286
+    },
+    {
+      "branch": "path-01/plus",
+      "formula": "Yb2Ru",
+      "ids": [
+        0,
+        1,
+        4
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 0.849915087223053,
+          "signed": 0.9344491362571716
+        },
+        "joint": {
+          "amplitude": 0.6320056915283203,
+          "signed": 0.8657938241958618
+        },
+        "matched": {
+          "amplitude": 0.7994602918624878,
+          "signed": 0.8946508765220642
+        },
+        "shuffled": {
+          "amplitude": 0.6255491971969604,
+          "signed": 0.8720252513885498
+        },
+        "source": {
+          "amplitude": 0.9850385189056396,
+          "signed": 1.0715038776397705
+        }
+      },
+      "parent": "mp-1215845",
+      "target_norm": 0.17216438055038452
+    },
+    {
+      "branch": "path-01/minus",
+      "formula": "Ba2MgNbInO6",
+      "ids": [
+        0,
+        2,
+        8
+      ],
+      "metrics": {
+        "fixed": {
+          "amplitude": 1.4023922681808472,
+          "signed": 1.4916162490844727
+        },
+        "joint": {
+          "amplitude": 1.0016636848449707,
+          "signed": 1.2902394533157349
+        },
+        "matched": {
+          "amplitude": 1.1941208839416504,
+          "signed": 1.327017068862915
+        },
+        "shuffled": {
+          "amplitude": 1.02796471118927,
+          "signed": 1.3068503141403198
+        },
+        "source": {
+          "amplitude": 1.606567144393921,
+          "signed": 1.6729001998901367
+        }
+      },
+      "parent": "mp-2218010",
+      "target_norm": 0.3448793590068817
+    }
+  ],
+  "scheduled": true,
+  "seed": 177,
+  "summary": {
+    "methods": {
+      "fixed": {
+        "amplitude": {
+          "interval": [
+            -0.32231634771633966,
+            -0.027612892216911603
+          ],
+          "joint_minus": -0.18216467458827823,
+          "mean": 1.1130054642756781
+        },
+        "signed": {
+          "interval": [
+            -0.15048004714589494,
+            0.010345442512748245
+          ],
+          "joint_minus": -0.07237557424049751,
+          "mean": 1.1779860123699788
+        }
+      },
+      "joint": {
+        "amplitude": {
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "joint_minus": 0.0,
+          "mean": 0.9308407896873997
+        },
+        "signed": {
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "joint_minus": 0.0,
+          "mean": 1.1056104381294811
+        }
+      },
+      "matched": {
+        "amplitude": {
+          "interval": [
+            -0.12846105545393977,
+            -0.06881116677952162
+          ],
+          "joint_minus": -0.09808986400272332,
+          "mean": 1.028930653690123
+        },
+        "signed": {
+          "interval": [
+            -0.015558603018814442,
+            -0.0029782319624050034
+          ],
+          "joint_minus": -0.008902699339623543,
+          "mean": 1.1145131374691049
+        }
+      },
+      "shuffled": {
+        "amplitude": {
+          "interval": [
+            0.0011165499760239775,
+            0.020360925914171865
+          ],
+          "joint_minus": 0.010404213824692895,
+          "mean": 0.9204365758627068
+        },
+        "signed": {
+          "interval": [
+            -0.006718932417239626,
+            0.010083114213364951
+          ],
+          "joint_minus": 0.0015695575697749291,
+          "mean": 1.1040408805597064
+        }
+      },
+      "source": {
+        "amplitude": {
+          "interval": [
+            -0.4715319736805909,
+            -0.048172056174599666
+          ],
+          "joint_minus": -0.2663915721224804,
+          "mean": 1.1972323618098801
+        },
+        "signed": {
+          "interval": [
+            -0.2735127362258294,
+            -0.03860733338138637
+          ],
+          "joint_minus": -0.15857606819447345,
+          "mean": 1.2641865063239546
+        }
+      }
+    },
+    "parents": 34,
+    "views": 53
+  },
+  "training_seed": 13
+}

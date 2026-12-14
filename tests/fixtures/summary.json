@@ -1,0 +1,72 @@
+{
+  "attempts": [
+    {
+      "draw": 0,
+      "fmax": 0.0004896610788872691,
+      "geometry_sha256": "84d38bfdbbc83f0c79f65fb903bcfcdcc4a3906c7f9de2223239539b004290f7",
+      "raw_mev_atom": 17.00464884440104,
+      "relaxed_mev_atom": -1.7948150634765625,
+      "relaxed_sha256": "fc8068e5b960d8de1a109275d81156f8d196e1f27b1b9846d8c20e0c0a861025",
+      "sites": 24,
+      "status": "qualified",
+      "steps": 236
+    },
+    {
+      "draw": 1,
+      "fmax": 0.00046115219638484734,
+      "geometry_sha256": "d234dbebb7bb31280dce95d7c4994ce72bd8f0f0e3e0ca08753bea599d9ce003",
+      "raw_mev_atom": 3.2135645548502603,
+      "relaxed_mev_atom": -0.0003178914388020833,
+      "relaxed_sha256": "2ea7bcdbe4b515473d89d348f21ecdbcb0c645fbc57b64ad390a12f1d90a038d",
+      "sites": 6,
+      "status": "parent_equivalent",
+      "steps": 19
+    },
+    {
+      "draw": 2,
+      "fmax": 0.00035003589725512453,
+      "geometry_sha256": "ecdf7b9705501458cb9185160740c24b0008f9937326d41189fc42325a4f87e0",
+      "raw_mev_atom": -0.1644558376736111,
+      "relaxed_mev_atom": -0.8943345811631944,
+      "relaxed_sha256": "3637aa184db44234d5a9a6f8574fef489d05efbd10a8da0f1a7fdee3c78f475f",
+      "sites": 9,
+      "status": "qualified",
+      "steps": 52
+    },
+    {
+      "draw": 3,
+      "fmax": 0.00048725442983688435,
+      "geometry_sha256": "182a381f2b03d1de38effd0633c266ed67403e8b61daae34964ebe1dc8e1fd61",
+      "raw_mev_atom": 12.543678283691406,
+      "relaxed_mev_atom": -1.7954508463541665,
+      "relaxed_sha256": "ac42bc54c876b0ab2c38d7e11ca89b967ae303941489f17c6152b497d143fec4",
+      "sites": 12,
+      "status": "qualified",
+      "steps": 63
+    }
+  ],
+  "groups": [
+    {
+      "decision": "qualified",
+      "geometry_sha256": "ecdf7b9705501458cb9185160740c24b0008f9937326d41189fc42325a4f87e0",
+      "members": [
+        2
+      ],
+      "reason": "harmonically_stable_target",
+      "rep": 2,
+      "verification_sha256": "bb781959b705380b52df47568123b7f4aa617936d64966355b0b974235980ed8"
+    },
+    {
+      "decision": "qualified",
+      "geometry_sha256": "182a381f2b03d1de38effd0633c266ed67403e8b61daae34964ebe1dc8e1fd61",
+      "members": [
+        3,
+        0
+      ],
+      "reason": "harmonically_stable_target",
+      "rep": 3,
+      "verification_sha256": "a6ca06863fb8a4e37a6f96ab7854c4d5f4ea8ff32ef2c7608c6f42e684a33a43"
+    }
+  ],
+  "protocol": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6"
+}

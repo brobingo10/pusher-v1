@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=78"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pusher-crystals"
+version = "1.0.0"
+description = "Generate and verify fixed-cell crystal daughters from unstable phonons"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy==1.26.4",
+    "scipy==1.17.1",
+    "torch==2.10.0",
+    "torch-geometric==2.8.1",
+    "e3nn==0.6.0",
+    "ase==3.29.0",
+    "matscipy==1.1.1",
+    "spglib==2.8.0",
+    "phonopy==4.11.0",
+    "pymatgen-core==2026.12.3",
+    "tqdm==4.70.1",
+    "tace @ https://github.com/xvzemin/tace/archive/81f65a4c188bd09cec8d1419388f7afdcc1b6fd0.tar.gz#sha256=a3158e01313a8649d8be2ee312eb8a40bca051626ee6723b92c3478f149266d2",
+]
+
+[project.optional-dependencies]
+physics = ["openequivariance==0.8.3", "nanobind-backend==1.0.0"]
+
+[project.scripts]
+pusher = "pusher.cli:main"
+
+[tool.setuptools]
+packages = ["pusher", "pusher_model", "pusher_selector", "experiments"]
+py-modules = ["train_joint", "train_tace", "evaluate_joint", "sample_tace"]
+
+[tool.setuptools.package-data]
+pusher_model = ["settings.json", "weights/*.pt", "weights/*.json"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"

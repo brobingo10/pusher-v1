@@ -1,0 +1,257 @@
+"""Fixed-cell Pusher calculations on the pinned TACE-OAM-L potential."""
+
+import hashlib
+import json
+import time
+
+import numpy as np
+import spglib
+from ase import Atoms
+from ase.optimize import BFGS
+
+from pusher_model.daughter_physics import geometry_sha256
+from pusher_model.tace_encoder import TACE_SHA256
+
+from . import force_constants as fd
+from . import mesh as dense
+from .artifacts import bind, load, save, sha
+from .bounded import bounded
+
+WEIGHT = TACE_SHA256
+PROTO = "5f02e11f980bbf17787884ea99cbb42c27fd134b"
+POLICY = dict(
+    model="TACE-OAM-L",
+    checkpoint_sha256=WEIGHT,
+    prototype=PROTO,
+    backend="OpenEquivariance",
+    float32=True,
+    tf32=False,
+    displacement_angstrom=0.01,
+    unit_frequency_factor_thz=15.633302,
+    force_tolerance_ev_a=0.001,
+    frequency_floor_thz=-0.1,
+    convergence_tolerance_thz=0.02,
+    force_cells=[3, 4],
+    meshes=[16, 32],
+    conditioning_grid=8,
+    relax_fmax_ev_a=0.0005,
+    steps=300,
+    symprec=1.0e-7,
+    fixed_cell=True,
+    nac=False,
+)
+PROTOCOL = hashlib.sha256(json.dumps(POLICY, sort_keys=True).encode()).hexdigest()
+
+
+def geometry(atoms):
+    return dict(
+        species=atoms.get_chemical_symbols(),
+        lattice_columns_angstrom=atoms.cell.array.T.tolist(),
+        fractional_coordinates=atoms.get_scaled_positions().tolist(),
+    )
+
+
+def calculator(path, device):
+    import torch
+    from tace.interface.ase import TACEAseCalc
+
+    if sha(path) != WEIGHT:
+        raise RuntimeError("Wrong TACE checkpoint")
+    if device.type != "cuda" or not torch.cuda.is_available():
+        raise RuntimeError("TACE physical verification requires CUDA and OpenEquivariance")
+    torch.cuda.set_device(device.index if device.index is not None else torch.cuda.current_device())
+    torch.set_float32_matmul_precision("highest")
+    torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
+    torch.manual_seed(0)
+    calc = TACEAseCalc(str(path), device="cuda", dtype="float32", enable_oeq=True)
+    from openequivariance import TensorProductConv
+
+    if not any(isinstance(m, TensorProductConv) for m in calc.model.modules()):
+        raise RuntimeError("Expected fused TACE")
+    print("TACE ready", torch.cuda.get_device_name(), calc.implemented_properties, PROTOCOL, flush=True)
+    return bounded(calc)
+
+
+def atoms(g, calc=None):
+    return Atoms(
+        g["species"],
+        cell=np.array(g["lattice_columns_angstrom"]).T,
+        scaled_positions=g["fractional_coordinates"],
+        pbc=True,
+        calculator=calc,
+    )
+
+
+def properties(a):
+    forces = a.get_forces().astype(float)
+    stress = a.get_stress(voigt=False).astype(float)
+    energy = float(a.get_potential_energy())
+    if not (np.isfinite(forces).all() and np.isfinite(stress).all() and np.isfinite(energy)):
+        raise ValueError("Nonfinite E/F/stress")
+    return dict(
+        energy_ev=energy,
+        forces_ev_a=forces.tolist(),
+        stress_tensile_ev_a3=stress.tolist(),
+        fmax_ev_a=float(np.linalg.norm(forces, axis=1).max()),
+    )
+
+
+def symmetry(a):
+    ds = spglib.get_symmetry_dataset((a.cell.array, a.get_scaled_positions(), a.numbers), symprec=1e-2)
+    return dict(number=int(ds.number), symbol=ds.international) if ds else None
+
+
+def relax(g, calc, out):
+    out.mkdir(parents=True, exist_ok=True)
+    bind(out / "start.json", dict(geometry=g, protocol=PROTOCOL))
+    file = out / "relaxed.json"
+    if file.exists():
+        record = load(file)
+        if geometry_sha256(record["geometry"]) != record["geometry_sha256"]:
+            raise ValueError(f"Relaxed geometry digest mismatch at {file}")
+        return record
+    a = atoms(g, calc)
+    opt = BFGS(a, logfile=None)
+    positions = []
+    energies = []
+    forces = []
+    for _ in opt.irun(fmax=POLICY["relax_fmax_ev_a"], steps=POLICY["steps"]):
+        positions.append(a.positions.copy())
+        energies.append(a.get_potential_energy())
+        forces.append(a.get_forces())
+        if not np.isfinite(energies[-1]) or not np.isfinite(forces[-1]).all():
+            raise ValueError("Divergent relaxation")
+    # Re-evaluate after wrapping/rebuilding, exactly as the released coordinates are read.
+    final = geometry(a)
+    calc.reset()
+    b = atoms(final, calc)
+    obs = properties(b)
+    record = dict(
+        geometry=final,
+        geometry_sha256=geometry_sha256(final),
+        masses_amu=b.get_masses().tolist(),
+        steps=opt.nsteps,
+        converged=obs["fmax_ev_a"] <= POLICY["relax_fmax_ev_a"],
+        symmetry=symmetry(b),
+        **obs,
+    )
+    fd._save_npz(
+        out / "trajectory.npz",
+        dict(positions_angstrom=positions, energy_ev=energies, forces_ev_a=forces),
+    )
+    save(file, record)
+    return record
+
+
+def cell(g, calc, work, size, parent):
+    work.mkdir(parents=True, exist_ok=True)
+    tag = geometry_sha256(g)
+    bind(work / "identity.json", dict(geometry_sha256=tag, force_cell=size, protocol=PROTOCOL))
+    measurement = work / "measurement.json"
+    if measurement.exists():
+        saved = load(measurement)
+        if saved["ifc_sha256"] != sha(work / "raw.npz") or saved["baseline_sha256"] != sha(
+            work / "baseline.npz"
+        ):
+            raise ValueError("IFC digest mismatch")
+        return saved
+    start = time.monotonic()
+    masses = atoms(g).get_masses()
+    ph = fd._phonon(g, masses, np.eye(3, dtype=int) * size, POLICY)
+    order = fd._site_order(g, ph)
+    meter = fd._Meter(work, {})
+    base = fd._baseline(g, masses, calc, work / "baseline.npz", meter)
+    raw = fd._signed_ifcs(ph, calc, work, POLICY["displacement_angstrom"], meter)
+    with np.load(raw, allow_pickle=False) as ar:
+        images, blocks = dense._periodic_blocks(ph, ar, POLICY)
+    factor = POLICY["unit_frequency_factor_thz"]
+    _, rigid = dense._gamma(images, blocks, ph.primitive.masses, factor)
+    half, full = [
+        dense._dense_grid(
+            images,
+            blocks,
+            np.full(3, k, dtype=int),
+            rigid,
+            factor,
+            POLICY["frequency_floor_thz"],
+            False,
+        )
+        for k in POLICY["meshes"]
+    ]
+    if parent and size == 3 and full["minimum_frequency_thz"] < POLICY["frequency_floor_thz"]:
+        mesh = fd._mesh(ph, np.full(3, POLICY["conditioning_grid"], dtype=int))
+        fd._parent_outputs(g, masses, base, ph, order, mesh, rigid, work.parent, tag, PROTOCOL)
+    full.update(
+        half_mesh=half,
+        max_force_ev_a=float(np.linalg.norm(base["forces_ev_a"], axis=1).max()),
+        force_cell=size,
+        supercell_sites=len(ph.supercell),
+        ifc_sha256=sha(raw),
+        baseline_sha256=sha(work / "baseline.npz"),
+        seconds=time.monotonic() - start,
+    )
+    save(measurement, full)
+    return full
+
+
+GAMMA_AMBIGUOUS = "Inconclusive Γ translation overlaps or acoustic frequencies"
+
+
+def gamma_diagnostic(rec, out, size):
+    """Preserve evidence for a rejected translation test, without inferring a minimum."""
+    d = out / f"fc{size}"
+    g = rec["geometry"]
+    ph = fd._phonon(g, atoms(g).get_masses(), np.eye(3, dtype=int) * size, POLICY)
+    with np.load(d / "raw.npz", allow_pickle=False) as ar:
+        images, blocks = dense._periodic_blocks(ph, ar, POLICY)
+    w, vec = np.linalg.eigh(dense._direct([[0.0, 0.0, 0.0]], images, blocks)[0])
+    freq = dense._frequencies(w, POLICY["unit_frequency_factor_thz"])
+    projection = dense._translation_projection(
+        dict(masses_amu=ph.primitive.masses, gamma_eigenvectors=vec), len(ph.primitive)
+    )
+    try:
+        dense._gamma_translation_branches(freq, projection)
+    except ValueError as e:
+        if str(e) != GAMMA_AMBIGUOUS:
+            raise
+    else:
+        raise ValueError("Cannot reproduce Γ ambiguity")
+    return dict(
+        force_cell=size,
+        ifc_sha256=sha(d / "raw.npz"),
+        baseline_sha256=sha(d / "baseline.npz"),
+        gamma_thz=freq.tolist(),
+        translation_overlap=np.sum(abs(projection) ** 2, axis=0).tolist(),
+    )
+
+
+def qualify(rec, calc, out, role):
+    if not rec["converged"]:
+        return dict(decision="nonconverged", reason="relaxation", cells=[])
+    cells = []
+    for k in POLICY["force_cells"]:
+        try:
+            cells.append(cell(rec["geometry"], calc, out / f"fc{k}", k, role == "parent"))
+        except ValueError as e:
+            if str(e) != GAMMA_AMBIGUOUS:
+                raise
+            return dict(
+                decision="inconclusive",
+                reason="gamma_translations",
+                cells=[],
+                completed_cells=cells,
+                diagnostic=gamma_diagnostic(rec, out, k),
+            )
+    decision, reason = dense.decide(cells, role, POLICY)
+    return dict(decision=decision, reason=reason, cells=cells)
+
+
+def screen_parent(g, calc, out):
+    """Relax and screen the source cell, retaining exact parent coordinates."""
+    bind(out / "protocol.json", POLICY)
+    rec = relax(g, calc, out)
+    screen = qualify(rec, calc, out, "parent")
+    if screen["decision"] == "qualified":
+        screen.update(condition_sha256=sha(out / "parent.json"), spectrum_sha256=sha(out / "spectrum.npz"))
+    bind(out / "screen.json", screen)
+    return screen

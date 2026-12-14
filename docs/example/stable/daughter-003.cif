@@ -1,0 +1,34 @@
+data_image0
+_chemical_formula_structural       HoGa2HoGa2HoGa2
+_chemical_formula_sum              "Ho3 Ga6"
+_cell_length_a       4.160758595674393
+_cell_length_b       4.160758595674393
+_cell_length_c       11.906055638308706
+_cell_angle_alpha    90.0
+_cell_angle_beta     90.0
+_cell_angle_gamma    120.00000000000001
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Ho  Ho1       1.0  1.4329042701266559e-05  2.3365111391671082e-05  2.540412280538362e-07  1.0000
+  Ga  Ga1       1.0  0.33334862473648597  0.6666927783922328  0.15702081764265138  1.0000
+  Ga  Ga2       1.0  0.6666793116838801  0.33336426703072664  0.17683818443668375  1.0000
+  Ho  Ho2       1.0  1.1313095045223182e-05  2.442099207211612e-05  0.33340728904561884  1.0000
+  Ga  Ga3       1.0  0.333339707312141  0.6666874109516895  0.5124441568033163  1.0000
+  Ga  Ga4       1.0  0.6666801459348264  0.33335619585302884  0.4875717052800781  1.0000
+  Ho  Ho3       1.0  1.372844413445117e-05  2.5598237606022017e-05  0.6666036263654789  1.0000
+  Ga  Ga5       1.0  0.3333482797232883  0.6666919841480142  0.8231620612855053  1.0000
+  Ga  Ga6       1.0  0.6666801329062843  0.33335374951952185  0.8429781515412061  1.0000

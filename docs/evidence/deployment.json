@@ -1,0 +1,13 @@
+{
+  "checks": [
+    {
+      "matched_choices": 52,
+      "matched_coordinates": 52,
+      "plan_sha256": "8c11875bba0164b258c085e46ccfdf08aa9c4e7bb629b753b15e335c641cef26",
+      "seed": 29,
+      "selector_sha256": "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2"
+    }
+  ],
+  "device": "cuda",
+  "strategy": "portfolio"
+}

@@ -1,0 +1,152 @@
+{
+  "independent_force_cells": 184,
+  "methods": {
+    "compact-joint": {
+      "below_floor": 0,
+      "cartesian_below_floor": 0,
+      "cumulative_cartesian": {
+        "1024": 9,
+        "128": 17,
+        "16384": 1,
+        "2048": 7,
+        "256": 14,
+        "4096": 2,
+        "512": 11,
+        "8192": 1
+      },
+      "lowest_thz": -0.051030921222336344,
+      "negative_both": 4,
+      "negative_irregular": 0,
+      "parents": 7,
+      "retained": 7,
+      "strict": 17
+    },
+    "deterministic-joint": {
+      "below_floor": 0,
+      "cartesian_below_floor": 0,
+      "cumulative_cartesian": {
+        "1024": 17,
+        "128": 21,
+        "16384": 1,
+        "2048": 8,
+        "256": 20,
+        "4096": 4,
+        "512": 19,
+        "8192": 2
+      },
+      "lowest_thz": -0.037848737420399105,
+      "negative_both": 1,
+      "negative_irregular": 0,
+      "parents": 10,
+      "retained": 16,
+      "strict": 21
+    },
+    "independent-joint": {
+      "below_floor": 0,
+      "cartesian_below_floor": 0,
+      "cumulative_cartesian": {
+        "1024": 6,
+        "128": 13,
+        "16384": 1,
+        "2048": 5,
+        "256": 11,
+        "4096": 1,
+        "512": 7,
+        "8192": 1
+      },
+      "lowest_thz": -0.04760266778779549,
+      "negative_both": 4,
+      "negative_irregular": 0,
+      "parents": 4,
+      "retained": 5,
+      "strict": 13
+    },
+    "learned-joint": {
+      "below_floor": 0,
+      "cartesian_below_floor": 0,
+      "cumulative_cartesian": {
+        "1024": 12,
+        "128": 22,
+        "16384": 0,
+        "2048": 8,
+        "256": 20,
+        "4096": 0,
+        "512": 15,
+        "8192": 0
+      },
+      "lowest_thz": -0.06007291123010935,
+      "negative_both": 4,
+      "negative_irregular": 0,
+      "parents": 4,
+      "retained": 11,
+      "strict": 22
+    },
+    "portfolio-joint": {
+      "below_floor": 0,
+      "cartesian_below_floor": 0,
+      "cumulative_cartesian": {
+        "1024": 13,
+        "128": 22,
+        "16384": 2,
+        "2048": 8,
+        "256": 20,
+        "4096": 4,
+        "512": 15,
+        "8192": 2
+      },
+      "lowest_thz": -0.06353976275636476,
+      "negative_both": 3,
+      "negative_irregular": 0,
+      "parents": 8,
+      "retained": 11,
+      "strict": 22
+    },
+    "primary8-joint": {
+      "below_floor": 0,
+      "cartesian_below_floor": 0,
+      "cumulative_cartesian": {
+        "1024": 12,
+        "128": 18,
+        "16384": 2,
+        "2048": 9,
+        "256": 16,
+        "4096": 5,
+        "512": 12,
+        "8192": 3
+      },
+      "lowest_thz": -0.04200099669110438,
+      "negative_both": 2,
+      "negative_irregular": 0,
+      "parents": 8,
+      "retained": 11,
+      "strict": 18
+    },
+    "unlearned-joint": {
+      "below_floor": 0,
+      "cartesian_below_floor": 0,
+      "cumulative_cartesian": {
+        "1024": 12,
+        "128": 18,
+        "16384": 1,
+        "2048": 8,
+        "256": 15,
+        "4096": 5,
+        "512": 13,
+        "8192": 2
+      },
+      "lowest_thz": -0.08228634525922712,
+      "negative_both": 3,
+      "negative_irregular": 0,
+      "parents": 7,
+      "retained": 11,
+      "strict": 18
+    }
+  },
+  "native_comparison": {
+    "max_error_thz": 1.4919624563569656e-11,
+    "reference_sha256": "da0650c728c2b7b9b747da34fb251aac4429c3a41e236fe1a4c710e45430a7f6",
+    "rows": 131
+  },
+  "table_sha256": "5938efab3793c8e49c9495e84aef8eb1fc70e6c32ad7228da62e3235be980a1b",
+  "verified_sha256": "452714b973ea32c124a4ab037ef95533126d7b119b4bc34bb47efea0d613e22b"
+}

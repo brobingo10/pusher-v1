@@ -1,0 +1,17 @@
+{
+  "training_probes": 7769,
+  "training_pairs_without_signed_scan": 73,
+  "train": {
+    "pairs": 592,
+    "recursive_joint_views": 130,
+    "recursive_folded_views": 129
+  },
+  "validation": {
+    "pairs": 53,
+    "recursive_joint_views": 0,
+    "recursive_folded_views": 0
+  },
+  "snapshot": "2e992f395f43cb1b",
+  "target_scope": "all",
+  "test_metadata_rows": 41
+}

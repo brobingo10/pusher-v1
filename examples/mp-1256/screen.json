@@ -1,0 +1,136 @@
+{
+  "cells": [
+    {
+      "all_signed_frequencies_sha256": "2f6d4f3b68c272f6c549035b5700ab1bf1824ac4b01726802e63ec53aa4e4d4d",
+      "baseline_sha256": "bdec55906e52d1da6ff6e357de155f1555317b23e2e307a042610aa4b42592f1",
+      "below_floor_modes": 2485,
+      "below_floor_q_points": 2485,
+      "force_cell": 3,
+      "gamma_translation_branches": [
+        1,
+        2,
+        3
+      ],
+      "grid": [
+        32,
+        32,
+        32
+      ],
+      "half_mesh": {
+        "all_signed_frequencies_sha256": "09e1752b4f344a154d43bcad7ee745e53f4343e3e9fab3b0a5d1dcd25ddc78ea",
+        "below_floor_modes": 327,
+        "below_floor_q_points": 327,
+        "gamma_translation_branches": [
+          1,
+          2,
+          3
+        ],
+        "grid": [
+          16,
+          16,
+          16
+        ],
+        "minimum_branch": 0,
+        "minimum_frequency_thz": -1.2629111347429276,
+        "minimum_q_address": [
+          0,
+          0,
+          8
+        ],
+        "minimum_q_fractional": [
+          0.0,
+          0.0,
+          -0.5
+        ],
+        "q_points": 4096,
+        "retained_modes": 36861
+      },
+      "ifc_sha256": "83eeeb65e77fe5c5beae6d7f34765d806e8c92cf44686e79a73e0a3ea0c9b48e",
+      "max_force_ev_a": 2.222475030542065e-06,
+      "minimum_branch": 0,
+      "minimum_frequency_thz": -1.2629111347429276,
+      "minimum_q_address": [
+        0,
+        0,
+        16
+      ],
+      "minimum_q_fractional": [
+        0.0,
+        0.0,
+        -0.5
+      ],
+      "q_points": 32768,
+      "retained_modes": 294909,
+      "seconds": 0.9777717078104615,
+      "supercell_sites": 81
+    },
+    {
+      "all_signed_frequencies_sha256": "52a09534c84470f6503532783a17e259b6ede49b84235ddafffb778f2e300459",
+      "baseline_sha256": "5a6f97d293ed1826a96991817d6c9150cce7d06f096180eaf295f259f9909731",
+      "below_floor_modes": 2594,
+      "below_floor_q_points": 2594,
+      "force_cell": 4,
+      "gamma_translation_branches": [
+        1,
+        2,
+        3
+      ],
+      "grid": [
+        32,
+        32,
+        32
+      ],
+      "half_mesh": {
+        "all_signed_frequencies_sha256": "f9ce05a4f878bfd470fcb909c7bac0eaab0d984f508f753aa6c65f91286569ad",
+        "below_floor_modes": 336,
+        "below_floor_q_points": 336,
+        "gamma_translation_branches": [
+          1,
+          2,
+          3
+        ],
+        "grid": [
+          16,
+          16,
+          16
+        ],
+        "minimum_branch": 0,
+        "minimum_frequency_thz": -1.18833133701273,
+        "minimum_q_address": [
+          0,
+          0,
+          4
+        ],
+        "minimum_q_fractional": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "q_points": 4096,
+        "retained_modes": 36861
+      },
+      "ifc_sha256": "3285cbcd4e319684a6b288f192e9a86c1c9f1b359ffb7110c11d07636a99466b",
+      "max_force_ev_a": 2.2230292398642184e-06,
+      "minimum_branch": 0,
+      "minimum_frequency_thz": -1.18833133701273,
+      "minimum_q_address": [
+        0,
+        0,
+        8
+      ],
+      "minimum_q_fractional": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "q_points": 32768,
+      "retained_modes": 294909,
+      "seconds": 0.9835821073502302,
+      "supercell_sites": 192
+    }
+  ],
+  "condition_sha256": "049af83621b79d971a5773075fe3565b81cb15e827df76cb03f6f407dc32dc5e",
+  "decision": "qualified",
+  "reason": "stationary_saddle",
+  "spectrum_sha256": "036e0750c368efff81a7419b26d89265d3ea880d26c641517c083668057527d7"
+}

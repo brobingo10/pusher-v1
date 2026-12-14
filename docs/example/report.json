@@ -1,0 +1,150 @@
+{
+  "attempts": [
+    {
+      "draw": 0,
+      "fmax": 0.0004577892331356298,
+      "geometry_sha256": "3a38db6e9ddca3cbcc7517b0d07ef89766da7649309026c4e58345f444f1e9ff",
+      "raw_mev_atom": 17.00433095296224,
+      "relaxed_mev_atom": -1.7951329549153645,
+      "relaxed_sha256": "af2395700d7ac6cdf1269984d8fe13d66023cc2b0e4694cada713f77b2cab0d3",
+      "sites": 24,
+      "status": "qualified",
+      "steps": 128
+    },
+    {
+      "draw": 1,
+      "fmax": 0.000461280317510298,
+      "geometry_sha256": "08fead1fe5411042e56362aa274bc6938ffe042bbc01ebd6c674913041ce4f82",
+      "raw_mev_atom": 3.2142003377278643,
+      "relaxed_mev_atom": 0.0,
+      "relaxed_sha256": "62102a7e7d2b657e5e54a8589b071806fa11518e1f024f4be853363b7eb61c8f",
+      "sites": 6,
+      "status": "parent_equivalent",
+      "steps": 19
+    },
+    {
+      "draw": 2,
+      "fmax": 0.00035499146788087085,
+      "geometry_sha256": "f0ad4ccc7792cf1a6675b3de6e75f6f3128f11ad9be24a42a6158dd03e67f545",
+      "raw_mev_atom": -0.1644558376736111,
+      "relaxed_mev_atom": -0.8939107259114584,
+      "relaxed_sha256": "4fb32bbc46722d846d8948bea163c0fd321640045422252f0d9bb3270ab97560",
+      "sites": 9,
+      "status": "qualified",
+      "steps": 52
+    },
+    {
+      "draw": 3,
+      "fmax": 0.0004438656008273791,
+      "geometry_sha256": "63c60e0d6f7ffd635961d1b458faa71d9bbe064a1340573a6e8ab7653a755b4e",
+      "raw_mev_atom": 12.543042500813801,
+      "relaxed_mev_atom": -1.7954508463541665,
+      "relaxed_sha256": "1844e59041e72a208cd584422cc601937b98cd8fc2853a862e46283c8d72ae23",
+      "sites": 12,
+      "status": "qualified",
+      "steps": 63
+    }
+  ],
+  "counts": {
+    "proposed": 4,
+    "qualified": 2,
+    "qualified_draws": 3,
+    "representatives": 2,
+    "requested": 4,
+    "steps": 262,
+    "strict": 2,
+    "strict_draws": 3
+  },
+  "daughters": [
+    {
+      "cif": "stable/daughter-003.cif",
+      "delta_mev_atom": -0.8939107259114584,
+      "fmax_ev_a": 0.00035499146788087085,
+      "geometry_sha256": "f0ad4ccc7792cf1a6675b3de6e75f6f3128f11ad9be24a42a6158dd03e67f545",
+      "members": [
+        2
+      ],
+      "minima_thz": [
+        0.15163729890735983,
+        0.0758025620744568,
+        0.15160999653032398,
+        0.07577083541158437
+      ],
+      "record": "stable/daughter-003.json",
+      "rep": 2,
+      "strict": true
+    },
+    {
+      "cif": "stable/daughter-004.cif",
+      "delta_mev_atom": -1.7954508463541665,
+      "fmax_ev_a": 0.0004438656008273791,
+      "geometry_sha256": "63c60e0d6f7ffd635961d1b458faa71d9bbe064a1340573a6e8ab7653a755b4e",
+      "members": [
+        3,
+        0
+      ],
+      "minima_thz": [
+        0.11507058089508557,
+        0.05749334894444382,
+        0.11488759824798846,
+        0.057303302260277536
+      ],
+      "record": "stable/daughter-004.json",
+      "rep": 3,
+      "strict": true
+    }
+  ],
+  "groups": [
+    {
+      "decision": "qualified",
+      "geometry_sha256": "f0ad4ccc7792cf1a6675b3de6e75f6f3128f11ad9be24a42a6158dd03e67f545",
+      "members": [
+        2
+      ],
+      "minima_thz": [
+        0.15163729890735983,
+        0.0758025620744568,
+        0.15160999653032398,
+        0.07577083541158437
+      ],
+      "reason": "harmonically_stable_target",
+      "rep": 2,
+      "replay": {
+        "decision": "qualified",
+        "full_grid": true,
+        "max_delta_thz": 7.249756350802272e-14,
+        "role": "target"
+      },
+      "strict": true,
+      "verification_sha256": "4b8b934c40321756187ac911f733be8912ac2e6d1e88584a0f901e692a34bb1c"
+    },
+    {
+      "decision": "qualified",
+      "geometry_sha256": "63c60e0d6f7ffd635961d1b458faa71d9bbe064a1340573a6e8ab7653a755b4e",
+      "members": [
+        3,
+        0
+      ],
+      "minima_thz": [
+        0.11507058089508557,
+        0.05749334894444382,
+        0.11488759824798846,
+        0.057303302260277536
+      ],
+      "reason": "harmonically_stable_target",
+      "rep": 3,
+      "replay": {
+        "decision": "qualified",
+        "full_grid": true,
+        "max_delta_thz": 1.0391687510491465e-13,
+        "role": "target"
+      },
+      "strict": true,
+      "verification_sha256": "0a291269a4677075e590663f0afdbcd097335ee853811d2ec7c917cca1243eda"
+    }
+  ],
+  "parent_decision": "qualified",
+  "protocol": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+  "reason": null,
+  "receipt_sha256": "ab05cb605562d19a210b55e802339bfbf56a6ee27364cae36f7a6778deab048f"
+}
