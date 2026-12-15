@@ -1,0 +1,28 @@
+{
+  "additional_calls": 0,
+  "methods": {
+    "pes": {
+      "both_here": 0,
+      "flagged": 14,
+      "seconds": 3.6301042521372437,
+      "translation_quantiles": [
+        0.9964803242029332,
+        0.9998861201212534,
+        0.9999936855899687
+      ],
+      "worst_thz": -0.11033093759152376
+    },
+    "v1": {
+      "both_here": 3,
+      "flagged": 11,
+      "seconds": 3.303881326690316,
+      "translation_quantiles": [
+        0.9964699811412778,
+        0.9998981468341793,
+        0.999979346142776
+      ],
+      "worst_thz": -0.08786075972413498
+    }
+  },
+  "multiplet_thz": 1e-06
+}

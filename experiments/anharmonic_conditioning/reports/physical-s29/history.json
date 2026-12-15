@@ -1,0 +1,38 @@
+{
+  "fresh": {
+    "pes": {
+      "multiple_strict": 6,
+      "nominal_atom_calls": 14812855,
+      "qualified": 23,
+      "steps": 6455,
+      "strict": 22,
+      "strict_draws": 29,
+      "strict_parents": 11
+    },
+    "v1": {
+      "multiple_strict": 6,
+      "nominal_atom_calls": 12930448,
+      "qualified": 24,
+      "steps": 6279,
+      "strict": 23,
+      "strict_draws": 30,
+      "strict_parents": 11
+    }
+  },
+  "matched_cells_modes": 52,
+  "parents": 13,
+  "parents_with_changed_counts": 1,
+  "published": {
+    "multiple_strict": 6,
+    "nominal_atom_calls": 12383074,
+    "qualified": 23,
+    "steps": 6467,
+    "strict": 22,
+    "strict_draws": 30,
+    "strict_parents": 11
+  },
+  "strict_transitions": {
+    "False to False": 22,
+    "True to True": 30
+  }
+}

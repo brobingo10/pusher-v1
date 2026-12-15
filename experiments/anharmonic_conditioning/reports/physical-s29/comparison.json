@@ -1,0 +1,4899 @@
+{
+  "all_budgets": {
+    "formulas": 34,
+    "paired": {
+      "archive_matches": {
+        "baseline": 0.7647058823529411,
+        "conditioned": 0.7647058823529411,
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "n": 34
+      },
+      "atom_calls": {
+        "baseline": 1015060.6176470588,
+        "conditioned": 1050171.1470588236,
+        "delta": 35110.529411764706,
+        "interval": [
+          -73084.58455882352,
+          148010.9661764705
+        ],
+        "n": 34
+      },
+      "calls": {
+        "baseline": 1233.7941176470588,
+        "conditioned": 1252.5588235294117,
+        "delta": 18.764705882352942,
+        "interval": [
+          -32.08897058823529,
+          66.67720588235288
+        ],
+        "n": 34
+      },
+      "multiple_strict": {
+        "baseline": 0.38235294117647056,
+        "conditioned": 0.38235294117647056,
+        "delta": 0.0,
+        "interval": [
+          -0.08823529411764706,
+          0.08823529411764706
+        ],
+        "n": 34
+      },
+      "new_strict": {
+        "baseline": 0.5294117647058824,
+        "conditioned": 0.5,
+        "delta": -0.029411764705882353,
+        "interval": [
+          -0.11764705882352941,
+          0.058823529411764705
+        ],
+        "n": 34
+      },
+      "nonconverged": {
+        "baseline": 0.35294117647058826,
+        "conditioned": 0.47058823529411764,
+        "delta": 0.11764705882352941,
+        "interval": [
+          0.029411764705882353,
+          0.23529411764705882
+        ],
+        "n": 34
+      },
+      "qualified": {
+        "baseline": 1.3529411764705883,
+        "conditioned": 1.3235294117647058,
+        "delta": -0.029411764705882353,
+        "interval": [
+          -0.11764705882352941,
+          0.058823529411764705
+        ],
+        "n": 34
+      },
+      "qualified_draws": {
+        "baseline": 1.9705882352941178,
+        "conditioned": 1.9705882352941178,
+        "delta": 0.0,
+        "interval": [
+          -0.08823529411764706,
+          0.08823529411764706
+        ],
+        "n": 34
+      },
+      "raw_below": {
+        "baseline": 3.1176470588235294,
+        "conditioned": 3.323529411764706,
+        "delta": 0.20588235294117646,
+        "interval": [
+          -0.029411764705882353,
+          0.47058823529411764
+        ],
+        "n": 34
+      },
+      "raw_deep": {
+        "baseline": 2.6176470588235294,
+        "conditioned": 2.8823529411764706,
+        "delta": 0.2647058823529412,
+        "interval": [
+          0.08823529411764706,
+          0.47058823529411764
+        ],
+        "n": 34
+      },
+      "representatives": {
+        "baseline": 2.823529411764706,
+        "conditioned": 2.676470588235294,
+        "delta": -0.14705882352941177,
+        "interval": [
+          -0.2647058823529412,
+          -0.029411764705882353
+        ],
+        "n": 34
+      },
+      "steps": {
+        "baseline": 474.97058823529414,
+        "conditioned": 482.79411764705884,
+        "delta": 7.823529411764706,
+        "interval": [
+          -11.0,
+          27.030147058823466
+        ],
+        "n": 34
+      },
+      "strict": {
+        "baseline": 1.2941176470588236,
+        "conditioned": 1.2647058823529411,
+        "delta": -0.029411764705882353,
+        "interval": [
+          -0.11764705882352941,
+          0.058823529411764705
+        ],
+        "n": 34
+      },
+      "strict_draws": {
+        "baseline": 1.8235294117647058,
+        "conditioned": 1.8235294117647058,
+        "delta": 0.0,
+        "interval": [
+          -0.08823529411764706,
+          0.08823529411764706
+        ],
+        "n": 34
+      },
+      "strict_parents": {
+        "baseline": 0.7352941176470589,
+        "conditioned": 0.7352941176470589,
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "n": 34
+      }
+    },
+    "parent_budgets": 34,
+    "per_qualified": {
+      "atom_calls": {
+        "baseline": 750262.195652174,
+        "baseline_ci": {
+          "interval": [
+            566988.7494680851,
+            982683.9840277774
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 793462.6444444444,
+        "conditioned_ci": {
+          "interval": [
+            603698.3975340136,
+            1022005.4281859752
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.057580468591674,
+        "ratio_ci": {
+          "interval": [
+            0.9041880926285246,
+            1.2076147174308822
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "calls": {
+        "baseline": 911.9347826086956,
+        "baseline_ci": {
+          "interval": [
+            717.6367149014778,
+            1203.2584523809521
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 946.3777777777777,
+        "conditioned_ci": {
+          "interval": [
+            752.8018154761905,
+            1230.9180743243244
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0377691429540103,
+        "ratio_ci": {
+          "interval": [
+            0.9409413333698544,
+            1.1264614845998537
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "cpu_seconds": {
+        "baseline": 100.00429902934347,
+        "baseline_ci": {
+          "interval": [
+            75.64441379875832,
+            126.15496573416942
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 103.86497397753928,
+        "conditioned_ci": {
+          "interval": [
+            78.31086170674182,
+            131.4003381832164
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0386050898378179,
+        "ratio_ci": {
+          "interval": [
+            0.9038565084176802,
+            1.2030211427755522
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "endpoint": {
+        "baseline": 552.0,
+        "baseline_ci": {
+          "interval": [
+            436.23153225806453,
+            714.3168690958163
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 559.2444444444444,
+        "conditioned_ci": {
+          "interval": [
+            444.109375,
+            714.5353846153844
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0131239935587761,
+        "ratio_ci": {
+          "interval": [
+            0.8931324740332798,
+            1.1181656984867787
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "endpoint_atoms": {
+        "baseline": 740989.5652173914,
+        "baseline_ci": {
+          "interval": [
+            558948.5573863636,
+            971231.6175475685
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 783711.7333333333,
+        "conditioned_ci": {
+          "interval": [
+            594071.5655660378,
+            1011076.7577455501
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0576555597019885,
+        "ratio_ci": {
+          "interval": [
+            0.9029276011043897,
+            1.2093124573339886
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "fc_seconds": {
+        "baseline": 170.86508523365077,
+        "baseline_ci": {
+          "interval": [
+            122.41658097412906,
+            232.9426490452049
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 164.00436233292436,
+        "conditioned_ci": {
+          "interval": [
+            116.16651408948495,
+            222.34328500478253
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.9598471338287476,
+        "ratio_ci": {
+          "interval": [
+            0.7697282565544947,
+            1.1719323802684478
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "force_seconds": {
+        "baseline": 199.12099247178793,
+        "baseline_ci": {
+          "interval": [
+            148.45250951594412,
+            267.31828664730335
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 193.2689344798525,
+        "conditioned_ci": {
+          "interval": [
+            143.24653373650136,
+            258.2702444115667
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.9706105422673375,
+        "ratio_ci": {
+          "interval": [
+            0.799177158318666,
+            1.1588262650090617
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "nominal_atom_calls": {
+        "baseline": 750262.195652174,
+        "baseline_ci": {
+          "interval": [
+            566988.7494680851,
+            982683.9840277774
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 793462.6444444444,
+        "conditioned_ci": {
+          "interval": [
+            603698.3975340136,
+            1022005.4281859752
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.057580468591674,
+        "ratio_ci": {
+          "interval": [
+            0.9041880926285246,
+            1.2076147174308822
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "nominal_calls": {
+        "baseline": 911.9347826086956,
+        "baseline_ci": {
+          "interval": [
+            717.6367149014778,
+            1203.2584523809521
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 946.3777777777777,
+        "conditioned_ci": {
+          "interval": [
+            752.8018154761905,
+            1230.9180743243244
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0377691429540103,
+        "ratio_ci": {
+          "interval": [
+            0.9409413333698544,
+            1.1264614845998537
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "precheck_atoms": {
+        "baseline": 9272.630434782608,
+        "baseline_ci": {
+          "interval": [
+            6664.626673076923,
+            13295.958783783784
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 9750.91111111111,
+        "conditioned_ci": {
+          "interval": [
+            7006.109022556391,
+            13792.06107357357
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0515798272876724,
+        "ratio_ci": {
+          "interval": [
+            0.9731577250664747,
+            1.142316509411872
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "precheck_calls": {
+        "baseline": 359.9347826086956,
+        "baseline_ci": {
+          "interval": [
+            255.29370915032678,
+            526.7786458333333
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 387.1333333333333,
+        "conditioned_ci": {
+          "interval": [
+            274.7907787643359,
+            560.7445992179861
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.075565219141954,
+        "ratio_ci": {
+          "interval": [
+            0.9913585645996664,
+            1.1742698774516884
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "probe_atoms": {
+        "baseline": 0.0,
+        "baseline_ci": {
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 325.2,
+        "conditioned_ci": {
+          "interval": [
+            255.12094907407408,
+            426.76856120826676
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": null,
+        "ratio_ci": {
+          "interval": null,
+          "valid_bootstraps": 0
+        }
+      },
+      "probes": {
+        "baseline": 0.0,
+        "baseline_ci": {
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 13.28888888888889,
+        "conditioned_ci": {
+          "interval": [
+            10.222222222222221,
+            18.0
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": null,
+        "ratio_ci": {
+          "interval": null,
+          "valid_bootstraps": 0
+        }
+      },
+      "proposal_seconds": {
+        "baseline": 0.2866025201206946,
+        "baseline_ci": {
+          "interval": [
+            0.20928294340389156,
+            0.4146889269862029
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 1.0515713513518372,
+        "conditioned_ci": {
+          "interval": [
+            0.8148770901800966,
+            1.4256553032644936
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 3.669093177928085,
+        "ratio_ci": {
+          "interval": [
+            3.135199107710078,
+            4.241216955326474
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax": {
+        "baseline": 359.9347826086956,
+        "baseline_ci": {
+          "interval": [
+            255.29370915032678,
+            526.7786458333333
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 373.84444444444443,
+        "conditioned_ci": {
+          "interval": [
+            264.0345924764891,
+            543.2731459330143
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0386449504405657,
+        "ratio_ci": {
+          "interval": [
+            0.9579078213680372,
+            1.1330942285278622
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax_atoms": {
+        "baseline": 9272.630434782608,
+        "baseline_ci": {
+          "interval": [
+            6664.626673076923,
+            13295.958783783784
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 9425.711111111112,
+        "conditioned_ci": {
+          "interval": [
+            6740.73904853129,
+            13372.09329268292
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0165088727956073,
+        "ratio_ci": {
+          "interval": [
+            0.9403301884096014,
+            1.1048153380597519
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax_seconds": {
+        "baseline": 31.303743594548788,
+        "baseline_ci": {
+          "interval": [
+            22.13322024184021,
+            46.045667013654246
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 32.492965448295905,
+        "conditioned_ci": {
+          "interval": [
+            22.259047651836138,
+            48.70912757977898
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0379897647115346,
+        "ratio_ci": {
+          "interval": [
+            0.9183755672583658,
+            1.1769364731162932
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "stage_seconds": {
+        "baseline": 302.45973037766373,
+        "baseline_ci": {
+          "interval": [
+            233.62794029344082,
+            388.07777767836444
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 301.4138731101114,
+        "conditioned_ci": {
+          "interval": [
+            229.7332383844701,
+            389.6875773546124
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.9965421602861101,
+        "ratio_ci": {
+          "interval": [
+            0.8498732769252302,
+            1.1460729469657251
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "steps": {
+        "baseline": 351.0652173913044,
+        "baseline_ci": {
+          "interval": [
+            247.88380440927077,
+            515.4125816993463
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 364.77777777777777,
+        "conditioned_ci": {
+          "interval": [
+            256.5839926962872,
+            531.3277476780174
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0390598661079804,
+        "ratio_ci": {
+          "interval": [
+            0.9579903932322067,
+            1.1341966861274595
+          ],
+          "valid_bootstraps": 20000
+        }
+      }
+    },
+    "per_strict": {
+      "atom_calls": {
+        "baseline": 784365.0227272727,
+        "baseline_ci": {
+          "interval": [
+            595045.4560515872,
+            1036088.9488178288
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 830367.8837209302,
+        "conditioned_ci": {
+          "interval": [
+            635944.6656306306,
+            1075806.1189969603
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0586498118359529,
+        "ratio_ci": {
+          "interval": [
+            0.9029290376788327,
+            1.2115685980442832
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "calls": {
+        "baseline": 953.3863636363636,
+        "baseline_ci": {
+          "interval": [
+            740.7679245283018,
+            1288.90642641129
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 990.3953488372093,
+        "conditioned_ci": {
+          "interval": [
+            780.2547794117647,
+            1320.3235294117646
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.038818454524237,
+        "ratio_ci": {
+          "interval": [
+            0.9386080092301563,
+            1.1319163799879302
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "cpu_seconds": {
+        "baseline": 104.54994898522273,
+        "baseline_ci": {
+          "interval": [
+            80.06784238553449,
+            131.3922229968214
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 108.6959029997504,
+        "conditioned_ci": {
+          "interval": [
+            82.72977755534771,
+            136.9201104408216
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0396552466526183,
+        "ratio_ci": {
+          "interval": [
+            0.9036445787003397,
+            1.204174587013387
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "endpoint": {
+        "baseline": 577.0909090909091,
+        "baseline_ci": {
+          "interval": [
+            456.19892156862744,
+            753.3130208333333
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 585.2558139534884,
+        "conditioned_ci": {
+          "interval": [
+            466.0790204081633,
+            756.3547237076648
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0141483858677336,
+        "ratio_ci": {
+          "interval": [
+            0.8913019729066753,
+            1.1221597700593857
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "endpoint_atoms": {
+        "baseline": 774670.9090909091,
+        "baseline_ci": {
+          "interval": [
+            586380.9357070706,
+            1023741.9688888887
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 820163.4418604651,
+        "conditioned_ci": {
+          "interval": [
+            626324.9302352942,
+            1063579.8966666667
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0587249788725672,
+        "ratio_ci": {
+          "interval": [
+            0.9015477220199803,
+            1.212896446064423
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "fc_seconds": {
+        "baseline": 178.63168001699853,
+        "baseline_ci": {
+          "interval": [
+            128.68005544662446,
+            244.9902374275592
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 171.63247220887433,
+        "conditioned_ci": {
+          "interval": [
+            122.14587241971276,
+            233.43284753046424
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.9608176567143176,
+        "ratio_ci": {
+          "interval": [
+            0.7689595748899379,
+            1.1748890823478861
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "force_seconds": {
+        "baseline": 208.171946675051,
+        "baseline_ci": {
+          "interval": [
+            155.41456801020468,
+            283.3505276135872
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 202.2581872463573,
+        "conditioned_ci": {
+          "interval": [
+            149.78197441073684,
+            272.7830594103476
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.971591948275697,
+        "ratio_ci": {
+          "interval": [
+            0.7981246746265264,
+            1.161599667366622
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "nominal_atom_calls": {
+        "baseline": 784365.0227272727,
+        "baseline_ci": {
+          "interval": [
+            595045.4560515872,
+            1036088.9488178288
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 830367.8837209302,
+        "conditioned_ci": {
+          "interval": [
+            635944.6656306306,
+            1075806.1189969603
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0586498118359529,
+        "ratio_ci": {
+          "interval": [
+            0.9029290376788327,
+            1.2115685980442832
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "nominal_calls": {
+        "baseline": 953.3863636363636,
+        "baseline_ci": {
+          "interval": [
+            740.7679245283018,
+            1288.90642641129
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 990.3953488372093,
+        "conditioned_ci": {
+          "interval": [
+            780.2547794117647,
+            1320.3235294117646
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.038818454524237,
+        "ratio_ci": {
+          "interval": [
+            0.9386080092301563,
+            1.1319163799879302
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "precheck_atoms": {
+        "baseline": 9694.113636363636,
+        "baseline_ci": {
+          "interval": [
+            6873.4253061900035,
+            14297.374385749385
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 10204.441860465116,
+        "conditioned_ci": {
+          "interval": [
+            7225.492857142857,
+            14898.307976827095
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0526431031494397,
+        "ratio_ci": {
+          "interval": [
+            0.970767142238078,
+            1.1470435944993755
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "precheck_calls": {
+        "baseline": 376.29545454545456,
+        "baseline_ci": {
+          "interval": [
+            262.2141917293233,
+            568.386764705882
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 405.13953488372096,
+        "conditioned_ci": {
+          "interval": [
+            282.1487215378873,
+            607.3175446428567
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0766527471693979,
+        "ratio_ci": {
+          "interval": [
+            0.9890031461608731,
+            1.1791084359062067
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "probe_atoms": {
+        "baseline": 0.0,
+        "baseline_ci": {
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 340.3255813953488,
+        "conditioned_ci": {
+          "interval": [
+            264.7167036625971,
+            456.82647058823505
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": null,
+        "ratio_ci": {
+          "interval": null,
+          "valid_bootstraps": 0
+        }
+      },
+      "probes": {
+        "baseline": 0.0,
+        "baseline_ci": {
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 13.906976744186046,
+        "conditioned_ci": {
+          "interval": [
+            10.54537750385208,
+            19.35534274193544
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": null,
+        "ratio_ci": {
+          "interval": null,
+          "valid_bootstraps": 0
+        }
+      },
+      "proposal_seconds": {
+        "baseline": 0.299629907398908,
+        "baseline_ci": {
+          "interval": [
+            0.21591234615035254,
+            0.4416088823191255
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 1.1004816467635508,
+        "conditioned_ci": {
+          "interval": [
+            0.8424167708646324,
+            1.5260476810038859
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 3.672803080029125,
+        "ratio_ci": {
+          "interval": [
+            3.1340408913195126,
+            4.2574578524313775
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax": {
+        "baseline": 376.29545454545456,
+        "baseline_ci": {
+          "interval": [
+            262.2141917293233,
+            568.386764705882
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 391.2325581395349,
+        "conditioned_ci": {
+          "interval": [
+            271.20707547169815,
+            588.3352941176469
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0396951475593124,
+        "ratio_ci": {
+          "interval": [
+            0.9560776079225568,
+            1.1377999627490145
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax_atoms": {
+        "baseline": 9694.113636363636,
+        "baseline_ci": {
+          "interval": [
+            6873.4253061900035,
+            14297.374385749385
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 9864.116279069767,
+        "conditioned_ci": {
+          "interval": [
+            6953.18647094431,
+            14455.945454545454
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0175366876315988,
+        "ratio_ci": {
+          "interval": [
+            0.9382826697881248,
+            1.1092070293748628
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax_seconds": {
+        "baseline": 32.72664103066464,
+        "baseline_ci": {
+          "interval": [
+            22.707643562973992,
+            49.62173691788071
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 34.004266166821296,
+        "conditioned_ci": {
+          "interval": [
+            22.874726453772745,
+            52.66335775920703
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0390392993573503,
+        "ratio_ci": {
+          "interval": [
+            0.9171905188909864,
+            1.180995218408809
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "stage_seconds": {
+        "baseline": 316.2078999402848,
+        "baseline_ci": {
+          "interval": [
+            244.91645419099703,
+            408.4771846801486
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 315.4331230222096,
+        "conditioned_ci": {
+          "interval": [
+            241.17007105908755,
+            408.7613859896351
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.997549786332911,
+        "ratio_ci": {
+          "interval": [
+            0.8489884219757547,
+            1.1492865206660101
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "steps": {
+        "baseline": 367.02272727272725,
+        "baseline_ci": {
+          "interval": [
+            254.773595146871,
+            556.1265624999999
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 381.74418604651163,
+        "conditioned_ci": {
+          "interval": [
+            263.4997641509434,
+            575.3206597222215
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0401104827572303,
+        "ratio_ci": {
+          "interval": [
+            0.955805463060544,
+            1.1389454614828827
+          ],
+          "valid_bootstraps": 20000
+        }
+      }
+    },
+    "resamples": 20000,
+    "strict_overlap": 41,
+    "strict_per_parent_losses": 2,
+    "strict_per_parent_wins": 1,
+    "totals": {
+      "pes": {
+        "archive_matches": 26,
+        "atom_calls": 35705819,
+        "calls": 42587,
+        "cpu_seconds": 4673.923828989267,
+        "encodings": 132,
+        "endpoint": 25166,
+        "endpoint_atoms": 35267028,
+        "failed_atoms": 0,
+        "failed_calls": 0,
+        "fc_seconds": 7380.196304981597,
+        "force_seconds": 8697.102051593363,
+        "inconclusive": 2,
+        "multiple_strict": 13,
+        "networks": 1088,
+        "new_strict": 17,
+        "nominal_atom_calls": 35705819,
+        "nominal_calls": 42587,
+        "nominal_endpoint": 25166,
+        "nominal_endpoint_atoms": 35267028,
+        "nominal_relax": 16823,
+        "nominal_relax_atoms": 424157,
+        "nonconverged": 16,
+        "not_lower": 0,
+        "parent_returns": 1,
+        "precheck_atoms": 438791,
+        "precheck_calls": 17421,
+        "probe_atoms": 14634,
+        "probes": 598,
+        "proposal_seconds": 47.32071081083268,
+        "proposed": 136,
+        "qualified": 45,
+        "qualified_draws": 67,
+        "qualifying_parents": 27,
+        "raw_below": 113,
+        "raw_deep": 98,
+        "relax": 16823,
+        "relax_atoms": 424157,
+        "relax_seconds": 1462.1834451733157,
+        "representatives": 91,
+        "requested": 136,
+        "stage_seconds": 13563.624289955013,
+        "steps": 16415,
+        "strict": 43,
+        "strict_draws": 62,
+        "strict_parents": 25,
+        "tolerance_only": 2
+      },
+      "v1": {
+        "archive_matches": 26,
+        "atom_calls": 34512061,
+        "calls": 41949,
+        "cpu_seconds": 4600.1977553498,
+        "encodings": 132,
+        "endpoint": 25392,
+        "endpoint_atoms": 34085520,
+        "failed_atoms": 0,
+        "failed_calls": 0,
+        "fc_seconds": 7859.793920747936,
+        "force_seconds": 9159.565653702244,
+        "inconclusive": 2,
+        "multiple_strict": 13,
+        "networks": 1088,
+        "new_strict": 18,
+        "nominal_atom_calls": 34512061,
+        "nominal_calls": 41949,
+        "nominal_endpoint": 25392,
+        "nominal_endpoint_atoms": 34085520,
+        "nominal_relax": 16557,
+        "nominal_relax_atoms": 426541,
+        "nonconverged": 12,
+        "not_lower": 0,
+        "parent_returns": 1,
+        "precheck_atoms": 426541,
+        "precheck_calls": 16557,
+        "probe_atoms": 0,
+        "probes": 0,
+        "proposal_seconds": 13.183715925551951,
+        "proposed": 136,
+        "qualified": 46,
+        "qualified_draws": 67,
+        "qualifying_parents": 27,
+        "raw_below": 106,
+        "raw_deep": 89,
+        "relax": 16557,
+        "relax_atoms": 426541,
+        "relax_seconds": 1439.9722053492442,
+        "representatives": 96,
+        "requested": 136,
+        "stage_seconds": 13913.147597372532,
+        "steps": 16149,
+        "strict": 44,
+        "strict_draws": 62,
+        "strict_parents": 25,
+        "tolerance_only": 2
+      }
+    }
+  },
+  "checkpoints": {
+    "pes": "1568105f5ad5db95dc438707841d62516d8b38083302cb2dce72e2c66c11e01c",
+    "v1": "c98bcb37a7d3b4371b74c8127a0297b4c609d40f850d87760d428402a809f8a7"
+  },
+  "cohort": "labeled",
+  "cohort_size": 34,
+  "data": {
+    "index": "pairs.jsonl",
+    "index_sha256": "29302f979ffbc7cd16db6ad04692f753c0415de0d580b488b725ff840487c125",
+    "manifest_sha256": "dabf43432f77202a8622a087268860bd4d90dbc9843584ef1d112d71a99efc70",
+    "physics": {
+      "backend": "OpenEquivariance",
+      "checkpoint_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+      "conditioning_grid": 8,
+      "convergence_tolerance_thz": 0.02,
+      "displacement_angstrom": 0.01,
+      "fixed_cell": true,
+      "float32": true,
+      "force_cells": [
+        3,
+        4
+      ],
+      "force_tolerance_ev_a": 0.001,
+      "frequency_floor_thz": -0.1,
+      "meshes": [
+        16,
+        32
+      ],
+      "model": "TACE-OAM-L",
+      "nac": false,
+      "prototype": "5f02e11f980bbf17787884ea99cbb42c27fd134b",
+      "relax_fmax_ev_a": 0.0005,
+      "steps": 300,
+      "symprec": 1e-07,
+      "tf32": false,
+      "unit_frequency_factor_thz": 15.633302
+    },
+    "snapshot": "6345bb63e6f7f31c"
+  },
+  "evaluated_parents": 34,
+  "methods": [
+    "v1",
+    "pes"
+  ],
+  "multiple": {
+    "29": {
+      "formulas": 13,
+      "paired": {
+        "archive_matches": {
+          "baseline": 0.9230769230769231,
+          "conditioned": 0.9230769230769231,
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "n": 13
+        },
+        "atom_calls": {
+          "baseline": 994649.8461538461,
+          "conditioned": 1139450.3846153845,
+          "delta": 144800.53846153847,
+          "interval": [
+            -17652.6,
+            343151.0269230769
+          ],
+          "n": 13
+        },
+        "calls": {
+          "baseline": 1227.0,
+          "conditioned": 1300.2307692307693,
+          "delta": 73.23076923076923,
+          "interval": [
+            -0.0788461538461521,
+            143.92499999999984
+          ],
+          "n": 13
+        },
+        "multiple_strict": {
+          "baseline": 0.46153846153846156,
+          "conditioned": 0.46153846153846156,
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "n": 13
+        },
+        "new_strict": {
+          "baseline": 0.8461538461538461,
+          "conditioned": 0.7692307692307693,
+          "delta": -0.07692307692307693,
+          "interval": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "n": 13
+        },
+        "nonconverged": {
+          "baseline": 0.46153846153846156,
+          "conditioned": 0.5384615384615384,
+          "delta": 0.07692307692307693,
+          "interval": [
+            0.0,
+            0.23076923076923078
+          ],
+          "n": 13
+        },
+        "qualified": {
+          "baseline": 1.8461538461538463,
+          "conditioned": 1.7692307692307692,
+          "delta": -0.07692307692307693,
+          "interval": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "n": 13
+        },
+        "qualified_draws": {
+          "baseline": 2.3846153846153846,
+          "conditioned": 2.3076923076923075,
+          "delta": -0.07692307692307693,
+          "interval": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "n": 13
+        },
+        "raw_below": {
+          "baseline": 3.076923076923077,
+          "conditioned": 3.1538461538461537,
+          "delta": 0.07692307692307693,
+          "interval": [
+            -0.15384615384615385,
+            0.3076923076923077
+          ],
+          "n": 13
+        },
+        "raw_deep": {
+          "baseline": 2.3846153846153846,
+          "conditioned": 2.6153846153846154,
+          "delta": 0.23076923076923078,
+          "interval": [
+            0.0,
+            0.6153846153846154
+          ],
+          "n": 13
+        },
+        "representatives": {
+          "baseline": 2.769230769230769,
+          "conditioned": 2.6923076923076925,
+          "delta": -0.07692307692307693,
+          "interval": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "n": 13
+        },
+        "steps": {
+          "baseline": 483.0,
+          "conditioned": 496.53846153846155,
+          "delta": 13.538461538461538,
+          "interval": [
+            -14.0,
+            40.38461538461539
+          ],
+          "n": 13
+        },
+        "strict": {
+          "baseline": 1.7692307692307692,
+          "conditioned": 1.6923076923076923,
+          "delta": -0.07692307692307693,
+          "interval": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "n": 13
+        },
+        "strict_draws": {
+          "baseline": 2.3076923076923075,
+          "conditioned": 2.230769230769231,
+          "delta": -0.07692307692307693,
+          "interval": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "n": 13
+        },
+        "strict_parents": {
+          "baseline": 0.8461538461538461,
+          "conditioned": 0.8461538461538461,
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "n": 13
+        }
+      },
+      "parent_budgets": 13,
+      "per_qualified": {
+        "atom_calls": {
+          "baseline": 538768.6666666666,
+          "baseline_ci": {
+            "interval": [
+              368674.124037037,
+              776520.1010869562
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 644037.1739130435,
+          "conditioned_ci": {
+            "interval": [
+              437575.95892857143,
+              895737.5648181814
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.195387211171109,
+          "ratio_ci": {
+            "interval": [
+              1.0140181774368158,
+              1.4081763039049504
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "calls": {
+          "baseline": 664.625,
+          "baseline_ci": {
+            "interval": [
+              478.7735887096774,
+              1012.0589154411764
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 734.9130434782609,
+          "conditioned_ci": {
+            "interval": [
+              525.8396896551725,
+              1101.1692857142834
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1057559427921924,
+          "ratio_ci": {
+            "interval": [
+              1.0147565321745875,
+              1.204879999817576
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "cpu_seconds": {
+          "baseline": 82.43018962737794,
+          "baseline_ci": {
+            "interval": [
+              55.245447027688975,
+              106.10633208839073
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 94.62775444097655,
+          "conditioned_ci": {
+            "interval": [
+              61.79680385945315,
+              128.46042973658137
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1479744844545083,
+          "ratio_ci": {
+            "interval": [
+              0.9080325040970028,
+              1.4686087944896387
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "endpoint": {
+          "baseline": 396.5,
+          "baseline_ci": {
+            "interval": [
+              294.665,
+              563.9024999999998
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 437.6521739130435,
+          "conditioned_ci": {
+            "interval": [
+              324.36336898395723,
+              602.7789215686274
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.103788584900488,
+          "ratio_ci": {
+            "interval": [
+              0.9797446663680515,
+              1.2317118999913421
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "endpoint_atoms": {
+          "baseline": 531846.8333333334,
+          "baseline_ci": {
+            "interval": [
+              361764.1705882353,
+              766679.749509804
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 636542.2608695652,
+          "conditioned_ci": {
+            "interval": [
+              430685.97826086957,
+              884782.4226086957
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1968525917134007,
+          "ratio_ci": {
+            "interval": [
+              1.0134244920944468,
+              1.4128029461946876
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "fc_seconds": {
+          "baseline": 131.8749235625534,
+          "baseline_ci": {
+            "interval": [
+              77.39779674569233,
+              200.96912609304056
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 139.5742705039599,
+          "conditioned_ci": {
+            "interval": [
+              76.25616179350708,
+              217.10592737702544
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.058383707329729,
+          "ratio_ci": {
+            "interval": [
+              0.8438324683511383,
+              1.2626794050827823
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "force_seconds": {
+          "baseline": 152.7683450706924,
+          "baseline_ci": {
+            "interval": [
+              98.17931543167752,
+              229.0876710808333
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 162.73148570355514,
+          "conditioned_ci": {
+            "interval": [
+              97.21588137584955,
+              247.1899561409746
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0652173107475398,
+          "ratio_ci": {
+            "interval": [
+              0.881223825876479,
+              1.2382855398536445
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "nominal_atom_calls": {
+          "baseline": 538768.6666666666,
+          "baseline_ci": {
+            "interval": [
+              368674.124037037,
+              776520.1010869562
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 644037.1739130435,
+          "conditioned_ci": {
+            "interval": [
+              437575.95892857143,
+              895737.5648181814
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.195387211171109,
+          "ratio_ci": {
+            "interval": [
+              1.0140181774368158,
+              1.4081763039049504
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "nominal_calls": {
+          "baseline": 664.625,
+          "baseline_ci": {
+            "interval": [
+              478.7735887096774,
+              1012.0589154411764
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 734.9130434782609,
+          "conditioned_ci": {
+            "interval": [
+              525.8396896551725,
+              1101.1692857142834
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1057559427921924,
+          "ratio_ci": {
+            "interval": [
+              1.0147565321745875,
+              1.204879999817576
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "precheck_atoms": {
+          "baseline": 6921.833333333333,
+          "baseline_ci": {
+            "interval": [
+              4044.6870000000004,
+              12497.91124999999
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 7494.913043478261,
+          "conditioned_ci": {
+            "interval": [
+              4239.489285714286,
+              13629.579374999996
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.082793052439613,
+          "ratio_ci": {
+            "interval": [
+              0.9942020155631213,
+              1.187001417926952
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "precheck_calls": {
+          "baseline": 268.125,
+          "baseline_ci": {
+            "interval": [
+              152.82720905172414,
+              502.67763157894643
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 297.2608695652174,
+          "conditioned_ci": {
+            "interval": [
+              165.26583333333335,
+              553.4382291666666
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1086652477956824,
+          "ratio_ci": {
+            "interval": [
+              1.0142142357462094,
+              1.2220023278020404
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "probe_atoms": {
+          "baseline": 0.0,
+          "baseline_ci": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 241.30434782608697,
+          "conditioned_ci": {
+            "interval": [
+              167.9293103448276,
+              375.8781249999997
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": null,
+          "ratio_ci": {
+            "interval": null,
+            "valid_bootstraps": 0
+          }
+        },
+        "probes": {
+          "baseline": 0.0,
+          "baseline_ci": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 9.826086956521738,
+          "conditioned_ci": {
+            "interval": [
+              6.545454545454546,
+              15.866666666666667
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": null,
+          "ratio_ci": {
+            "interval": null,
+            "valid_bootstraps": 0
+          }
+        },
+        "proposal_seconds": {
+          "baseline": 0.21275605827880403,
+          "baseline_ci": {
+            "interval": [
+              0.13615545281247918,
+              0.3565964318679807
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 0.8370371225249508,
+          "conditioned_ci": {
+            "interval": [
+              0.5694667504233276,
+              1.3297111682084495
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 3.9342575214853057,
+          "ratio_ci": {
+            "interval": [
+              3.321145353339292,
+              4.6382367597285805
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax": {
+          "baseline": 268.125,
+          "baseline_ci": {
+            "interval": [
+              152.82720905172414,
+              502.67763157894643
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 287.4347826086956,
+          "conditioned_ci": {
+            "interval": [
+              158.1044642857143,
+              538.0124999999989
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0720178372352285,
+          "ratio_ci": {
+            "interval": [
+              0.9760956216892643,
+              1.183176833796477
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax_atoms": {
+          "baseline": 6921.833333333333,
+          "baseline_ci": {
+            "interval": [
+              4044.6870000000004,
+              12497.91124999999
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 7253.608695652174,
+          "conditioned_ci": {
+            "interval": [
+              4066.574964285714,
+              13253.286057692305
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0479317178472236,
+          "ratio_ci": {
+            "interval": [
+              0.9591422848211925,
+              1.1514421564933817
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax_seconds": {
+          "baseline": 23.055861599665757,
+          "baseline_ci": {
+            "interval": [
+              13.017472913423946,
+              43.65929698821747
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 25.722984384299945,
+          "conditioned_ci": {
+            "interval": [
+              13.547707216659067,
+              49.48957738771367
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1156808984606696,
+          "ratio_ci": {
+            "interval": [
+              0.9602427745411566,
+              1.268306443624785
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "stage_seconds": {
+          "baseline": 237.5737308478759,
+          "baseline_ci": {
+            "interval": [
+              159.6752532555395,
+              331.0564371320763
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 260.76204645176136,
+          "conditioned_ci": {
+            "interval": [
+              168.7306464718296,
+              373.36102955795957
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0976047121082317,
+          "ratio_ci": {
+            "interval": [
+              0.9248437675855978,
+              1.2907901645580355
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "steps": {
+          "baseline": 261.625,
+          "baseline_ci": {
+            "interval": [
+              147.78023726851853,
+              492.76874999999836
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 280.6521739130435,
+          "conditioned_ci": {
+            "interval": [
+              152.84210069444444,
+              528.1417647058817
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0727268950331332,
+          "ratio_ci": {
+            "interval": [
+              0.9752744685690463,
+              1.1844430881146157
+            ],
+            "valid_bootstraps": 20000
+          }
+        }
+      },
+      "per_strict": {
+        "atom_calls": {
+          "baseline": 562193.3913043478,
+          "baseline_ci": {
+            "interval": [
+              391233.3262254902,
+              823618.9555952376
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 673311.5909090909,
+          "conditioned_ci": {
+            "interval": [
+              465491.54829192546,
+              944026.3742857142
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1976512021013574,
+          "ratio_ci": {
+            "interval": [
+              1.015187985200068,
+              1.4101049122825122
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "calls": {
+          "baseline": 693.5217391304348,
+          "baseline_ci": {
+            "interval": [
+              486.5137012987013,
+              1133.4025
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 768.3181818181819,
+          "conditioned_ci": {
+            "interval": [
+              533.997,
+              1230.433928571428
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1078501775323293,
+          "ratio_ci": {
+            "interval": [
+              1.014854166846846,
+              1.210531544531594
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "cpu_seconds": {
+          "baseline": 86.01411091552481,
+          "baseline_ci": {
+            "interval": [
+              59.18847401536536,
+              110.62552219103627
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 98.92901600647548,
+          "conditioned_ci": {
+            "interval": [
+              66.22070018630491,
+              134.29230033679892
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.150148678553854,
+          "ratio_ci": {
+            "interval": [
+              0.911849547491199,
+              1.4691181066737835
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "endpoint": {
+          "baseline": 413.7391304347826,
+          "baseline_ci": {
+            "interval": [
+              309.6240808823529,
+              605.0019230769229
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 457.54545454545456,
+          "conditioned_ci": {
+            "interval": [
+              342.13711433756805,
+              644.1438311688311
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1058790935840117,
+          "ratio_ci": {
+            "interval": [
+              0.9799891550870551,
+              1.2362821667458557
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "endpoint_atoms": {
+          "baseline": 554970.6086956522,
+          "baseline_ci": {
+            "interval": [
+              385143.0592307692,
+              811972.0438095238
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 665476.0,
+          "conditioned_ci": {
+            "interval": [
+              458252.9015837104,
+              932201.5178571427
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1991193579855854,
+          "ratio_ci": {
+            "interval": [
+              1.0145842924030437,
+              1.4146773674579651
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "fc_seconds": {
+          "baseline": 137.60861589136007,
+          "baseline_ci": {
+            "interval": [
+              82.53733647509526,
+              214.00993837186184
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 145.91855552686718,
+          "conditioned_ci": {
+            "interval": [
+              80.48500633657711,
+              229.37873515294584
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0603882219269445,
+          "ratio_ci": {
+            "interval": [
+              0.8442298348338978,
+              1.2670160699650488
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "force_seconds": {
+          "baseline": 159.4104470302877,
+          "baseline_ci": {
+            "interval": [
+              102.42379733615867,
+              245.61256473359725
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 170.1283714173531,
+          "conditioned_ci": {
+            "interval": [
+              101.83052438413957,
+              265.3978042702297
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0672347677754708,
+          "ratio_ci": {
+            "interval": [
+              0.8816886377112941,
+              1.2431255656328104
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "nominal_atom_calls": {
+          "baseline": 562193.3913043478,
+          "baseline_ci": {
+            "interval": [
+              391233.3262254902,
+              823618.9555952376
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 673311.5909090909,
+          "conditioned_ci": {
+            "interval": [
+              465491.54829192546,
+              944026.3742857142
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1976512021013574,
+          "ratio_ci": {
+            "interval": [
+              1.015187985200068,
+              1.4101049122825122
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "nominal_calls": {
+          "baseline": 693.5217391304348,
+          "baseline_ci": {
+            "interval": [
+              486.5137012987013,
+              1133.4025
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 768.3181818181819,
+          "conditioned_ci": {
+            "interval": [
+              533.997,
+              1230.433928571428
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1078501775323293,
+          "ratio_ci": {
+            "interval": [
+              1.014854166846846,
+              1.210531544531594
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "precheck_atoms": {
+          "baseline": 7222.782608695652,
+          "baseline_ci": {
+            "interval": [
+              4078.0625,
+              14281.093290441173
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 7835.590909090909,
+          "conditioned_ci": {
+            "interval": [
+              4274.648076923077,
+              15517.010714285714
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0848437968571123,
+          "ratio_ci": {
+            "interval": [
+              0.9942020155631213,
+              1.1923268661422162
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "precheck_calls": {
+          "baseline": 279.7826086956522,
+          "baseline_ci": {
+            "interval": [
+              153.88196078431372,
+              572.9349999999998
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 310.77272727272725,
+          "conditioned_ci": {
+            "interval": [
+              166.4344899665552,
+              632.7196428571424
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1107649925831742,
+          "ratio_ci": {
+            "interval": [
+              1.0142296604037002,
+              1.2275094745428727
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "probe_atoms": {
+          "baseline": 0.0,
+          "baseline_ci": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 252.27272727272728,
+          "conditioned_ci": {
+            "interval": [
+              170.64230295566503,
+              421.69285714285706
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": null,
+          "ratio_ci": {
+            "interval": null,
+            "valid_bootstraps": 0
+          }
+        },
+        "probes": {
+          "baseline": 0.0,
+          "baseline_ci": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 10.272727272727273,
+          "conditioned_ci": {
+            "interval": [
+              6.666666666666667,
+              17.571428571428573
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": null,
+          "ratio_ci": {
+            "interval": null,
+            "valid_bootstraps": 0
+          }
+        },
+        "proposal_seconds": {
+          "baseline": 0.22200632168223028,
+          "baseline_ci": {
+            "interval": [
+              0.1389131754908971,
+              0.392381707766825
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 0.8750842644579031,
+          "conditioned_ci": {
+            "interval": [
+              0.580239971046551,
+              1.4756731472567965
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 3.9417087667911495,
+          "ratio_ci": {
+            "interval": [
+              3.3214783962855825,
+              4.661341082233107
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax": {
+          "baseline": 279.7826086956522,
+          "baseline_ci": {
+            "interval": [
+              153.88196078431372,
+              572.9349999999998
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 300.5,
+          "conditioned_ci": {
+            "interval": [
+              159.35654761904763,
+              615.2533653846151
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.074048174048174,
+          "ratio_ci": {
+            "interval": [
+              0.9761924739438228,
+              1.1890151740109802
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax_atoms": {
+          "baseline": 7222.782608695652,
+          "baseline_ci": {
+            "interval": [
+              4078.0625,
+              14281.093290441173
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 7583.318181818182,
+          "conditioned_ci": {
+            "interval": [
+              4098.467265886287,
+              15107.201562499999
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.049916437009813,
+          "ratio_ci": {
+            "interval": [
+              0.9591624940099691,
+              1.1569221676831887
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax_seconds": {
+          "baseline": 24.058290364868615,
+          "baseline_ci": {
+            "interval": [
+              13.098900693802786,
+              49.678445180433975
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 26.89221094722267,
+          "conditioned_ci": {
+            "interval": [
+              13.661383557364053,
+              56.64067814775231
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.1177939304653302,
+          "ratio_ci": {
+            "interval": [
+              0.9609454284695654,
+              1.2737443000600785
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "stage_seconds": {
+          "baseline": 247.9030234934357,
+          "baseline_ci": {
+            "interval": [
+              168.81673134818308,
+              353.78947261183754
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 272.6148667450232,
+          "conditioned_ci": {
+            "interval": [
+              177.15804480391267,
+              397.5864308901569
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.099683508911467,
+          "ratio_ci": {
+            "interval": [
+              0.9262111495643456,
+              1.2920491881268825
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "steps": {
+          "baseline": 273.0,
+          "baseline_ci": {
+            "interval": [
+              148.71366995073893,
+              562.4311904761903
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 293.40909090909093,
+          "conditioned_ci": {
+            "interval": [
+              154.06804783092323,
+              604.4060714285708
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0747585747585748,
+          "ratio_ci": {
+            "interval": [
+              0.9753634584868667,
+              1.1902127460605487
+            ],
+            "valid_bootstraps": 20000
+          }
+        }
+      },
+      "resamples": 20000,
+      "strict_overlap": 21,
+      "strict_per_parent_losses": 1,
+      "strict_per_parent_wins": 0,
+      "totals": {
+        "pes": {
+          "archive_matches": 12,
+          "atom_calls": 14812855,
+          "calls": 16903,
+          "cpu_seconds": 2176.4383521424606,
+          "encodings": 52,
+          "endpoint": 10066,
+          "endpoint_atoms": 14640472,
+          "failed_atoms": 0,
+          "failed_calls": 0,
+          "fc_seconds": 3210.2082215910777,
+          "force_seconds": 3742.824171181768,
+          "inconclusive": 1,
+          "multiple_strict": 6,
+          "networks": 416,
+          "new_strict": 10,
+          "nominal_atom_calls": 14812855,
+          "nominal_calls": 16903,
+          "nominal_endpoint": 10066,
+          "nominal_endpoint_atoms": 14640472,
+          "nominal_relax": 6611,
+          "nominal_relax_atoms": 166833,
+          "nonconverged": 7,
+          "not_lower": 0,
+          "parent_returns": 1,
+          "precheck_atoms": 172383,
+          "precheck_calls": 6837,
+          "probe_atoms": 5550,
+          "probes": 226,
+          "proposal_seconds": 19.25185381807387,
+          "proposed": 52,
+          "qualified": 23,
+          "qualified_draws": 30,
+          "qualifying_parents": 12,
+          "raw_below": 41,
+          "raw_deep": 34,
+          "relax": 6611,
+          "relax_atoms": 166833,
+          "relax_seconds": 591.6286408388987,
+          "representatives": 35,
+          "requested": 52,
+          "stage_seconds": 5997.527068390511,
+          "steps": 6455,
+          "strict": 22,
+          "strict_draws": 29,
+          "strict_parents": 11,
+          "tolerance_only": 1
+        },
+        "v1": {
+          "archive_matches": 12,
+          "atom_calls": 12930448,
+          "calls": 15951,
+          "cpu_seconds": 1978.3245510570705,
+          "encodings": 52,
+          "endpoint": 9516,
+          "endpoint_atoms": 12764324,
+          "failed_atoms": 0,
+          "failed_calls": 0,
+          "fc_seconds": 3164.9981655012816,
+          "force_seconds": 3666.4402816966176,
+          "inconclusive": 1,
+          "multiple_strict": 6,
+          "networks": 416,
+          "new_strict": 11,
+          "nominal_atom_calls": 12930448,
+          "nominal_calls": 15951,
+          "nominal_endpoint": 9516,
+          "nominal_endpoint_atoms": 12764324,
+          "nominal_relax": 6435,
+          "nominal_relax_atoms": 166124,
+          "nonconverged": 6,
+          "not_lower": 0,
+          "parent_returns": 1,
+          "precheck_atoms": 166124,
+          "precheck_calls": 6435,
+          "probe_atoms": 0,
+          "probes": 0,
+          "proposal_seconds": 5.106145398691297,
+          "proposed": 52,
+          "qualified": 24,
+          "qualified_draws": 31,
+          "qualifying_parents": 12,
+          "raw_below": 40,
+          "raw_deep": 31,
+          "relax": 6435,
+          "relax_atoms": 166124,
+          "relax_seconds": 553.3406783919781,
+          "representatives": 36,
+          "requested": 52,
+          "stage_seconds": 5701.769540349022,
+          "steps": 6279,
+          "strict": 23,
+          "strict_draws": 30,
+          "strict_parents": 11,
+          "tolerance_only": 1
+        }
+      }
+    }
+  },
+  "per_seed": {
+    "29": {
+      "formulas": 34,
+      "paired": {
+        "archive_matches": {
+          "baseline": 0.7647058823529411,
+          "conditioned": 0.7647058823529411,
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "n": 34
+        },
+        "atom_calls": {
+          "baseline": 1015060.6176470588,
+          "conditioned": 1050171.1470588236,
+          "delta": 35110.529411764706,
+          "interval": [
+            -73084.58455882352,
+            148010.9661764705
+          ],
+          "n": 34
+        },
+        "calls": {
+          "baseline": 1233.7941176470588,
+          "conditioned": 1252.5588235294117,
+          "delta": 18.764705882352942,
+          "interval": [
+            -32.08897058823529,
+            66.67720588235288
+          ],
+          "n": 34
+        },
+        "multiple_strict": {
+          "baseline": 0.38235294117647056,
+          "conditioned": 0.38235294117647056,
+          "delta": 0.0,
+          "interval": [
+            -0.08823529411764706,
+            0.08823529411764706
+          ],
+          "n": 34
+        },
+        "new_strict": {
+          "baseline": 0.5294117647058824,
+          "conditioned": 0.5,
+          "delta": -0.029411764705882353,
+          "interval": [
+            -0.11764705882352941,
+            0.058823529411764705
+          ],
+          "n": 34
+        },
+        "nonconverged": {
+          "baseline": 0.35294117647058826,
+          "conditioned": 0.47058823529411764,
+          "delta": 0.11764705882352941,
+          "interval": [
+            0.029411764705882353,
+            0.23529411764705882
+          ],
+          "n": 34
+        },
+        "qualified": {
+          "baseline": 1.3529411764705883,
+          "conditioned": 1.3235294117647058,
+          "delta": -0.029411764705882353,
+          "interval": [
+            -0.11764705882352941,
+            0.058823529411764705
+          ],
+          "n": 34
+        },
+        "qualified_draws": {
+          "baseline": 1.9705882352941178,
+          "conditioned": 1.9705882352941178,
+          "delta": 0.0,
+          "interval": [
+            -0.08823529411764706,
+            0.08823529411764706
+          ],
+          "n": 34
+        },
+        "raw_below": {
+          "baseline": 3.1176470588235294,
+          "conditioned": 3.323529411764706,
+          "delta": 0.20588235294117646,
+          "interval": [
+            -0.029411764705882353,
+            0.47058823529411764
+          ],
+          "n": 34
+        },
+        "raw_deep": {
+          "baseline": 2.6176470588235294,
+          "conditioned": 2.8823529411764706,
+          "delta": 0.2647058823529412,
+          "interval": [
+            0.08823529411764706,
+            0.47058823529411764
+          ],
+          "n": 34
+        },
+        "representatives": {
+          "baseline": 2.823529411764706,
+          "conditioned": 2.676470588235294,
+          "delta": -0.14705882352941177,
+          "interval": [
+            -0.2647058823529412,
+            -0.029411764705882353
+          ],
+          "n": 34
+        },
+        "steps": {
+          "baseline": 474.97058823529414,
+          "conditioned": 482.79411764705884,
+          "delta": 7.823529411764706,
+          "interval": [
+            -11.0,
+            27.030147058823466
+          ],
+          "n": 34
+        },
+        "strict": {
+          "baseline": 1.2941176470588236,
+          "conditioned": 1.2647058823529411,
+          "delta": -0.029411764705882353,
+          "interval": [
+            -0.11764705882352941,
+            0.058823529411764705
+          ],
+          "n": 34
+        },
+        "strict_draws": {
+          "baseline": 1.8235294117647058,
+          "conditioned": 1.8235294117647058,
+          "delta": 0.0,
+          "interval": [
+            -0.08823529411764706,
+            0.08823529411764706
+          ],
+          "n": 34
+        },
+        "strict_parents": {
+          "baseline": 0.7352941176470589,
+          "conditioned": 0.7352941176470589,
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "n": 34
+        }
+      },
+      "parent_budgets": 34,
+      "per_qualified": {
+        "atom_calls": {
+          "baseline": 750262.195652174,
+          "baseline_ci": {
+            "interval": [
+              566988.7494680851,
+              982683.9840277774
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 793462.6444444444,
+          "conditioned_ci": {
+            "interval": [
+              603698.3975340136,
+              1022005.4281859752
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.057580468591674,
+          "ratio_ci": {
+            "interval": [
+              0.9041880926285246,
+              1.2076147174308822
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "calls": {
+          "baseline": 911.9347826086956,
+          "baseline_ci": {
+            "interval": [
+              717.6367149014778,
+              1203.2584523809521
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 946.3777777777777,
+          "conditioned_ci": {
+            "interval": [
+              752.8018154761905,
+              1230.9180743243244
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0377691429540103,
+          "ratio_ci": {
+            "interval": [
+              0.9409413333698544,
+              1.1264614845998537
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "cpu_seconds": {
+          "baseline": 100.00429902934347,
+          "baseline_ci": {
+            "interval": [
+              75.64441379875832,
+              126.15496573416942
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 103.86497397753928,
+          "conditioned_ci": {
+            "interval": [
+              78.31086170674182,
+              131.4003381832164
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0386050898378179,
+          "ratio_ci": {
+            "interval": [
+              0.9038565084176802,
+              1.2030211427755522
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "endpoint": {
+          "baseline": 552.0,
+          "baseline_ci": {
+            "interval": [
+              436.23153225806453,
+              714.3168690958163
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 559.2444444444444,
+          "conditioned_ci": {
+            "interval": [
+              444.109375,
+              714.5353846153844
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0131239935587761,
+          "ratio_ci": {
+            "interval": [
+              0.8931324740332798,
+              1.1181656984867787
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "endpoint_atoms": {
+          "baseline": 740989.5652173914,
+          "baseline_ci": {
+            "interval": [
+              558948.5573863636,
+              971231.6175475685
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 783711.7333333333,
+          "conditioned_ci": {
+            "interval": [
+              594071.5655660378,
+              1011076.7577455501
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0576555597019885,
+          "ratio_ci": {
+            "interval": [
+              0.9029276011043897,
+              1.2093124573339886
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "fc_seconds": {
+          "baseline": 170.86508523365077,
+          "baseline_ci": {
+            "interval": [
+              122.41658097412906,
+              232.9426490452049
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 164.00436233292436,
+          "conditioned_ci": {
+            "interval": [
+              116.16651408948495,
+              222.34328500478253
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 0.9598471338287476,
+          "ratio_ci": {
+            "interval": [
+              0.7697282565544947,
+              1.1719323802684478
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "force_seconds": {
+          "baseline": 199.12099247178793,
+          "baseline_ci": {
+            "interval": [
+              148.45250951594412,
+              267.31828664730335
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 193.2689344798525,
+          "conditioned_ci": {
+            "interval": [
+              143.24653373650136,
+              258.2702444115667
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 0.9706105422673375,
+          "ratio_ci": {
+            "interval": [
+              0.799177158318666,
+              1.1588262650090617
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "nominal_atom_calls": {
+          "baseline": 750262.195652174,
+          "baseline_ci": {
+            "interval": [
+              566988.7494680851,
+              982683.9840277774
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 793462.6444444444,
+          "conditioned_ci": {
+            "interval": [
+              603698.3975340136,
+              1022005.4281859752
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.057580468591674,
+          "ratio_ci": {
+            "interval": [
+              0.9041880926285246,
+              1.2076147174308822
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "nominal_calls": {
+          "baseline": 911.9347826086956,
+          "baseline_ci": {
+            "interval": [
+              717.6367149014778,
+              1203.2584523809521
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 946.3777777777777,
+          "conditioned_ci": {
+            "interval": [
+              752.8018154761905,
+              1230.9180743243244
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0377691429540103,
+          "ratio_ci": {
+            "interval": [
+              0.9409413333698544,
+              1.1264614845998537
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "precheck_atoms": {
+          "baseline": 9272.630434782608,
+          "baseline_ci": {
+            "interval": [
+              6664.626673076923,
+              13295.958783783784
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 9750.91111111111,
+          "conditioned_ci": {
+            "interval": [
+              7006.109022556391,
+              13792.06107357357
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0515798272876724,
+          "ratio_ci": {
+            "interval": [
+              0.9731577250664747,
+              1.142316509411872
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "precheck_calls": {
+          "baseline": 359.9347826086956,
+          "baseline_ci": {
+            "interval": [
+              255.29370915032678,
+              526.7786458333333
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 387.1333333333333,
+          "conditioned_ci": {
+            "interval": [
+              274.7907787643359,
+              560.7445992179861
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.075565219141954,
+          "ratio_ci": {
+            "interval": [
+              0.9913585645996664,
+              1.1742698774516884
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "probe_atoms": {
+          "baseline": 0.0,
+          "baseline_ci": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 325.2,
+          "conditioned_ci": {
+            "interval": [
+              255.12094907407408,
+              426.76856120826676
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": null,
+          "ratio_ci": {
+            "interval": null,
+            "valid_bootstraps": 0
+          }
+        },
+        "probes": {
+          "baseline": 0.0,
+          "baseline_ci": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 13.28888888888889,
+          "conditioned_ci": {
+            "interval": [
+              10.222222222222221,
+              18.0
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": null,
+          "ratio_ci": {
+            "interval": null,
+            "valid_bootstraps": 0
+          }
+        },
+        "proposal_seconds": {
+          "baseline": 0.2866025201206946,
+          "baseline_ci": {
+            "interval": [
+              0.20928294340389156,
+              0.4146889269862029
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 1.0515713513518372,
+          "conditioned_ci": {
+            "interval": [
+              0.8148770901800966,
+              1.4256553032644936
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 3.669093177928085,
+          "ratio_ci": {
+            "interval": [
+              3.135199107710078,
+              4.241216955326474
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax": {
+          "baseline": 359.9347826086956,
+          "baseline_ci": {
+            "interval": [
+              255.29370915032678,
+              526.7786458333333
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 373.84444444444443,
+          "conditioned_ci": {
+            "interval": [
+              264.0345924764891,
+              543.2731459330143
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0386449504405657,
+          "ratio_ci": {
+            "interval": [
+              0.9579078213680372,
+              1.1330942285278622
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax_atoms": {
+          "baseline": 9272.630434782608,
+          "baseline_ci": {
+            "interval": [
+              6664.626673076923,
+              13295.958783783784
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 9425.711111111112,
+          "conditioned_ci": {
+            "interval": [
+              6740.73904853129,
+              13372.09329268292
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0165088727956073,
+          "ratio_ci": {
+            "interval": [
+              0.9403301884096014,
+              1.1048153380597519
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax_seconds": {
+          "baseline": 31.303743594548788,
+          "baseline_ci": {
+            "interval": [
+              22.13322024184021,
+              46.045667013654246
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 32.492965448295905,
+          "conditioned_ci": {
+            "interval": [
+              22.259047651836138,
+              48.70912757977898
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0379897647115346,
+          "ratio_ci": {
+            "interval": [
+              0.9183755672583658,
+              1.1769364731162932
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "stage_seconds": {
+          "baseline": 302.45973037766373,
+          "baseline_ci": {
+            "interval": [
+              233.62794029344082,
+              388.07777767836444
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 301.4138731101114,
+          "conditioned_ci": {
+            "interval": [
+              229.7332383844701,
+              389.6875773546124
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 0.9965421602861101,
+          "ratio_ci": {
+            "interval": [
+              0.8498732769252302,
+              1.1460729469657251
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "steps": {
+          "baseline": 351.0652173913044,
+          "baseline_ci": {
+            "interval": [
+              247.88380440927077,
+              515.4125816993463
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 364.77777777777777,
+          "conditioned_ci": {
+            "interval": [
+              256.5839926962872,
+              531.3277476780174
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0390598661079804,
+          "ratio_ci": {
+            "interval": [
+              0.9579903932322067,
+              1.1341966861274595
+            ],
+            "valid_bootstraps": 20000
+          }
+        }
+      },
+      "per_strict": {
+        "atom_calls": {
+          "baseline": 784365.0227272727,
+          "baseline_ci": {
+            "interval": [
+              595045.4560515872,
+              1036088.9488178288
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 830367.8837209302,
+          "conditioned_ci": {
+            "interval": [
+              635944.6656306306,
+              1075806.1189969603
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0586498118359529,
+          "ratio_ci": {
+            "interval": [
+              0.9029290376788327,
+              1.2115685980442832
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "calls": {
+          "baseline": 953.3863636363636,
+          "baseline_ci": {
+            "interval": [
+              740.7679245283018,
+              1288.90642641129
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 990.3953488372093,
+          "conditioned_ci": {
+            "interval": [
+              780.2547794117647,
+              1320.3235294117646
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.038818454524237,
+          "ratio_ci": {
+            "interval": [
+              0.9386080092301563,
+              1.1319163799879302
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "cpu_seconds": {
+          "baseline": 104.54994898522273,
+          "baseline_ci": {
+            "interval": [
+              80.06784238553449,
+              131.3922229968214
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 108.6959029997504,
+          "conditioned_ci": {
+            "interval": [
+              82.72977755534771,
+              136.9201104408216
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0396552466526183,
+          "ratio_ci": {
+            "interval": [
+              0.9036445787003397,
+              1.204174587013387
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "endpoint": {
+          "baseline": 577.0909090909091,
+          "baseline_ci": {
+            "interval": [
+              456.19892156862744,
+              753.3130208333333
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 585.2558139534884,
+          "conditioned_ci": {
+            "interval": [
+              466.0790204081633,
+              756.3547237076648
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0141483858677336,
+          "ratio_ci": {
+            "interval": [
+              0.8913019729066753,
+              1.1221597700593857
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "endpoint_atoms": {
+          "baseline": 774670.9090909091,
+          "baseline_ci": {
+            "interval": [
+              586380.9357070706,
+              1023741.9688888887
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 820163.4418604651,
+          "conditioned_ci": {
+            "interval": [
+              626324.9302352942,
+              1063579.8966666667
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0587249788725672,
+          "ratio_ci": {
+            "interval": [
+              0.9015477220199803,
+              1.212896446064423
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "fc_seconds": {
+          "baseline": 178.63168001699853,
+          "baseline_ci": {
+            "interval": [
+              128.68005544662446,
+              244.9902374275592
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 171.63247220887433,
+          "conditioned_ci": {
+            "interval": [
+              122.14587241971276,
+              233.43284753046424
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 0.9608176567143176,
+          "ratio_ci": {
+            "interval": [
+              0.7689595748899379,
+              1.1748890823478861
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "force_seconds": {
+          "baseline": 208.171946675051,
+          "baseline_ci": {
+            "interval": [
+              155.41456801020468,
+              283.3505276135872
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 202.2581872463573,
+          "conditioned_ci": {
+            "interval": [
+              149.78197441073684,
+              272.7830594103476
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 0.971591948275697,
+          "ratio_ci": {
+            "interval": [
+              0.7981246746265264,
+              1.161599667366622
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "nominal_atom_calls": {
+          "baseline": 784365.0227272727,
+          "baseline_ci": {
+            "interval": [
+              595045.4560515872,
+              1036088.9488178288
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 830367.8837209302,
+          "conditioned_ci": {
+            "interval": [
+              635944.6656306306,
+              1075806.1189969603
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0586498118359529,
+          "ratio_ci": {
+            "interval": [
+              0.9029290376788327,
+              1.2115685980442832
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "nominal_calls": {
+          "baseline": 953.3863636363636,
+          "baseline_ci": {
+            "interval": [
+              740.7679245283018,
+              1288.90642641129
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 990.3953488372093,
+          "conditioned_ci": {
+            "interval": [
+              780.2547794117647,
+              1320.3235294117646
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.038818454524237,
+          "ratio_ci": {
+            "interval": [
+              0.9386080092301563,
+              1.1319163799879302
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "precheck_atoms": {
+          "baseline": 9694.113636363636,
+          "baseline_ci": {
+            "interval": [
+              6873.4253061900035,
+              14297.374385749385
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 10204.441860465116,
+          "conditioned_ci": {
+            "interval": [
+              7225.492857142857,
+              14898.307976827095
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0526431031494397,
+          "ratio_ci": {
+            "interval": [
+              0.970767142238078,
+              1.1470435944993755
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "precheck_calls": {
+          "baseline": 376.29545454545456,
+          "baseline_ci": {
+            "interval": [
+              262.2141917293233,
+              568.386764705882
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 405.13953488372096,
+          "conditioned_ci": {
+            "interval": [
+              282.1487215378873,
+              607.3175446428567
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0766527471693979,
+          "ratio_ci": {
+            "interval": [
+              0.9890031461608731,
+              1.1791084359062067
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "probe_atoms": {
+          "baseline": 0.0,
+          "baseline_ci": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 340.3255813953488,
+          "conditioned_ci": {
+            "interval": [
+              264.7167036625971,
+              456.82647058823505
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": null,
+          "ratio_ci": {
+            "interval": null,
+            "valid_bootstraps": 0
+          }
+        },
+        "probes": {
+          "baseline": 0.0,
+          "baseline_ci": {
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 13.906976744186046,
+          "conditioned_ci": {
+            "interval": [
+              10.54537750385208,
+              19.35534274193544
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": null,
+          "ratio_ci": {
+            "interval": null,
+            "valid_bootstraps": 0
+          }
+        },
+        "proposal_seconds": {
+          "baseline": 0.299629907398908,
+          "baseline_ci": {
+            "interval": [
+              0.21591234615035254,
+              0.4416088823191255
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 1.1004816467635508,
+          "conditioned_ci": {
+            "interval": [
+              0.8424167708646324,
+              1.5260476810038859
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 3.672803080029125,
+          "ratio_ci": {
+            "interval": [
+              3.1340408913195126,
+              4.2574578524313775
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax": {
+          "baseline": 376.29545454545456,
+          "baseline_ci": {
+            "interval": [
+              262.2141917293233,
+              568.386764705882
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 391.2325581395349,
+          "conditioned_ci": {
+            "interval": [
+              271.20707547169815,
+              588.3352941176469
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0396951475593124,
+          "ratio_ci": {
+            "interval": [
+              0.9560776079225568,
+              1.1377999627490145
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax_atoms": {
+          "baseline": 9694.113636363636,
+          "baseline_ci": {
+            "interval": [
+              6873.4253061900035,
+              14297.374385749385
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 9864.116279069767,
+          "conditioned_ci": {
+            "interval": [
+              6953.18647094431,
+              14455.945454545454
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0175366876315988,
+          "ratio_ci": {
+            "interval": [
+              0.9382826697881248,
+              1.1092070293748628
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "relax_seconds": {
+          "baseline": 32.72664103066464,
+          "baseline_ci": {
+            "interval": [
+              22.707643562973992,
+              49.62173691788071
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 34.004266166821296,
+          "conditioned_ci": {
+            "interval": [
+              22.874726453772745,
+              52.66335775920703
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0390392993573503,
+          "ratio_ci": {
+            "interval": [
+              0.9171905188909864,
+              1.180995218408809
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "stage_seconds": {
+          "baseline": 316.2078999402848,
+          "baseline_ci": {
+            "interval": [
+              244.91645419099703,
+              408.4771846801486
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 315.4331230222096,
+          "conditioned_ci": {
+            "interval": [
+              241.17007105908755,
+              408.7613859896351
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 0.997549786332911,
+          "ratio_ci": {
+            "interval": [
+              0.8489884219757547,
+              1.1492865206660101
+            ],
+            "valid_bootstraps": 20000
+          }
+        },
+        "steps": {
+          "baseline": 367.02272727272725,
+          "baseline_ci": {
+            "interval": [
+              254.773595146871,
+              556.1265624999999
+            ],
+            "valid_bootstraps": 20000
+          },
+          "conditioned": 381.74418604651163,
+          "conditioned_ci": {
+            "interval": [
+              263.4997641509434,
+              575.3206597222215
+            ],
+            "valid_bootstraps": 20000
+          },
+          "ratio": 1.0401104827572303,
+          "ratio_ci": {
+            "interval": [
+              0.955805463060544,
+              1.1389454614828827
+            ],
+            "valid_bootstraps": 20000
+          }
+        }
+      },
+      "resamples": 20000,
+      "strict_overlap": 41,
+      "strict_per_parent_losses": 2,
+      "strict_per_parent_wins": 1,
+      "totals": {
+        "pes": {
+          "archive_matches": 26,
+          "atom_calls": 35705819,
+          "calls": 42587,
+          "cpu_seconds": 4673.923828989267,
+          "encodings": 132,
+          "endpoint": 25166,
+          "endpoint_atoms": 35267028,
+          "failed_atoms": 0,
+          "failed_calls": 0,
+          "fc_seconds": 7380.196304981597,
+          "force_seconds": 8697.102051593363,
+          "inconclusive": 2,
+          "multiple_strict": 13,
+          "networks": 1088,
+          "new_strict": 17,
+          "nominal_atom_calls": 35705819,
+          "nominal_calls": 42587,
+          "nominal_endpoint": 25166,
+          "nominal_endpoint_atoms": 35267028,
+          "nominal_relax": 16823,
+          "nominal_relax_atoms": 424157,
+          "nonconverged": 16,
+          "not_lower": 0,
+          "parent_returns": 1,
+          "precheck_atoms": 438791,
+          "precheck_calls": 17421,
+          "probe_atoms": 14634,
+          "probes": 598,
+          "proposal_seconds": 47.32071081083268,
+          "proposed": 136,
+          "qualified": 45,
+          "qualified_draws": 67,
+          "qualifying_parents": 27,
+          "raw_below": 113,
+          "raw_deep": 98,
+          "relax": 16823,
+          "relax_atoms": 424157,
+          "relax_seconds": 1462.1834451733157,
+          "representatives": 91,
+          "requested": 136,
+          "stage_seconds": 13563.624289955013,
+          "steps": 16415,
+          "strict": 43,
+          "strict_draws": 62,
+          "strict_parents": 25,
+          "tolerance_only": 2
+        },
+        "v1": {
+          "archive_matches": 26,
+          "atom_calls": 34512061,
+          "calls": 41949,
+          "cpu_seconds": 4600.1977553498,
+          "encodings": 132,
+          "endpoint": 25392,
+          "endpoint_atoms": 34085520,
+          "failed_atoms": 0,
+          "failed_calls": 0,
+          "fc_seconds": 7859.793920747936,
+          "force_seconds": 9159.565653702244,
+          "inconclusive": 2,
+          "multiple_strict": 13,
+          "networks": 1088,
+          "new_strict": 18,
+          "nominal_atom_calls": 34512061,
+          "nominal_calls": 41949,
+          "nominal_endpoint": 25392,
+          "nominal_endpoint_atoms": 34085520,
+          "nominal_relax": 16557,
+          "nominal_relax_atoms": 426541,
+          "nonconverged": 12,
+          "not_lower": 0,
+          "parent_returns": 1,
+          "precheck_atoms": 426541,
+          "precheck_calls": 16557,
+          "probe_atoms": 0,
+          "probes": 0,
+          "proposal_seconds": 13.183715925551951,
+          "proposed": 136,
+          "qualified": 46,
+          "qualified_draws": 67,
+          "qualifying_parents": 27,
+          "raw_below": 106,
+          "raw_deep": 89,
+          "relax": 16557,
+          "relax_atoms": 426541,
+          "relax_seconds": 1439.9722053492442,
+          "representatives": 96,
+          "requested": 136,
+          "stage_seconds": 13913.147597372532,
+          "steps": 16149,
+          "strict": 44,
+          "strict_draws": 62,
+          "strict_parents": 25,
+          "tolerance_only": 2
+        }
+      }
+    }
+  },
+  "pooled_discovery": {
+    "formulas": 34,
+    "paired": {
+      "archive_matches": {
+        "baseline": 0.7647058823529411,
+        "conditioned": 0.7647058823529411,
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "n": 34
+      },
+      "multiple_strict": {
+        "baseline": 0.38235294117647056,
+        "conditioned": 0.38235294117647056,
+        "delta": 0.0,
+        "interval": [
+          -0.08823529411764706,
+          0.08823529411764706
+        ],
+        "n": 34
+      },
+      "new_strict": {
+        "baseline": 0.5294117647058824,
+        "conditioned": 0.5,
+        "delta": -0.029411764705882353,
+        "interval": [
+          -0.11764705882352941,
+          0.058823529411764705
+        ],
+        "n": 34
+      },
+      "qualified": {
+        "baseline": 1.3529411764705883,
+        "conditioned": 1.3235294117647058,
+        "delta": -0.029411764705882353,
+        "interval": [
+          -0.11764705882352941,
+          0.058823529411764705
+        ],
+        "n": 34
+      },
+      "strict": {
+        "baseline": 1.2941176470588236,
+        "conditioned": 1.2647058823529411,
+        "delta": -0.029411764705882353,
+        "interval": [
+          -0.11764705882352941,
+          0.058823529411764705
+        ],
+        "n": 34
+      },
+      "strict_parents": {
+        "baseline": 0.7352941176470589,
+        "conditioned": 0.7352941176470589,
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "n": 34
+      }
+    },
+    "parent_budgets": 34,
+    "per_qualified": {
+      "atom_calls": {
+        "baseline": 750262.195652174,
+        "baseline_ci": {
+          "interval": [
+            566988.7494680851,
+            982683.9840277774
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 793462.6444444444,
+        "conditioned_ci": {
+          "interval": [
+            603698.3975340136,
+            1022005.4281859752
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.057580468591674,
+        "ratio_ci": {
+          "interval": [
+            0.9041880926285246,
+            1.2076147174308822
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "calls": {
+        "baseline": 911.9347826086956,
+        "baseline_ci": {
+          "interval": [
+            717.6367149014778,
+            1203.2584523809521
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 946.3777777777777,
+        "conditioned_ci": {
+          "interval": [
+            752.8018154761905,
+            1230.9180743243244
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0377691429540103,
+        "ratio_ci": {
+          "interval": [
+            0.9409413333698544,
+            1.1264614845998537
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "cpu_seconds": {
+        "baseline": 100.00429902934347,
+        "baseline_ci": {
+          "interval": [
+            75.64441379875832,
+            126.15496573416942
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 103.86497397753928,
+        "conditioned_ci": {
+          "interval": [
+            78.31086170674182,
+            131.4003381832164
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0386050898378179,
+        "ratio_ci": {
+          "interval": [
+            0.9038565084176802,
+            1.2030211427755522
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "endpoint": {
+        "baseline": 552.0,
+        "baseline_ci": {
+          "interval": [
+            436.23153225806453,
+            714.3168690958163
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 559.2444444444444,
+        "conditioned_ci": {
+          "interval": [
+            444.109375,
+            714.5353846153844
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0131239935587761,
+        "ratio_ci": {
+          "interval": [
+            0.8931324740332798,
+            1.1181656984867787
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "endpoint_atoms": {
+        "baseline": 740989.5652173914,
+        "baseline_ci": {
+          "interval": [
+            558948.5573863636,
+            971231.6175475685
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 783711.7333333333,
+        "conditioned_ci": {
+          "interval": [
+            594071.5655660378,
+            1011076.7577455501
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0576555597019885,
+        "ratio_ci": {
+          "interval": [
+            0.9029276011043897,
+            1.2093124573339886
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "fc_seconds": {
+        "baseline": 170.86508523365077,
+        "baseline_ci": {
+          "interval": [
+            122.41658097412906,
+            232.9426490452049
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 164.00436233292436,
+        "conditioned_ci": {
+          "interval": [
+            116.16651408948495,
+            222.34328500478253
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.9598471338287476,
+        "ratio_ci": {
+          "interval": [
+            0.7697282565544947,
+            1.1719323802684478
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "force_seconds": {
+        "baseline": 199.12099247178793,
+        "baseline_ci": {
+          "interval": [
+            148.45250951594412,
+            267.31828664730335
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 193.2689344798525,
+        "conditioned_ci": {
+          "interval": [
+            143.24653373650136,
+            258.2702444115667
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.9706105422673375,
+        "ratio_ci": {
+          "interval": [
+            0.799177158318666,
+            1.1588262650090617
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "nominal_atom_calls": {
+        "baseline": 750262.195652174,
+        "baseline_ci": {
+          "interval": [
+            566988.7494680851,
+            982683.9840277774
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 793462.6444444444,
+        "conditioned_ci": {
+          "interval": [
+            603698.3975340136,
+            1022005.4281859752
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.057580468591674,
+        "ratio_ci": {
+          "interval": [
+            0.9041880926285246,
+            1.2076147174308822
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "nominal_calls": {
+        "baseline": 911.9347826086956,
+        "baseline_ci": {
+          "interval": [
+            717.6367149014778,
+            1203.2584523809521
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 946.3777777777777,
+        "conditioned_ci": {
+          "interval": [
+            752.8018154761905,
+            1230.9180743243244
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0377691429540103,
+        "ratio_ci": {
+          "interval": [
+            0.9409413333698544,
+            1.1264614845998537
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "precheck_atoms": {
+        "baseline": 9272.630434782608,
+        "baseline_ci": {
+          "interval": [
+            6664.626673076923,
+            13295.958783783784
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 9750.91111111111,
+        "conditioned_ci": {
+          "interval": [
+            7006.109022556391,
+            13792.06107357357
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0515798272876724,
+        "ratio_ci": {
+          "interval": [
+            0.9731577250664747,
+            1.142316509411872
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "precheck_calls": {
+        "baseline": 359.9347826086956,
+        "baseline_ci": {
+          "interval": [
+            255.29370915032678,
+            526.7786458333333
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 387.1333333333333,
+        "conditioned_ci": {
+          "interval": [
+            274.7907787643359,
+            560.7445992179861
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.075565219141954,
+        "ratio_ci": {
+          "interval": [
+            0.9913585645996664,
+            1.1742698774516884
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "probe_atoms": {
+        "baseline": 0.0,
+        "baseline_ci": {
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 325.2,
+        "conditioned_ci": {
+          "interval": [
+            255.12094907407408,
+            426.76856120826676
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": null,
+        "ratio_ci": {
+          "interval": null,
+          "valid_bootstraps": 0
+        }
+      },
+      "probes": {
+        "baseline": 0.0,
+        "baseline_ci": {
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 13.28888888888889,
+        "conditioned_ci": {
+          "interval": [
+            10.222222222222221,
+            18.0
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": null,
+        "ratio_ci": {
+          "interval": null,
+          "valid_bootstraps": 0
+        }
+      },
+      "proposal_seconds": {
+        "baseline": 0.2866025201206946,
+        "baseline_ci": {
+          "interval": [
+            0.20928294340389156,
+            0.4146889269862029
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 1.0515713513518372,
+        "conditioned_ci": {
+          "interval": [
+            0.8148770901800966,
+            1.4256553032644936
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 3.669093177928085,
+        "ratio_ci": {
+          "interval": [
+            3.135199107710078,
+            4.241216955326474
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax": {
+        "baseline": 359.9347826086956,
+        "baseline_ci": {
+          "interval": [
+            255.29370915032678,
+            526.7786458333333
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 373.84444444444443,
+        "conditioned_ci": {
+          "interval": [
+            264.0345924764891,
+            543.2731459330143
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0386449504405657,
+        "ratio_ci": {
+          "interval": [
+            0.9579078213680372,
+            1.1330942285278622
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax_atoms": {
+        "baseline": 9272.630434782608,
+        "baseline_ci": {
+          "interval": [
+            6664.626673076923,
+            13295.958783783784
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 9425.711111111112,
+        "conditioned_ci": {
+          "interval": [
+            6740.73904853129,
+            13372.09329268292
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0165088727956073,
+        "ratio_ci": {
+          "interval": [
+            0.9403301884096014,
+            1.1048153380597519
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax_seconds": {
+        "baseline": 31.303743594548788,
+        "baseline_ci": {
+          "interval": [
+            22.13322024184021,
+            46.045667013654246
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 32.492965448295905,
+        "conditioned_ci": {
+          "interval": [
+            22.259047651836138,
+            48.70912757977898
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0379897647115346,
+        "ratio_ci": {
+          "interval": [
+            0.9183755672583658,
+            1.1769364731162932
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "stage_seconds": {
+        "baseline": 302.45973037766373,
+        "baseline_ci": {
+          "interval": [
+            233.62794029344082,
+            388.07777767836444
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 301.4138731101114,
+        "conditioned_ci": {
+          "interval": [
+            229.7332383844701,
+            389.6875773546124
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.9965421602861101,
+        "ratio_ci": {
+          "interval": [
+            0.8498732769252302,
+            1.1460729469657251
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "steps": {
+        "baseline": 351.0652173913044,
+        "baseline_ci": {
+          "interval": [
+            247.88380440927077,
+            515.4125816993463
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 364.77777777777777,
+        "conditioned_ci": {
+          "interval": [
+            256.5839926962872,
+            531.3277476780174
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0390598661079804,
+        "ratio_ci": {
+          "interval": [
+            0.9579903932322067,
+            1.1341966861274595
+          ],
+          "valid_bootstraps": 20000
+        }
+      }
+    },
+    "per_strict": {
+      "atom_calls": {
+        "baseline": 784365.0227272727,
+        "baseline_ci": {
+          "interval": [
+            595045.4560515872,
+            1036088.9488178288
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 830367.8837209302,
+        "conditioned_ci": {
+          "interval": [
+            635944.6656306306,
+            1075806.1189969603
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0586498118359529,
+        "ratio_ci": {
+          "interval": [
+            0.9029290376788327,
+            1.2115685980442832
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "calls": {
+        "baseline": 953.3863636363636,
+        "baseline_ci": {
+          "interval": [
+            740.7679245283018,
+            1288.90642641129
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 990.3953488372093,
+        "conditioned_ci": {
+          "interval": [
+            780.2547794117647,
+            1320.3235294117646
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.038818454524237,
+        "ratio_ci": {
+          "interval": [
+            0.9386080092301563,
+            1.1319163799879302
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "cpu_seconds": {
+        "baseline": 104.54994898522273,
+        "baseline_ci": {
+          "interval": [
+            80.06784238553449,
+            131.3922229968214
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 108.6959029997504,
+        "conditioned_ci": {
+          "interval": [
+            82.72977755534771,
+            136.9201104408216
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0396552466526183,
+        "ratio_ci": {
+          "interval": [
+            0.9036445787003397,
+            1.204174587013387
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "endpoint": {
+        "baseline": 577.0909090909091,
+        "baseline_ci": {
+          "interval": [
+            456.19892156862744,
+            753.3130208333333
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 585.2558139534884,
+        "conditioned_ci": {
+          "interval": [
+            466.0790204081633,
+            756.3547237076648
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0141483858677336,
+        "ratio_ci": {
+          "interval": [
+            0.8913019729066753,
+            1.1221597700593857
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "endpoint_atoms": {
+        "baseline": 774670.9090909091,
+        "baseline_ci": {
+          "interval": [
+            586380.9357070706,
+            1023741.9688888887
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 820163.4418604651,
+        "conditioned_ci": {
+          "interval": [
+            626324.9302352942,
+            1063579.8966666667
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0587249788725672,
+        "ratio_ci": {
+          "interval": [
+            0.9015477220199803,
+            1.212896446064423
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "fc_seconds": {
+        "baseline": 178.63168001699853,
+        "baseline_ci": {
+          "interval": [
+            128.68005544662446,
+            244.9902374275592
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 171.63247220887433,
+        "conditioned_ci": {
+          "interval": [
+            122.14587241971276,
+            233.43284753046424
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.9608176567143176,
+        "ratio_ci": {
+          "interval": [
+            0.7689595748899379,
+            1.1748890823478861
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "force_seconds": {
+        "baseline": 208.171946675051,
+        "baseline_ci": {
+          "interval": [
+            155.41456801020468,
+            283.3505276135872
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 202.2581872463573,
+        "conditioned_ci": {
+          "interval": [
+            149.78197441073684,
+            272.7830594103476
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.971591948275697,
+        "ratio_ci": {
+          "interval": [
+            0.7981246746265264,
+            1.161599667366622
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "nominal_atom_calls": {
+        "baseline": 784365.0227272727,
+        "baseline_ci": {
+          "interval": [
+            595045.4560515872,
+            1036088.9488178288
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 830367.8837209302,
+        "conditioned_ci": {
+          "interval": [
+            635944.6656306306,
+            1075806.1189969603
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0586498118359529,
+        "ratio_ci": {
+          "interval": [
+            0.9029290376788327,
+            1.2115685980442832
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "nominal_calls": {
+        "baseline": 953.3863636363636,
+        "baseline_ci": {
+          "interval": [
+            740.7679245283018,
+            1288.90642641129
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 990.3953488372093,
+        "conditioned_ci": {
+          "interval": [
+            780.2547794117647,
+            1320.3235294117646
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.038818454524237,
+        "ratio_ci": {
+          "interval": [
+            0.9386080092301563,
+            1.1319163799879302
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "precheck_atoms": {
+        "baseline": 9694.113636363636,
+        "baseline_ci": {
+          "interval": [
+            6873.4253061900035,
+            14297.374385749385
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 10204.441860465116,
+        "conditioned_ci": {
+          "interval": [
+            7225.492857142857,
+            14898.307976827095
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0526431031494397,
+        "ratio_ci": {
+          "interval": [
+            0.970767142238078,
+            1.1470435944993755
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "precheck_calls": {
+        "baseline": 376.29545454545456,
+        "baseline_ci": {
+          "interval": [
+            262.2141917293233,
+            568.386764705882
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 405.13953488372096,
+        "conditioned_ci": {
+          "interval": [
+            282.1487215378873,
+            607.3175446428567
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0766527471693979,
+        "ratio_ci": {
+          "interval": [
+            0.9890031461608731,
+            1.1791084359062067
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "probe_atoms": {
+        "baseline": 0.0,
+        "baseline_ci": {
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 340.3255813953488,
+        "conditioned_ci": {
+          "interval": [
+            264.7167036625971,
+            456.82647058823505
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": null,
+        "ratio_ci": {
+          "interval": null,
+          "valid_bootstraps": 0
+        }
+      },
+      "probes": {
+        "baseline": 0.0,
+        "baseline_ci": {
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 13.906976744186046,
+        "conditioned_ci": {
+          "interval": [
+            10.54537750385208,
+            19.35534274193544
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": null,
+        "ratio_ci": {
+          "interval": null,
+          "valid_bootstraps": 0
+        }
+      },
+      "proposal_seconds": {
+        "baseline": 0.299629907398908,
+        "baseline_ci": {
+          "interval": [
+            0.21591234615035254,
+            0.4416088823191255
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 1.1004816467635508,
+        "conditioned_ci": {
+          "interval": [
+            0.8424167708646324,
+            1.5260476810038859
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 3.672803080029125,
+        "ratio_ci": {
+          "interval": [
+            3.1340408913195126,
+            4.2574578524313775
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax": {
+        "baseline": 376.29545454545456,
+        "baseline_ci": {
+          "interval": [
+            262.2141917293233,
+            568.386764705882
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 391.2325581395349,
+        "conditioned_ci": {
+          "interval": [
+            271.20707547169815,
+            588.3352941176469
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0396951475593124,
+        "ratio_ci": {
+          "interval": [
+            0.9560776079225568,
+            1.1377999627490145
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax_atoms": {
+        "baseline": 9694.113636363636,
+        "baseline_ci": {
+          "interval": [
+            6873.4253061900035,
+            14297.374385749385
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 9864.116279069767,
+        "conditioned_ci": {
+          "interval": [
+            6953.18647094431,
+            14455.945454545454
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0175366876315988,
+        "ratio_ci": {
+          "interval": [
+            0.9382826697881248,
+            1.1092070293748628
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "relax_seconds": {
+        "baseline": 32.72664103066464,
+        "baseline_ci": {
+          "interval": [
+            22.707643562973992,
+            49.62173691788071
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 34.004266166821296,
+        "conditioned_ci": {
+          "interval": [
+            22.874726453772745,
+            52.66335775920703
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0390392993573503,
+        "ratio_ci": {
+          "interval": [
+            0.9171905188909864,
+            1.180995218408809
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "stage_seconds": {
+        "baseline": 316.2078999402848,
+        "baseline_ci": {
+          "interval": [
+            244.91645419099703,
+            408.4771846801486
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 315.4331230222096,
+        "conditioned_ci": {
+          "interval": [
+            241.17007105908755,
+            408.7613859896351
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 0.997549786332911,
+        "ratio_ci": {
+          "interval": [
+            0.8489884219757547,
+            1.1492865206660101
+          ],
+          "valid_bootstraps": 20000
+        }
+      },
+      "steps": {
+        "baseline": 367.02272727272725,
+        "baseline_ci": {
+          "interval": [
+            254.773595146871,
+            556.1265624999999
+          ],
+          "valid_bootstraps": 20000
+        },
+        "conditioned": 381.74418604651163,
+        "conditioned_ci": {
+          "interval": [
+            263.4997641509434,
+            575.3206597222215
+          ],
+          "valid_bootstraps": 20000
+        },
+        "ratio": 1.0401104827572303,
+        "ratio_ci": {
+          "interval": [
+            0.955805463060544,
+            1.1389454614828827
+          ],
+          "valid_bootstraps": 20000
+        }
+      }
+    },
+    "resamples": 20000,
+    "strict_overlap": 41,
+    "strict_per_parent_losses": 2,
+    "strict_per_parent_wins": 1,
+    "totals": {
+      "pes": {
+        "archive_matches": 26,
+        "atom_calls": 35705819,
+        "calls": 42587,
+        "cpu_seconds": 4673.923828989267,
+        "endpoint": 25166,
+        "endpoint_atoms": 35267028,
+        "fc_seconds": 7380.196304981597,
+        "force_seconds": 8697.102051593363,
+        "multiple_strict": 13,
+        "new_strict": 17,
+        "nominal_atom_calls": 35705819,
+        "nominal_calls": 42587,
+        "precheck_atoms": 438791,
+        "precheck_calls": 17421,
+        "probe_atoms": 14634,
+        "probes": 598,
+        "proposal_seconds": 47.32071081083268,
+        "proposed": 136,
+        "qualified": 45,
+        "relax": 16823,
+        "relax_atoms": 424157,
+        "relax_seconds": 1462.1834451733157,
+        "stage_seconds": 13563.624289955013,
+        "steps": 16415,
+        "strict": 43,
+        "strict_draws": 62,
+        "strict_parents": 25
+      },
+      "v1": {
+        "archive_matches": 26,
+        "atom_calls": 34512061,
+        "calls": 41949,
+        "cpu_seconds": 4600.1977553498,
+        "endpoint": 25392,
+        "endpoint_atoms": 34085520,
+        "fc_seconds": 7859.793920747936,
+        "force_seconds": 9159.565653702244,
+        "multiple_strict": 13,
+        "new_strict": 18,
+        "nominal_atom_calls": 34512061,
+        "nominal_calls": 41949,
+        "precheck_atoms": 426541,
+        "precheck_calls": 16557,
+        "probe_atoms": 0,
+        "probes": 0,
+        "proposal_seconds": 13.183715925551951,
+        "proposed": 136,
+        "qualified": 46,
+        "relax": 16557,
+        "relax_atoms": 426541,
+        "relax_seconds": 1439.9722053492442,
+        "stage_seconds": 13913.147597372532,
+        "steps": 16149,
+        "strict": 44,
+        "strict_draws": 62,
+        "strict_parents": 25
+      }
+    }
+  },
+  "prefix": null,
+  "seeds": [
+    29
+  ],
+  "transitions": {
+    "changes": {
+      "different_strict": 2,
+      "gained_strict": 1,
+      "lost_strict": 1,
+      "neither_strict": 73,
+      "same_strict": 59
+    },
+    "common_candidates": 119,
+    "draws": 136,
+    "equivalent_candidates": 108,
+    "lower_by_more_than_point01_mev": 82,
+    "lower_changes": {
+      "different_strict": 1,
+      "gained_strict": 1,
+      "lost_strict": 1,
+      "neither_strict": 40,
+      "same_strict": 39
+    },
+    "median_step_change": 0.0
+  }
+}

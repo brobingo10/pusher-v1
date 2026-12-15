@@ -1,0 +1,49 @@
+[
+  {
+    "additional_atoms": 540,
+    "additional_calls": 27,
+    "archive_labels": 0,
+    "arm": "v1",
+    "event": {
+      "calls_on_draw": 28,
+      "draw": 3,
+      "exit": 143,
+      "force_seconds": 48.325606062076986,
+      "inputs_mtime_ns": 1797296066922952500,
+      "last_call_mtime_ns": 1797296116336710539,
+      "reason": "Process terminated before fourth trajectory was complete",
+      "stage": "relax",
+      "trace_bytes": 73633,
+      "trace_records": 799,
+      "trace_sha256": "a704ac6992c0ecf26fb10dd0638bf99af235214350e23978e9232f09bafcac63"
+    },
+    "formula": "Na3ScI6",
+    "parent": "mp-1110812",
+    "seed": 29
+  },
+  {
+    "additional_atoms": 162,
+    "additional_calls": 1,
+    "archive_labels": 0,
+    "arm": "v1",
+    "event": {
+      "calls_charged": 35,
+      "calls_on_draw": 34,
+      "draw": 1,
+      "exit": 143,
+      "force_seconds": 23.299723112024367,
+      "last_call_mtime_ns": 1797296264634280214,
+      "reason": "Process terminated after charging a signed force and before the call returned",
+      "signed_forces_saved": 33,
+      "sites": 162,
+      "stage": "fc3",
+      "stage_start_mtime_ns": 1797296240569433595,
+      "trace_bytes": 88182,
+      "trace_records": 960,
+      "trace_sha256": "897bfc4d2ad0536f361e59ba061f49f3112e0c3ab025db231ec28c5e96a65963"
+    },
+    "formula": "Zn2As",
+    "parent": "mp-1207458",
+    "seed": 29
+  }
+]

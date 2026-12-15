@@ -1,0 +1,22 @@
+{
+  "version": "v1.1",
+  "name": "Pusher anharmonic Joint Coefficient Flow",
+  "status": "candidate",
+  "checkpoint": "joint-pes.pt",
+  "sha256": "1568105f5ad5db95dc438707841d62516d8b38083302cb2dce72e2c66c11e01c",
+  "format": "pusher-anharmonic-joint-v1",
+  "variant": "scaled_vector",
+  "upstream_commit": "1644c005bb00a59c08bea3c72e21b19f5a42a2da",
+  "selector_sha256": "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2",
+  "tace_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+  "snapshot": "6345bb63e6f7f31c",
+  "manifest_sha256": "dabf43432f77202a8622a087268860bd4d90dbc9843584ef1d112d71a99efc70",
+  "training_seed": 13,
+  "training_views": 942,
+  "epochs": 50,
+  "parameters": 59308,
+  "solver": "euler",
+  "steps": 8,
+  "probe_settings": "signed-subspace-v1",
+  "probe_forces_per_uncached_eigenspace": 2
+}

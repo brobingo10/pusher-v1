@@ -1,0 +1,26 @@
+{
+  "cohort": "labeled",
+  "arm": "pes",
+  "seed": 83,
+  "parent": "mp-1186535",
+  "samples": 1,
+  "exit": 143,
+  "stage": "proposal",
+  "plan_sha256": "b138b7e7c5275c57eb31a55e4d521f6ba74f415d17efac308d4d01f34f090493",
+  "completed_receipts_before_stop": 76,
+  "status_before_resume": "Plan and screened parent stored. Neither draws nor receipt written. No relaxation or endpoint calculation initiated.",
+  "extra_probe_evaluations_undetermined": [
+    0,
+    4
+  ],
+  "extra_probe_atoms_undetermined": [
+    0,
+    16
+  ],
+  "sites": 4,
+  "mode_ids": [
+    8,
+    214
+  ],
+  "handling": "Resume same parent, model, device, source and plan. Count the successful probe pair for each eigenspace. Any earlier unrecorded dispatch is bounded separately."
+}

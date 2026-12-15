@@ -1,0 +1,577 @@
+{
+  "formulas": 34,
+  "matched_rows": 204,
+  "methods": [
+    "v1",
+    "pes"
+  ],
+  "paired": {
+    "added": {
+      "baseline": 0.19607843137254902,
+      "conditioned": 0.1715686274509804,
+      "delta": -0.024509803921568627,
+      "interval": [
+        -0.058823529411764705,
+        0.0
+      ],
+      "n": 204
+    },
+    "any_added": {
+      "baseline": 0.19607843137254902,
+      "conditioned": 0.1715686274509804,
+      "delta": -0.024509803921568627,
+      "interval": [
+        -0.058823529411764705,
+        0.0
+      ],
+      "n": 204
+    },
+    "combined": {
+      "baseline": 0.6568627450980392,
+      "conditioned": 0.6323529411764706,
+      "delta": -0.024509803921568627,
+      "interval": [
+        -0.058823529411764705,
+        0.0
+      ],
+      "n": 204
+    },
+    "covered": {
+      "baseline": 0.5784313725490197,
+      "conditioned": 0.5686274509803921,
+      "delta": -0.00980392156862745,
+      "interval": [
+        -0.024509803921568627,
+        0.0
+      ],
+      "n": 204
+    },
+    "newly_solved": {
+      "baseline": 0.11764705882352941,
+      "conditioned": 0.10784313725490197,
+      "delta": -0.00980392156862745,
+      "interval": [
+        -0.024509803921568627,
+        0.0
+      ],
+      "n": 204
+    }
+  },
+  "parents": 34,
+  "per_added": {
+    "atom_calls": {
+      "baseline": 731486.55,
+      "baseline_ci": {
+        "interval": [
+          497187.2166666666,
+          1121468.3939849616
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 834006.7428571428,
+      "conditioned_ci": {
+        "interval": [
+          578980.6265217391,
+          1283291.8499999994
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.1401532165658312,
+      "ratio_ci": {
+        "interval": [
+          1.0097834090393139,
+          1.375625330640168
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "calls": {
+      "baseline": 1328.85,
+      "baseline_ci": {
+        "interval": [
+          938.3321428571429,
+          2145.335416666667
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 1525.6,
+      "conditioned_ci": {
+        "interval": [
+          1063.8385652173913,
+          2562.012499999999
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.14806035293675,
+      "ratio_ci": {
+        "interval": [
+          1.0034312424631624,
+          1.4163318061866845
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "cpu_seconds": {
+      "baseline": 96.49297352759167,
+      "baseline_ci": {
+        "interval": [
+          63.47952758851405,
+          144.52290113229625
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 108.06763298447643,
+      "conditioned_ci": {
+        "interval": [
+          73.16143476894281,
+          160.39306485937257
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.119953391772874,
+      "ratio_ci": {
+        "interval": [
+          0.9934072460869849,
+          1.3394112268234184
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "endpoint": {
+      "baseline": 797.4,
+      "baseline_ci": {
+        "interval": [
+          577.5995833333334,
+          1240.0041666666664
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 905.7142857142857,
+      "conditioned_ci": {
+        "interval": [
+          650.7130566037736,
+          1446.1052631578948
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.1358343186785624,
+      "ratio_ci": {
+        "interval": [
+          1.0125760630448581,
+          1.3632125974079599
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "endpoint_atoms": {
+      "baseline": 721506.6,
+      "baseline_ci": {
+        "interval": [
+          489551.935451505,
+          1105604.7
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 822581.2571428572,
+      "conditioned_ci": {
+        "interval": [
+          570502.151082251,
+          1266030.6227368421
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.1400883334162948,
+      "ratio_ci": {
+        "interval": [
+          1.0102587497703701,
+          1.3743570011451622
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "fc_seconds": {
+      "baseline": 121.88345280271024,
+      "baseline_ci": {
+        "interval": [
+          79.89927194755057,
+          201.3709390874952
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 139.64176495469042,
+      "conditioned_ci": {
+        "interval": [
+          93.39336731213173,
+          232.37462535216673
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.145699122757255,
+      "ratio_ci": {
+        "interval": [
+          1.0138656509267088,
+          1.3893936495640822
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "force_seconds": {
+      "baseline": 156.91410924056544,
+      "baseline_ci": {
+        "interval": [
+          106.67677813668818,
+          257.21351114583587
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 178.20204480476679,
+      "conditioned_ci": {
+        "interval": [
+          121.73102261038983,
+          297.7523389990234
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.1356661658230156,
+      "ratio_ci": {
+        "interval": [
+          0.9962459901937781,
+          1.3942774976073267
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "nominal_atom_calls": {
+      "baseline": 731486.55,
+      "baseline_ci": {
+        "interval": [
+          497187.2166666666,
+          1121468.3939849616
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 834006.7428571428,
+      "conditioned_ci": {
+        "interval": [
+          578980.6265217391,
+          1283291.8499999994
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.1401532165658312,
+      "ratio_ci": {
+        "interval": [
+          1.0097834090393139,
+          1.375625330640168
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "nominal_calls": {
+      "baseline": 1328.85,
+      "baseline_ci": {
+        "interval": [
+          938.3321428571429,
+          2145.335416666667
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 1525.6,
+      "conditioned_ci": {
+        "interval": [
+          1063.8385652173913,
+          2562.012499999999
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.14806035293675,
+      "ratio_ci": {
+        "interval": [
+          1.0034312424631624,
+          1.4163318061866845
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "precheck_atoms": {
+      "baseline": 9979.95,
+      "baseline_ci": {
+        "interval": [
+          6008.536070853463,
+          17867.031346153835
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 11425.485714285714,
+      "conditioned_ci": {
+        "interval": [
+          6861.463515473888,
+          21020.025146198823
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.144843983615721,
+      "ratio_ci": {
+        "interval": [
+          0.9599697598286092,
+          1.4659779860369928
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "precheck_calls": {
+      "baseline": 531.45,
+      "baseline_ci": {
+        "interval": [
+          333.865,
+          948.9381696428563
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 619.8857142857142,
+      "conditioned_ci": {
+        "interval": [
+          378.9538525498891,
+          1158.5808270676685
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.166404580460465,
+      "ratio_ci": {
+        "interval": [
+          0.9806446839249948,
+          1.49441757625604
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "probe_atoms": {
+      "baseline": 0.0,
+      "baseline_ci": {
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 396.57142857142856,
+      "conditioned_ci": {
+        "interval": [
+          274.07916279069764,
+          648.5508658008653
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": null,
+      "ratio_ci": {
+        "interval": null,
+        "valid_bootstraps": 0
+      }
+    },
+    "probes": {
+      "baseline": 0.0,
+      "baseline_ci": {
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 24.228571428571428,
+      "conditioned_ci": {
+        "interval": [
+          16.510599613152806,
+          41.274242424242296
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": null,
+      "ratio_ci": {
+        "interval": null,
+        "valid_bootstraps": 0
+      }
+    },
+    "proposal_seconds": {
+      "baseline": 1.137700854660943,
+      "baseline_ci": {
+        "interval": [
+          0.708446311491076,
+          2.071676744505142
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 2.13124012489404,
+      "conditioned_ci": {
+        "interval": [
+          1.384406189726915,
+          3.8230420140355514
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.8732869155918768,
+      "ratio_ci": {
+        "interval": [
+          1.577285836665127,
+          2.361969863857944
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "relax": {
+      "baseline": 531.45,
+      "baseline_ci": {
+        "interval": [
+          333.865,
+          948.9381696428563
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 595.6571428571428,
+      "conditioned_ci": {
+        "interval": [
+          361.4689030612245,
+          1116.6104859335019
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.1208150208996948,
+      "ratio_ci": {
+        "interval": [
+          0.9399348947352674,
+          1.4383100264960251
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "relax_atoms": {
+      "baseline": 9979.95,
+      "baseline_ci": {
+        "interval": [
+          6008.536070853463,
+          17867.031346153835
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 11028.914285714285,
+      "conditioned_ci": {
+        "interval": [
+          6578.322297297297,
+          20389.965760869552
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.105107168444159,
+      "ratio_ci": {
+        "interval": [
+          0.9237830866965009,
+          1.4178439341629498
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "relax_seconds": {
+      "baseline": 38.520848476374525,
+      "baseline_ci": {
+        "interval": [
+          24.191605799288492,
+          68.83885193680344
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 42.5111208319664,
+      "conditioned_ci": {
+        "interval": [
+          25.763981147945913,
+          80.20676664574097
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.1035873433068115,
+      "ratio_ci": {
+        "interval": [
+          0.9211629774112408,
+          1.4178336763038295
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "stage_seconds": {
+      "baseline": 258.0349756613374,
+      "baseline_ci": {
+        "interval": [
+          177.94332968765238,
+          403.4161569980685
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 292.3517588960273,
+      "conditioned_ci": {
+        "interval": [
+          205.43376618648665,
+          460.85037163459606
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.1329927586240465,
+      "ratio_ci": {
+        "interval": [
+          0.9983351539442409,
+          1.380969752090612
+        ],
+        "valid_bootstraps": 20000
+      }
+    },
+    "steps": {
+      "baseline": 516.15,
+      "baseline_ci": {
+        "interval": [
+          322.1083333333333,
+          925.0
+        ],
+        "valid_bootstraps": 20000
+      },
+      "conditioned": 578.1714285714286,
+      "conditioned_ci": {
+        "interval": [
+          349.06172383847155,
+          1086.6138486312395
+        ],
+        "valid_bootstraps": 20000
+      },
+      "ratio": 1.1201616362906686,
+      "ratio_ci": {
+        "interval": [
+          0.9378928599625389,
+          1.4391052702397358
+        ],
+        "valid_bootstraps": 20000
+      }
+    }
+  },
+  "seed_orders": [
+    [
+      29,
+      47
+    ],
+    [
+      29,
+      83
+    ],
+    [
+      47,
+      29
+    ],
+    [
+      47,
+      83
+    ],
+    [
+      83,
+      29
+    ],
+    [
+      83,
+      47
+    ]
+  ]
+}

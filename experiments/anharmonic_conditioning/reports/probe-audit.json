@@ -1,0 +1,316 @@
+{
+  "quantiles": [
+    50,
+    95,
+    100
+  ],
+  "rows": [
+    {
+      "max_projected_force_delta": 9.42353839405996e-08,
+      "max_response_delta": 3.606262365758479e-07,
+      "parent": "mp-504715",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 10,
+      "stiffness_delta": 1.7763568394002505e-15
+    },
+    {
+      "max_projected_force_delta": 2.1073337852506313e-08,
+      "max_response_delta": 4.6328312297008665e-08,
+      "parent": "mp-672698",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 4,
+      "stiffness_delta": 2.6645352591003757e-15
+    },
+    {
+      "max_projected_force_delta": 9.955544568590602e-08,
+      "max_response_delta": 1.3271636458536702e-06,
+      "parent": "mp-1094129",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 6,
+      "stiffness_delta": 5.920556822580636e-10
+    },
+    {
+      "max_projected_force_delta": 2.6392059901403364e-07,
+      "max_response_delta": 7.001133051701136e-07,
+      "parent": "mp-1094183",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 4,
+      "stiffness_delta": 6.881973568795274e-08
+    },
+    {
+      "max_projected_force_delta": 4.6594418268239984e-07,
+      "max_response_delta": 4.669005645219215e-06,
+      "parent": "mp-1094312",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 8,
+      "stiffness_delta": 2.1598495214547597e-10
+    },
+    {
+      "max_projected_force_delta": 1.2305943373602107e-07,
+      "max_response_delta": 1.369672649786935e-05,
+      "parent": "mp-1097916",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 10,
+      "stiffness_delta": 1.4836826212061283e-11
+    },
+    {
+      "max_projected_force_delta": 3.248518699872083e-08,
+      "max_response_delta": 7.810926670755289e-07,
+      "parent": "mp-1094636",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 4,
+      "stiffness_delta": 1.7996427015276595e-08
+    },
+    {
+      "max_projected_force_delta": 3.933733377647908e-07,
+      "max_response_delta": 3.7069715153048577e-07,
+      "parent": "mp-1096944",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 10,
+      "stiffness_delta": 2.8122995487933622e-08
+    },
+    {
+      "max_projected_force_delta": 8.561415238556025e-08,
+      "max_response_delta": 9.597725138532631e-07,
+      "parent": "mp-1219459",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 4,
+      "stiffness_delta": 6.661338147750939e-16
+    },
+    {
+      "max_projected_force_delta": 2.091523124692074e-07,
+      "max_response_delta": 9.445069627251456e-07,
+      "parent": "mp-1096764",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 5,
+      "stiffness_delta": 1.2291610396175656e-08
+    },
+    {
+      "max_projected_force_delta": 1.1780850445175517e-07,
+      "max_response_delta": 3.3486583891906285e-07,
+      "parent": "mp-1096800",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 10,
+      "stiffness_delta": 5.329070518200751e-15
+    },
+    {
+      "max_projected_force_delta": 3.059337905231274e-08,
+      "max_response_delta": 7.164422106177469e-07,
+      "parent": "mp-1096854",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 10,
+      "stiffness_delta": 3.1086244689504383e-15
+    },
+    {
+      "max_projected_force_delta": 1.0863594510079899e-07,
+      "max_response_delta": 5.044260342081036e-07,
+      "parent": "mp-1094124",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 4,
+      "stiffness_delta": 2.306037583110765e-09
+    },
+    {
+      "max_projected_force_delta": 1.825146703215985e-08,
+      "max_response_delta": 1.6050389684361913e-07,
+      "parent": "mp-1094664",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 4,
+      "stiffness_delta": 1.0357141810857229e-09
+    },
+    {
+      "max_projected_force_delta": 6.42786282048502e-08,
+      "max_response_delta": 1.999748116822358e-06,
+      "parent": "mp-1094298",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 4,
+      "stiffness_delta": 1.752855682823906e-08
+    },
+    {
+      "max_projected_force_delta": 6.312276941422557e-08,
+      "max_response_delta": 1.4655726141224051e-06,
+      "parent": "mp-1178510",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 10,
+      "stiffness_delta": 1.7763568394002505e-15
+    },
+    {
+      "max_projected_force_delta": 1.0697149656624383e-06,
+      "max_response_delta": 1.6200169383822568e-05,
+      "parent": "mp-1094391",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 4,
+      "stiffness_delta": 1.2439163032951228e-09
+    },
+    {
+      "max_projected_force_delta": 6.819753933795525e-08,
+      "max_response_delta": 9.829650579606941e-07,
+      "parent": "mp-1094188",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 4,
+      "stiffness_delta": 1.5195053437722095e-08
+    },
+    {
+      "max_projected_force_delta": 3.429978641215914e-08,
+      "max_response_delta": 9.944035521038718e-07,
+      "parent": "mp-1094571",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 4,
+      "stiffness_delta": 2.4642736740077e-09
+    },
+    {
+      "max_projected_force_delta": 3.10608134448942e-07,
+      "max_response_delta": 1.9679198137598894e-06,
+      "parent": "mp-570459",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 3,
+      "stiffness_delta": 3.552713678800501e-15
+    },
+    {
+      "max_projected_force_delta": 8.463259194499417e-08,
+      "max_response_delta": 8.735585363381206e-06,
+      "parent": "mp-684604",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 6,
+      "stiffness_delta": 3.1185102833397593e-09
+    },
+    {
+      "max_projected_force_delta": 3.0117270424095954e-08,
+      "max_response_delta": 3.991468643818992e-06,
+      "parent": "mp-676290",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 6,
+      "stiffness_delta": 6.353849946183487e-10
+    },
+    {
+      "max_projected_force_delta": 3.390322348036101e-08,
+      "max_response_delta": 1.24320349377176e-05,
+      "parent": "mp-1181096",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 2,
+      "stiffness_delta": 1.942890293094024e-16
+    },
+    {
+      "max_projected_force_delta": 7.165158804056659e-07,
+      "max_response_delta": 8.648707076094432e-08,
+      "parent": "mp-1181996",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 4,
+      "stiffness_delta": 7.105427357601002e-14
+    },
+    {
+      "max_projected_force_delta": 2.7864163106711137e-07,
+      "max_response_delta": 5.391187354320888e-06,
+      "parent": "mp-1223784",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 3,
+      "stiffness_delta": 2.72183386940128e-10
+    },
+    {
+      "max_projected_force_delta": 8.663449282964031e-08,
+      "max_response_delta": 3.426150189339119e-07,
+      "parent": "mp-1097889",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 6,
+      "stiffness_delta": 5.670162117610289e-10
+    },
+    {
+      "max_projected_force_delta": 3.3865545154276866e-07,
+      "max_response_delta": 3.2838529872170486e-06,
+      "parent": "mp-1387852",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 6,
+      "stiffness_delta": 4.441078615968763e-08
+    },
+    {
+      "max_projected_force_delta": 2.6822088677880274e-07,
+      "max_response_delta": 4.4828972770027953e-07,
+      "parent": "mp-1096950",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 2,
+      "stiffness_delta": 3.552713678800501e-15
+    },
+    {
+      "max_projected_force_delta": 8.903443497985941e-07,
+      "max_response_delta": 6.98276168870221e-05,
+      "parent": "mp-998881",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 2,
+      "stiffness_delta": 1.1102230246251565e-16
+    },
+    {
+      "max_projected_force_delta": 6.384724518526674e-08,
+      "max_response_delta": 1.3821690707725164e-06,
+      "parent": "mp-631561",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 6,
+      "stiffness_delta": 8.171651133537239e-10
+    },
+    {
+      "max_projected_force_delta": 1.3051807724873132e-07,
+      "max_response_delta": 9.985446211002724e-07,
+      "parent": "mp-1383505",
+      "radius": 0.075,
+      "sign": 1,
+      "sites": 10,
+      "stiffness_delta": 4.723179691801249e-08
+    },
+    {
+      "max_projected_force_delta": 7.359842833440378e-08,
+      "max_response_delta": 1.453032594684106e-05,
+      "parent": "mp-998241",
+      "radius": 0.075,
+      "sign": -1,
+      "sites": 10,
+      "stiffness_delta": 1.519017481244056e-10
+    }
+  ],
+  "split": "train",
+  "subset": "first distinct rank-one training parents with matched axis radii",
+  "summary": {
+    "max_projected_force_delta": [
+      9.689541481325281e-08,
+      7.947386916324835e-07,
+      1.0697149656624383e-06
+    ],
+    "max_response_delta": [
+      9.964740866020722e-07,
+      1.5281755493482737e-05,
+      6.98276168870221e-05
+    ],
+    "stiffness_delta": [
+      5.795359470095462e-10,
+      4.568024100093382e-08,
+      6.881973568795274e-08
+    ]
+  }
+}

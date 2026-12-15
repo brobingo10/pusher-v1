@@ -1,0 +1,616 @@
+{
+  "methods": {
+    "estimated": {
+      "cpu_seconds": {
+        "median": 2.3026841175000072,
+        "p90": 4.543419084800052,
+        "paired_per_parent": {
+          "baseline": 2.738227441205875,
+          "conditioned": 2.741701329735317,
+          "delta": 0.003473888529442265,
+          "interval": [
+            -0.02774919685732892,
+            0.029654129131635513
+          ],
+          "n": 34
+        },
+        "ratio": 1.0012686632516956
+      },
+      "seconds": {
+        "median": 2.3049214966595173,
+        "p90": 4.545415009651333,
+        "paired_per_parent": {
+          "baseline": 2.739489689578905,
+          "conditioned": 2.743264051976011,
+          "delta": 0.003774362397106255,
+          "interval": [
+            -0.02745326428249588,
+            0.02980719819692345
+          ],
+          "n": 34
+        },
+        "ratio": 1.0013777611251702
+      },
+      "total": {
+        "cpu_seconds": 93.21784521100079,
+        "encodings": 132,
+        "networks": 1088,
+        "probe_atoms": 0,
+        "probes": 0,
+        "seconds": 93.27097776718438
+      }
+    },
+    "mixed": {
+      "cpu_seconds": {
+        "median": 16.046962235500047,
+        "p90": 37.94083036640025,
+        "paired_per_parent": {
+          "baseline": 2.738227441205875,
+          "conditioned": 21.375595872441203,
+          "delta": 18.637368431235327,
+          "interval": [
+            13.087173154560341,
+            25.506291286643414
+          ],
+          "n": 34
+        },
+        "ratio": 7.80636244848518
+      },
+      "seconds": {
+        "median": 16.053690761793405,
+        "p90": 37.948245463706556,
+        "paired_per_parent": {
+          "baseline": 2.739489689578905,
+          "conditioned": 21.38728405694094,
+          "delta": 18.64779436736203,
+          "interval": [
+            13.098179817848893,
+            25.51978228460134
+          ],
+          "n": 34
+        },
+        "ratio": 7.80703214116803
+      },
+      "total": {
+        "cpu_seconds": 726.7702596630008,
+        "encodings": 132,
+        "networks": 1088,
+        "probe_atoms": 6010,
+        "probes": 264,
+        "seconds": 727.1676579359919
+      }
+    },
+    "no_probes": {
+      "cpu_seconds": {
+        "median": 2.3267814804999887,
+        "p90": 4.542630934899876,
+        "paired_per_parent": {
+          "baseline": 2.738227441205875,
+          "conditioned": 2.7241542907352834,
+          "delta": -0.014073150470591479,
+          "interval": [
+            -0.05219431583452263,
+            0.019554444822794344
+          ],
+          "n": 34
+        },
+        "ratio": 0.9948604888480725
+      },
+      "seconds": {
+        "median": 2.3293677209876478,
+        "p90": 4.543036457337439,
+        "paired_per_parent": {
+          "baseline": 2.739489689578905,
+          "conditioned": 2.725836306317326,
+          "delta": -0.013653383261578925,
+          "interval": [
+            -0.05211111673715469,
+            0.020492989458965428
+          ],
+          "n": 34
+        },
+        "ratio": 0.9950160851805661
+      },
+      "total": {
+        "cpu_seconds": 92.62124588499964,
+        "encodings": 132,
+        "networks": 1088,
+        "probe_atoms": 0,
+        "probes": 0,
+        "seconds": 92.67843441478908
+      }
+    },
+    "pes": {
+      "cpu_seconds": {
+        "median": 42.85779597550004,
+        "p90": 96.95290032229987,
+        "paired_per_parent": {
+          "baseline": 2.738227441205875,
+          "conditioned": 52.56347553935295,
+          "delta": 49.82524809814707,
+          "interval": [
+            36.801122907527215,
+            64.43951393984999
+          ],
+          "n": 34
+        },
+        "ratio": 19.196168568161294
+      },
+      "seconds": {
+        "median": 42.88048483803868,
+        "p90": 96.97360642468557,
+        "paired_per_parent": {
+          "baseline": 2.739489689578905,
+          "conditioned": 52.59482662979623,
+          "delta": 49.85533694021733,
+          "interval": [
+            36.82315041008885,
+            64.47956153958181
+          ],
+          "n": 34
+        },
+        "ratio": 19.19876786901897
+      },
+      "total": {
+        "cpu_seconds": 1787.1581683380002,
+        "encodings": 132,
+        "networks": 1088,
+        "probe_atoms": 14634,
+        "probes": 598,
+        "seconds": 1788.2241054130718
+      }
+    },
+    "v1": {
+      "cpu_seconds": {
+        "median": 2.415668347499974,
+        "p90": 4.550260869599993,
+        "paired_per_parent": {
+          "baseline": 2.738227441205875,
+          "conditioned": 2.738227441205875,
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "n": 34
+        },
+        "ratio": 1.0
+      },
+      "seconds": {
+        "median": 2.4164430582895875,
+        "p90": 4.552133271005005,
+        "paired_per_parent": {
+          "baseline": 2.739489689578905,
+          "conditioned": 2.739489689578905,
+          "delta": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "n": 34
+        },
+        "ratio": 1.0
+      },
+      "total": {
+        "cpu_seconds": 93.09973300099975,
+        "encodings": 132,
+        "networks": 1088,
+        "probe_atoms": 0,
+        "probes": 0,
+        "seconds": 93.14264944568276
+      }
+    }
+  },
+  "plan": {
+    "arms": [
+      "v1",
+      "no_probes",
+      "pes",
+      "mixed",
+      "estimated"
+    ],
+    "cohort": "labeled",
+    "cpu": "AMD Ryzen Threadripper PRO 9955WX 16-Cores",
+    "inputs": {
+      "index": "pairs.jsonl",
+      "index_sha256": "29302f979ffbc7cd16db6ad04692f753c0415de0d580b488b725ff840487c125",
+      "manifest_sha256": "dabf43432f77202a8622a087268860bd4d90dbc9843584ef1d112d71a99efc70",
+      "physics": {
+        "backend": "OpenEquivariance",
+        "checkpoint_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+        "conditioning_grid": 8,
+        "convergence_tolerance_thz": 0.02,
+        "displacement_angstrom": 0.01,
+        "fixed_cell": true,
+        "float32": true,
+        "force_cells": [
+          3,
+          4
+        ],
+        "force_tolerance_ev_a": 0.001,
+        "frequency_floor_thz": -0.1,
+        "meshes": [
+          16,
+          32
+        ],
+        "model": "TACE-OAM-L",
+        "nac": false,
+        "prototype": "5f02e11f980bbf17787884ea99cbb42c27fd134b",
+        "relax_fmax_ev_a": 0.0005,
+        "steps": 300,
+        "symprec": 1e-07,
+        "tf32": false,
+        "unit_frequency_factor_thz": 15.633302
+      },
+      "snapshot": "6345bb63e6f7f31c"
+    },
+    "parents": [
+      "mp-1189223",
+      "mp-1256",
+      "mp-1183113",
+      "mp-2218010",
+      "mp-1518884",
+      "mp-1184353",
+      "mp-1188446",
+      "mp-1210842",
+      "mp-1147675",
+      "mp-1215498",
+      "mp-1224248",
+      "mp-1105617",
+      "mp-28317",
+      "mp-1172831",
+      "mp-33056",
+      "mp-1114104",
+      "mp-936",
+      "mp-1207806",
+      "mp-1219510",
+      "mp-632401",
+      "mp-1186535",
+      "mp-1215845",
+      "mp-2647000",
+      "mp-1101053",
+      "mp-1210756",
+      "mp-1214200",
+      "mp-1247637",
+      "mp-2240153",
+      "mp-1601",
+      "mp-1218388",
+      "mp-1095001",
+      "mp-1252",
+      "mp-1206586",
+      "mp-632417"
+    ],
+    "seed": 29,
+    "sessions": {
+      "estimated": {
+        "checkpoint_sha256": "233e2d6d95f65a213f09a4e8eecdd1abba31a6cd70c6b6c05bb6570f71ba105e",
+        "conditioning": {
+          "control": "estimated",
+          "estimator": {
+            "channels": [
+              "abs_even_parallel",
+              "odd_parallel"
+            ],
+            "clip": 4.0,
+            "format": "pusher-training-scan-estimator-v1",
+            "inputs": 137,
+            "scales": [
+              3.3333333333333335,
+              11.111111111111112
+            ],
+            "width": 96
+          },
+          "format": "pusher-anharmonic-joint-v1",
+          "settings": {
+            "batch_size": 4,
+            "directions": "ambient-mode-projection",
+            "features": [
+              "abs_even_parallel",
+              "odd_parallel",
+              "even_subspace",
+              "odd_subspace",
+              "even_cartesian",
+              "odd_cartesian"
+            ],
+            "force_projection": "cartesian-work-per-site",
+            "max_site_angstrom": 0.15,
+            "radius_angstrom": 0.075,
+            "ray_seed": 78197,
+            "stiffness_floor_ev_a2": 0.001,
+            "version": "signed-subspace-v1"
+          },
+          "variant": "scalar"
+        },
+        "diversity": 1.0,
+        "generator": "flow",
+        "max_sites": 48,
+        "protocol": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+        "pusher": "1.0.0",
+        "runtime": {
+          "cuda": "12.8",
+          "device": "cpu",
+          "gpu": null,
+          "packages": {
+            "ase": "3.29.0",
+            "e3nn": "0.6.0",
+            "matscipy": "1.1.1",
+            "numpy": "1.26.4",
+            "phonopy": "4.11.0",
+            "pymatgen-core": "2026.12.3",
+            "scipy": "1.17.1",
+            "spglib": "2.8.0",
+            "tace": "0.2.0",
+            "torch-geometric": "2.8.1"
+          },
+          "threads": 1,
+          "torch": "2.10.0+cu128"
+        },
+        "samples": 4,
+        "selector_sha256": "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2",
+        "strategy": "portfolio",
+        "tace_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+        "temperature": 1.0
+      },
+      "mixed": {
+        "checkpoint_sha256": "cb77daab2b98d5f6f89d04772f0c932724d7bf7411759184b5984cdfe4325d15",
+        "conditioning": {
+          "control": "measured",
+          "format": "pusher-anharmonic-joint-v1",
+          "settings": {
+            "batch_size": 4,
+            "directions": "ambient-mode-projection",
+            "features": [
+              "abs_even_parallel",
+              "odd_parallel",
+              "even_subspace",
+              "odd_subspace",
+              "even_cartesian",
+              "odd_cartesian"
+            ],
+            "force_projection": "cartesian-work-per-site",
+            "max_site_angstrom": 0.15,
+            "radius_angstrom": 0.075,
+            "ray_seed": 78197,
+            "stiffness_floor_ev_a2": 0.001,
+            "version": "signed-subspace-v1"
+          },
+          "variant": "scaled_mix"
+        },
+        "diversity": 1.0,
+        "generator": "flow",
+        "max_sites": 48,
+        "protocol": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+        "pusher": "1.0.0",
+        "runtime": {
+          "cuda": "12.8",
+          "device": "cpu",
+          "gpu": null,
+          "packages": {
+            "ase": "3.29.0",
+            "e3nn": "0.6.0",
+            "matscipy": "1.1.1",
+            "numpy": "1.26.4",
+            "phonopy": "4.11.0",
+            "pymatgen-core": "2026.12.3",
+            "scipy": "1.17.1",
+            "spglib": "2.8.0",
+            "tace": "0.2.0",
+            "torch-geometric": "2.8.1"
+          },
+          "threads": 1,
+          "torch": "2.10.0+cu128"
+        },
+        "samples": 4,
+        "selector_sha256": "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2",
+        "strategy": "portfolio",
+        "tace_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+        "temperature": 1.0
+      },
+      "no_probes": {
+        "checkpoint_sha256": "1568105f5ad5db95dc438707841d62516d8b38083302cb2dce72e2c66c11e01c",
+        "conditioning": {
+          "control": "no-probes",
+          "format": "pusher-anharmonic-joint-v1",
+          "settings": {
+            "batch_size": 4,
+            "directions": "ambient-mode-projection",
+            "features": [
+              "abs_even_parallel",
+              "odd_parallel",
+              "even_subspace",
+              "odd_subspace",
+              "even_cartesian",
+              "odd_cartesian"
+            ],
+            "force_projection": "cartesian-work-per-site",
+            "max_site_angstrom": 0.15,
+            "radius_angstrom": 0.075,
+            "ray_seed": 78197,
+            "stiffness_floor_ev_a2": 0.001,
+            "version": "signed-subspace-v1"
+          },
+          "variant": "scaled_vector"
+        },
+        "diversity": 1.0,
+        "generator": "flow",
+        "max_sites": 48,
+        "protocol": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+        "pusher": "1.0.0",
+        "runtime": {
+          "cuda": "12.8",
+          "device": "cpu",
+          "gpu": null,
+          "packages": {
+            "ase": "3.29.0",
+            "e3nn": "0.6.0",
+            "matscipy": "1.1.1",
+            "numpy": "1.26.4",
+            "phonopy": "4.11.0",
+            "pymatgen-core": "2026.12.3",
+            "scipy": "1.17.1",
+            "spglib": "2.8.0",
+            "tace": "0.2.0",
+            "torch-geometric": "2.8.1"
+          },
+          "threads": 1,
+          "torch": "2.10.0+cu128"
+        },
+        "samples": 4,
+        "selector_sha256": "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2",
+        "strategy": "portfolio",
+        "tace_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+        "temperature": 1.0
+      },
+      "pes": {
+        "checkpoint_sha256": "1568105f5ad5db95dc438707841d62516d8b38083302cb2dce72e2c66c11e01c",
+        "conditioning": {
+          "control": "measured",
+          "format": "pusher-anharmonic-joint-v1",
+          "settings": {
+            "batch_size": 4,
+            "directions": "ambient-mode-projection",
+            "features": [
+              "abs_even_parallel",
+              "odd_parallel",
+              "even_subspace",
+              "odd_subspace",
+              "even_cartesian",
+              "odd_cartesian"
+            ],
+            "force_projection": "cartesian-work-per-site",
+            "max_site_angstrom": 0.15,
+            "radius_angstrom": 0.075,
+            "ray_seed": 78197,
+            "stiffness_floor_ev_a2": 0.001,
+            "version": "signed-subspace-v1"
+          },
+          "variant": "scaled_vector"
+        },
+        "diversity": 1.0,
+        "generator": "flow",
+        "max_sites": 48,
+        "protocol": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+        "pusher": "1.0.0",
+        "runtime": {
+          "cuda": "12.8",
+          "device": "cpu",
+          "gpu": null,
+          "packages": {
+            "ase": "3.29.0",
+            "e3nn": "0.6.0",
+            "matscipy": "1.1.1",
+            "numpy": "1.26.4",
+            "phonopy": "4.11.0",
+            "pymatgen-core": "2026.12.3",
+            "scipy": "1.17.1",
+            "spglib": "2.8.0",
+            "tace": "0.2.0",
+            "torch-geometric": "2.8.1"
+          },
+          "threads": 1,
+          "torch": "2.10.0+cu128"
+        },
+        "samples": 4,
+        "selector_sha256": "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2",
+        "strategy": "portfolio",
+        "tace_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+        "temperature": 1.0
+      },
+      "v1": {
+        "checkpoint_sha256": "c98bcb37a7d3b4371b74c8127a0297b4c609d40f850d87760d428402a809f8a7",
+        "diversity": 1.0,
+        "generator": "flow",
+        "max_sites": 48,
+        "protocol": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+        "pusher": "1.0.0",
+        "runtime": {
+          "cuda": "12.8",
+          "device": "cpu",
+          "gpu": null,
+          "packages": {
+            "ase": "3.29.0",
+            "e3nn": "0.6.0",
+            "matscipy": "1.1.1",
+            "numpy": "1.26.4",
+            "phonopy": "4.11.0",
+            "pymatgen-core": "2026.12.3",
+            "scipy": "1.17.1",
+            "spglib": "2.8.0",
+            "tace": "0.2.0",
+            "torch-geometric": "2.8.1"
+          },
+          "threads": 1,
+          "torch": "2.10.0+cu128"
+        },
+        "samples": 4,
+        "selector_sha256": "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2",
+        "strategy": "portfolio",
+        "tace_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+        "temperature": 1.0
+      }
+    },
+    "warmup": "mp-1256"
+  },
+  "warmup": [
+    {
+      "arm": "v1",
+      "cpu_seconds": 1.6659990310000001,
+      "encodings": 4,
+      "formula": "HoGa2",
+      "networks": 32,
+      "parent": "mp-1256",
+      "position": 0,
+      "probe_atoms": 0,
+      "probes": 0,
+      "seconds": 1.6702992655336857
+    },
+    {
+      "arm": "no_probes",
+      "cpu_seconds": 1.6558053350000002,
+      "encodings": 4,
+      "formula": "HoGa2",
+      "networks": 32,
+      "parent": "mp-1256",
+      "position": 1,
+      "probe_atoms": 0,
+      "probes": 0,
+      "seconds": 1.6559485392645001
+    },
+    {
+      "arm": "pes",
+      "cpu_seconds": 29.002805663,
+      "encodings": 4,
+      "formula": "HoGa2",
+      "networks": 32,
+      "parent": "mp-1256",
+      "position": 2,
+      "probe_atoms": 222,
+      "probes": 14,
+      "seconds": 29.012790239416063
+    },
+    {
+      "arm": "mixed",
+      "cpu_seconds": 11.759711481000004,
+      "encodings": 4,
+      "formula": "HoGa2",
+      "networks": 32,
+      "parent": "mp-1256",
+      "position": 3,
+      "probe_atoms": 102,
+      "probes": 8,
+      "seconds": 11.762933692894876
+    },
+    {
+      "arm": "estimated",
+      "cpu_seconds": 1.3347340890000012,
+      "encodings": 4,
+      "formula": "HoGa2",
+      "networks": 32,
+      "parent": "mp-1256",
+      "position": 4,
+      "probe_atoms": 0,
+      "probes": 0,
+      "seconds": 1.337273777462542
+    }
+  ]
+}

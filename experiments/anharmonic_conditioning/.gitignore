@@ -1,0 +1,13 @@
+.cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+logs/
+results/
+*.tmp
+*.zip
+*.zip.sha256
+reports/*.pdf
+reports/receipts/
+!models/joint-pes*.pt
+!features/train-probes.pt

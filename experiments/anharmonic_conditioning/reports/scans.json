@@ -1,0 +1,98 @@
+{
+  "analytic": {
+    "quadratic": [
+      {
+        "asinh_mev_rmse": 2.7505163520760636,
+        "energy_lowering_accuracy": 0.6715720795360394
+      },
+      {
+        "asinh_mev_rmse": 5.269093733341909,
+        "energy_lowering_accuracy": 0.44820261437908554
+      }
+    ],
+    "quartic": [
+      {
+        "asinh_mev_rmse": 0.8214015033653923,
+        "energy_lowering_accuracy": 0.9439746321063626
+      },
+      {
+        "asinh_mev_rmse": 2.3173664688776268,
+        "energy_lowering_accuracy": 0.8886007219789314
+      }
+    ]
+  },
+  "asymmetry": [
+    {
+      "favored_sign_accuracy": 0.9695559036155094,
+      "paths": 650,
+      "threshold_mev": 0.1
+    },
+    {
+      "favored_sign_accuracy": 0.882792317554681,
+      "paths": 862,
+      "threshold_mev": 0.1
+    }
+  ],
+  "capped": 1978,
+  "extended": 75,
+  "extrapolation": {
+    "harmonic": [
+      {
+        "asinh_mev_rmse": 2.1541804034963885,
+        "energy_lowering_accuracy": 0.7151033652897771
+      },
+      {
+        "asinh_mev_rmse": 3.368295737549242,
+        "energy_lowering_accuracy": 0.6255404978892962
+      }
+    ],
+    "measured": [
+      {
+        "asinh_mev_rmse": 1.0716863787156612,
+        "energy_lowering_accuracy": 0.9134402822161718
+      },
+      {
+        "asinh_mev_rmse": 2.464976506047859,
+        "energy_lowering_accuracy": 0.8415333504293726
+      }
+    ]
+  },
+  "folds": 5,
+  "formulas": 1205,
+  "larger_radius_multipliers": [
+    2.0,
+    3.3333333333333335
+  ],
+  "paired_lowering": [
+    {
+      "baseline": 0.7151033652897778,
+      "conditioned": 0.9134402822161729,
+      "delta": 0.19833691692639496,
+      "interval": [
+        0.1799942054366251,
+        0.21670423746953835
+      ],
+      "n": 1207
+    },
+    {
+      "baseline": 0.6255404978892967,
+      "conditioned": 0.8415333504293737,
+      "delta": 0.21599285254007705,
+      "interval": [
+        0.19656677047198576,
+        0.2354078071941878
+      ],
+      "n": 1207
+    }
+  ],
+  "parents": 1207,
+  "paths": 7769,
+  "probe_index_sha256": "bd01d002c7d93a74603c74e41a99c0cc24828acc16a0b003064a401bd01f4598",
+  "radii": [
+    0.032927822651039315,
+    0.075,
+    0.105
+  ],
+  "signed": 15538,
+  "split": "train"
+}
