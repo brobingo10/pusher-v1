@@ -1,4 +1,4 @@
-"""Load the native flow encoder and the fused energy calculator once per session."""
+"""Resolve the inference recipe and lazily load only its required models."""
 
 import math
 import os
@@ -37,31 +37,49 @@ def tace_path():
 @dataclass(frozen=True)
 class Config:
     samples: int = 4
-    seed: int = 13
+    seed: int | None = None
     max_sites: int = 48
     strategy: str | None = None
     temperature: float = 1.0
     diversity: float = 1.0
-    generator: str = "flow"
+    generator: str = "lowk"
     checkpoint: Path | None = None
     selector: Path | None = None
     tace: Path = field(default_factory=tace_path)
     device: str = "auto"
     threads: int = 2
-    cell: str = "fixed"
+    cell: str = "variable"
+    parent_id: str | None = None
 
     def __post_init__(self):
         if self.cell not in ("fixed", "variable"):
             raise ValueError("Expected fixed or variable daughter cell")
-        if self.checkpoint is None:
-            object.__setattr__(self, "checkpoint", VARIABLE_JOINT if self.cell == "variable" else JOINT)
-        if self.selector is None and self.cell == "variable" and self.strategy != "unlearned":
-            object.__setattr__(self, "selector", VARIABLE_SELECTOR)
+        lowk = self.generator == "lowk"
+        if self.seed is None:
+            object.__setattr__(self, "seed", 29 if lowk else 13)
+        if self.parent_id is not None and (not isinstance(self.parent_id, str) or not self.parent_id.strip()):
+            raise ValueError("Expected a nonempty study parent ID")
+        if lowk:
+            if self.cell != "variable" or self.strategy not in (None, "portfolio"):
+                raise ValueError(
+                    "LowK requires Portfolio and variable-cell relaxation. Use --generator flow for legacy runs."
+                )
+            if self.checkpoint is not None:
+                raise ValueError("LowK uses no flow checkpoint. Use --generator flow to load one.")
+            object.__setattr__(self, "strategy", "portfolio")
+            if self.selector is None:
+                object.__setattr__(self, "selector", DEFAULT_SELECTOR)
+        else:
+            if self.checkpoint is None:
+                object.__setattr__(self, "checkpoint", VARIABLE_JOINT if self.cell == "variable" else JOINT)
+            if self.selector is None and self.cell == "variable" and self.strategy != "unlearned":
+                object.__setattr__(self, "selector", VARIABLE_SELECTOR)
         if not all(type(x) is int and x >= 1 for x in (self.samples, self.threads, self.max_sites)):
             raise ValueError("Expected positive integral samples, threads and site cap")
         if type(self.seed) is not int or not 0 <= self.seed < 2**64:
             raise ValueError("Seed must be an unsigned 64-bit integer")
         if (self.strategy is not None and self.strategy not in STRATEGIES) or self.generator not in (
+            "lowk",
             "flow",
             "source",
             "fixed",
@@ -115,6 +133,8 @@ class Session:
 
     @cached_property
     def checkpoint_digest(self):
+        if self.config.generator == "lowk":
+            return None
         path = Path(self.config.checkpoint)
         digest = sha(path)
         for shipped, expected in ((JOINT, JOINT_SHA), (VARIABLE_JOINT, VARIABLE_JOINT_SHA)):
@@ -133,6 +153,8 @@ class Session:
 
     @cached_property
     def model(self):
+        if self.config.generator == "lowk":
+            raise RuntimeError("LowK uses no displacement network")
         with native_backend(), flow_numerics(self.device):
             if self.checkpoint_digest == WEIGHTS_SHA256:
                 flow = load_flow(self.config.checkpoint, sha(DEFAULT.parent / "settings.json"), self.device)
@@ -146,6 +168,8 @@ class Session:
     def selector(self):
         cfg = self.config
         model, digest = load_selector(self.strategy, cfg.selector)
+        if cfg.generator == "lowk" and digest != SELECTOR_SHA:
+            raise ValueError("LowK requires the frozen v1.0 Portfolio selector")
         path = Path(cfg.selector or DEFAULT_SELECTOR).resolve()
         for shipped, expected in (
             (DEFAULT_SELECTOR, SELECTOR_SHA),

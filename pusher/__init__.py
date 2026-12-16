@@ -1,6 +1,6 @@
-"""Pusher for fixed- and variable-cell harmonic daughter generation."""
+"""Pusher LowK generation and fixed- or variable-cell harmonic verification."""
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 
 def __getattr__(name):

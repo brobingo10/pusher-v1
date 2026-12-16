@@ -5,10 +5,10 @@ from tqdm import tqdm
 
 from pusher_model.release_geometry import _Geometries
 
-from . import variable
+from . import disjoint, variable
 from .artifacts import bind, sha
 from .artifacts import load as read
-from .physics import PROTOCOL, atoms, qualify, relax
+from .physics import POLICY, PROTOCOL, atoms, qualify, relax
 from .replay import check_trajectory, replay
 
 PARENT_MATCH = dict(
@@ -73,10 +73,29 @@ def relax_one(loc, draw, i, calc, matches, *, cell="fixed"):
     )
 
 
-def measure(folder, draws, calc, *, checking=False, cell="fixed"):
+def group_candidates(attempts, matches):
+    """Select the least-force member of each distinct basin before measuring any phonons."""
+    groups = []
+    for a in sorted(attempts, key=lambda t: t["fmax"]):
+        if a["status"] != "candidate":
+            continue
+        key = a["geometry_sha256"]
+        group = next((g for g in groups if matches.same(key, g["geometry_sha256"])), None)
+        if group is None:
+            group = dict(rep=a["draw"], geometry_sha256=key, members=[])
+            groups.append(group)
+        group["members"].append(a["draw"])
+    return groups
+
+
+def measure(folder, draws, calc, *, checking=False, cell="fixed", lowk=False):
     identity = variable.cell_identity(cell)
+    if lowk and cell != "variable":
+        raise ValueError("LowK requires simultaneous zero-pressure relaxation")
+    if lowk and calc is not None and not checking:
+        disjoint.relax(folder, draws, calc)
     matches = _Geometries()
-    attempts, groups = [], []
+    attempts = []
     for i, draw in enumerate(tqdm(draws, desc=f"{cell.capitalize()}-cell relaxation", unit="draw")):
         loc = folder / str(i)
         if checking:
@@ -89,42 +108,27 @@ def measure(folder, draws, calc, *, checking=False, cell="fixed"):
             folder, i, attempt["status"], attempt["steps"], round(attempt["relaxed_mev_atom"], 4), flush=True
         )
 
-    # One representative per method, parent and distinct minimum, chosen before phonons.
-    for a in sorted(attempts, key=lambda t: t["fmax"]):
-        if a["status"] != "candidate":
-            continue
-        key = a["geometry_sha256"]
-        group = next((g for g in groups if matches.same(key, g["geometry_sha256"])), None)
-        if group is None:
-            loc = folder / str(a["draw"])
-            path = loc / "verification.json"
-            if not checking and not path.exists():
-                bind(path, qualify(read(loc / "relaxed.json"), calc, loc, "target"))
-            evidence = read(path)
-            group = dict(
-                rep=a["draw"],
-                geometry_sha256=key,
-                verification_sha256=sha(path),
-                decision=evidence["decision"],
-                reason=evidence["reason"],
-                members=[],
-            )
-            if cell == "variable":
-                completed = evidence["cells"] or evidence.get("completed_cells", [])
-                group["force_cells"] = [c["force_cell"] for c in completed]
-                if evidence["reason"] == "gamma_translations":
-                    group["force_cells"].append(evidence["diagnostic"]["force_cell"])
-            groups.append(group)
-            print(folder, a["draw"], group["decision"], group["reason"], flush=True)
-        group["members"].append(a["draw"])
-        a["status"] = group["decision"]
+    groups = group_candidates(attempts, matches)
     for group in groups:
         loc = folder / str(group["rep"])
-        check = replay(loc)
+        path = loc / "verification.json"
+        if not checking and not path.exists():
+            record = read(loc / "relaxed.json")
+            if lowk:
+                disjoint.forces(loc, record, calc)
+            bind(path, qualify(record, None if lowk else calc, loc, "target"))
+        evidence = read(path)
+        group.update(verification_sha256=sha(path), decision=evidence["decision"], reason=evidence["reason"])
+        if cell == "variable":
+            completed = evidence["cells"] or evidence.get("completed_cells", [])
+            group["force_cells"] = [c["force_cell"] for c in completed]
+            if evidence["reason"] == "gamma_translations":
+                group["force_cells"].append(evidence["diagnostic"]["force_cell"])
+        check = replay(loc, quarantine=lowk)
         if checking:
             original = read(loc / "replay.json")
             # Last-bit differences in independent CPU eigensolves are allowed.
-            if check is not None and original is not None:
+            if check is not None and original is not None and "max_delta_thz" in check:
                 if not 0 <= original["max_delta_thz"] < 2e-5:
                     raise ValueError("Invalid recorded phonon replay error")
                 check["max_delta_thz"] = original["max_delta_thz"]
@@ -132,10 +136,19 @@ def measure(folder, draws, calc, *, checking=False, cell="fixed"):
                 raise ValueError(f"Changed phonon decision at {loc}")
         else:
             bind(loc / "replay.json", check)
-        cells = read(loc / "verification.json")["cells"]
+        cells = evidence["cells"]
+        if check and check.get("reason") == "ambiguous_direct_gamma":
+            group.update(decision=check["decision"], reason=check["reason"])
+        for i in group["members"]:
+            attempts[i]["status"] = group["decision"]
+        print(folder, group["rep"], group["decision"], group["reason"], flush=True)
+        if lowk:
+            group["force_cells"] = POLICY["force_cells"]
         minima = [level["minimum_frequency_thz"] for cell in cells for level in (cell["half_mesh"], cell)]
         group.update(
-            minima_thz=minima, strict=group["decision"] == "qualified" and min(minima) >= 0, replay=check
+            minima_thz=minima,
+            strict=group["decision"] == "qualified" and len(minima) == 4 and min(minima) >= 0,
+            replay=check,
         )
     summary = dict(protocol=PROTOCOL, attempts=attempts, groups=groups, **identity)
     if checking:

@@ -8,7 +8,7 @@ from .artifacts import load, sha
 from .physics import POLICY, PROTOCOL, atoms, fd, gamma_diagnostic, geometry_sha256
 
 
-def direct_mesh(ph, c):
+def direct_mesh(ph, c, diagnostics=None):
     """Full direct solves, with the 16³ mesh embedded as even addresses of the 32³ grid."""
     n = c["grid"][0]
     addr = np.indices((n, n, n)).reshape(3, -1).T
@@ -17,7 +17,18 @@ def direct_mesh(ph, c):
     basis = (m[:, None, None] * np.eye(3)).reshape(-1, 3)
     weights = np.sum(abs(basis.T @ gamma.eigenvectors[0]) ** 2, axis=0)
     rigid = np.argsort(weights)[-3:]
+    if diagnostics is not None:
+        diagnostics.append(
+            dict(
+                force_cell=c["force_cell"],
+                frequencies_thz=gamma.frequencies[0].tolist(),
+                translation_weights=weights.tolist(),
+                third_largest_weight=float(min(weights[rigid])),
+            )
+        )
     if not (np.min(weights[rigid]) > 0.99):
+        if diagnostics is not None:
+            return []
         raise ValueError("Could not identify three rigid translations in direct replay")
     all_freq = np.empty((len(addr), len(m) * 3))
     all_freq[0] = gamma.frequencies[0]
@@ -38,7 +49,7 @@ def direct_mesh(ph, c):
     return errors
 
 
-def replay(directory, *, parent=False):
+def replay(directory, *, parent=False, quarantine=False):
     rec = load(directory / "relaxed.json")
     g = rec["geometry"]
     tag = geometry_sha256(g)
@@ -67,6 +78,7 @@ def replay(directory, *, parent=False):
         raise ValueError("Replay requires both distinct force cells in protocol order")
     n = len(g["species"])
     errors = []
+    diagnostics = [] if quarantine and full and not parent else None
     for c in receipt["cells"]:
         if [m["grid"] for m in (c["half_mesh"], c)] != [[k] * 3 for k in POLICY["meshes"]]:
             raise ValueError("Unexpected phonon grid")
@@ -92,7 +104,7 @@ def replay(directory, *, parent=False):
                 ph.force_constants, ar["compact_fc_conditioned_ev_a2"], rtol=0, atol=1.0e-10
             )
         if full:
-            errors.extend(direct_mesh(ph, c))
+            errors.extend(direct_mesh(ph, c, diagnostics))
         for level in [c, c["half_mesh"]]:
             q = level["minimum_q_fractional"]
             solution = ph.run_qpoints([q], with_eigenvectors=True)
@@ -110,6 +122,15 @@ def replay(directory, *, parent=False):
                 raise ValueError("Nonfinite baseline forces")
             if not (float(np.linalg.norm(ar["forces_ev_a"], axis=1).max()) == c["max_force_ev_a"]):
                 raise ValueError("Baseline maximum force changed")
+    if diagnostics and any(c["third_largest_weight"] <= 0.99 for c in diagnostics):
+        return dict(
+            decision="inconclusive",
+            reason="ambiguous_direct_gamma",
+            raw_decision=receipt["decision"],
+            role="target",
+            full_grid=False,
+            cells=diagnostics,
+        )
     if not (max(errors) < 2e-5):
         raise ValueError("Phonon minima disagree by at least 0.00002 THz")
     decision, reason = ranges.decide(receipt["cells"], "parent" if parent else "target", POLICY)

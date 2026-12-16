@@ -41,6 +41,22 @@ class FlowContext:
         return vectors - (weighted / self.total_masses[:, None])[groups]
 
 
+def draw_source(context, cells, generator, mode_rng):
+    """Give the selected unstable subspaces most variance and every internal direction support."""
+    parts, amplitudes = [], []
+    for cell in cells:
+        directions = cell.draw_fields(mode_rng)  # one unit-RMS real standing wave per eigenspace
+        signed = mode_rng.normal(size=len(directions)) * FLOW_SETTINGS["source_mode_rms_angstrom"] / math.sqrt(len(directions))
+        parts.append(np.einsum("k,kni->ni", signed, directions))
+        amplitudes.append(signed)
+    mode_displacement = torch.as_tensor(np.concatenate(parts), device=context.nodes.device, dtype=torch.float32)
+    body_noise = torch.randn(mode_displacement.shape, generator=generator, device=mode_displacement.device)
+    with torch.autocast(device_type=body_noise.device.type, enabled=False):
+        isotropic = (context.site_axes @ body_noise.float().unsqueeze(-1)).squeeze(-1)
+        isotropic = isotropic * (FLOW_SETTINGS["source_isotropic_rms_angstrom"] / math.sqrt(3))
+        return context.centered(mode_displacement + isotropic), amplitudes
+
+
 class CrystalVelocity(nn.Module):
     """An atom-wise Cartesian vector field with current periodic edge geometry."""
 
@@ -138,19 +154,7 @@ class FlowMatchingGenerator(nn.Module):
                                [len(mass) for mass in masses])
 
     def sample_source(self, context, cells, generator, mode_rng):
-        """Give the selected unstable subspaces most variance and every internal direction support."""
-        parts, amplitudes = [], []
-        for cell in cells:
-            directions = cell.draw_fields(mode_rng)  # one unit-RMS real standing wave per eigenspace
-            signed = mode_rng.normal(size=len(directions)) * FLOW_SETTINGS["source_mode_rms_angstrom"] / math.sqrt(len(directions))
-            parts.append(np.einsum("k,kni->ni", signed, directions))
-            amplitudes.append(signed)
-        mode_displacement = torch.as_tensor(np.concatenate(parts), device=context.nodes.device, dtype=torch.float32)
-        body_noise = torch.randn(mode_displacement.shape, generator=generator, device=mode_displacement.device)
-        with torch.autocast(device_type=body_noise.device.type, enabled=False):
-            isotropic = (context.site_axes @ body_noise.float().unsqueeze(-1)).squeeze(-1)
-            isotropic = isotropic * (FLOW_SETTINGS["source_isotropic_rms_angstrom"] / math.sqrt(3))
-            return context.centered(mode_displacement + isotropic), amplitudes
+        return draw_source(context, cells, generator, mode_rng)
 
     def integrate(self, context, start, *, work=None):
         """Eight explicit Euler velocity evaluations; share the encoder across all updates."""

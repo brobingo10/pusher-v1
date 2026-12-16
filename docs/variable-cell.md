@@ -1,6 +1,6 @@
 # Pusher v1.1 variable-cell model card
 
-Select both weights and zero-pressure daughter relaxation with `--cell variable` in Pusher v1.1. They are research checkpoints for ordered crystals with a stationary unstable parent under the pinned TACE potential. The benchmark calls this model **VC**.
+In the v1.2 CLI, select the v1.1 research weights and zero-pressure daughter relaxation with `--generator flow --cell variable`. The frozen v1.1 branch uses `--cell variable` alone. They are research checkpoints for ordered crystals with a stationary unstable parent under the pinned TACE potential. The benchmark calls this model **VC**.
 
 | Component | File | SHA-256 |
 | --- | --- | --- |
@@ -80,12 +80,12 @@ Use the two checkpoints together with the locked four-attempt, 48-site Portfolio
 Use the [installation guide](../README.md#install). For an already screened parent and a direct sampling seed, try
 
 ```bash
-pusher sample examples/mp-1256 --cell variable --device cpu --samples 4 --seed 29 --out results/variable
+pusher sample examples/mp-1256 --generator flow --cell variable --device cpu --samples 4 --seed 29 --out results/variable
 pusher evaluate results/variable --device cuda:0
 pusher verify results/variable
 ```
 
-For raw inputs, `pusher generate crystal.cif --cell variable --device cuda:0 --out results/new` first screens the parent at fixed lattice. The generation cell and site order stay unchanged through proposal sampling. Evaluation reads the daughter policy from the run's plan. The [variable-cell stage](../pusher/variable.py) uses ASE BFGS with a FrechetCellFilter scaled by N sites, zero external pressure, no strain masks and up to 300 updates. Both the last optimizer observation and the independently wrapped and rebuilt endpoint must pass maximum site force ≤ 0.0005 eV/Å and maximum absolute principal stress ≤ 0.01 GPa.
+For raw inputs, `pusher generate crystal.cif --generator flow --cell variable --device cuda:0 --out results/new` first screens the parent at fixed lattice. The generation cell and site order stay unchanged through proposal sampling. Evaluation reads the daughter policy from the run's plan. The [variable-cell stage](../pusher/variable.py) uses ASE BFGS with a FrechetCellFilter scaled by N sites, zero external pressure, no strain masks and up to 300 updates. Both the last optimizer observation and the independently wrapped and rebuilt endpoint must pass maximum site force ≤ 0.0005 eV/Å and maximum absolute principal stress ≤ 0.01 GPa.
 
 An eligible daughter has lower energy than the undisplaced parent in its generation cell and differs from it under the parent-equivalence test. Grouping proceeds in ascending final maximum force with the unscaled bidirectional v1 StructureMatcher. The harmonic checks retain two force cells (3³ and 4³), two meshes per cell (16³ and 32³), a −0.10 THz qualification floor and the v1 0.02 THz agreement check. Only a qualified group with all four minima ≥ 0 THz earns strict credit. See the [physics documentation](architecture.md) for the v1 qualification and grouping rules. The new CPU verifier replays positions and lattices using archived energies, forces and stresses, and checks the signed force evidence for phonons.
 
@@ -93,10 +93,10 @@ Run `pusher verify results/variable --extra-q` or `verify("results/variable", ex
 
 The report includes nominal calls and atom evaluations for the completed calculation. For N sites and S optimizer updates, a draw costs N(S + 3) evaluated atoms, including the parent reference, start and wrapped rebuild. A representative with both force cells adds 2N + 546N² evaluated atoms. These counts exclude training, parent screening, proposal generation, retries and CPU verification. Count each strict representative once, even when several draws converge to it.
 
-To measure v1.0 under the same variable-cell relaxation, pass both original weights as explicit overrides. The unqualified default of the CLI retains fixed-cell v1.0 behavior.
+To measure v1.0 under the same variable-cell relaxation, pass both original weights as explicit overrides. For the historical fixed-cell run use `--generator flow --cell fixed`.
 
 ```bash
-pusher generate examples/mp-1256 --cell variable --out results/v10-vc --seed 29 \
+pusher generate examples/mp-1256 --generator flow --cell variable --out results/v10-vc --seed 29 \
     --checkpoint pusher_model/weights/pusher-tace-joint.pt \
     --selector pusher_model/weights/pusher-selector.json
 ```

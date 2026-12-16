@@ -88,6 +88,11 @@ def relax(g, calc, folder):
                 break
             opt.step()
             opt.nsteps += 1
+    return finish(a, obs, step, tr, calc, folder)
+
+
+def finish(a, obs, step, tr, calc, folder):
+    """Independently rebuild the wrapped endpoint and check both force and stress."""
     final = geometry(a)
     calc.reset()
     b = atoms(final, calc)
@@ -105,7 +110,7 @@ def relax(g, calc, folder):
         stress_gpa=stress_norm(rebuilt["stress_tensile_ev_a3"]),
         **rebuilt,
     )
-    save(file, rec)
+    save(folder / "relaxed.json", rec)
     return rec
 
 

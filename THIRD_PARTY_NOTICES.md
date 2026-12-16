@@ -38,3 +38,7 @@ The following CC BY 4.0 sources supplied structures for the Pusher TACE collecti
 - [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) applies to the attributed datasets. Follow the upstream terms for the respective software, weights and data.
 
 For v1.1, Pusher relabelled displacements and descendants under simultaneous site and cell relaxation at zero pressure on TACE-OAM-L. The new flow and selector use the training partition of variable-cell release `d555a692e64e14af`, derived from the credited structure sources. The repository includes Pusher's fitted parameters and training code. The full dataset and external TACE weights are separate.
+
+# LowK validation example
+
+The mp-1226757 CdHg₂ structure comes from the PhononBench-MP40 V1 source credited above. The validation fixture includes a TACE-screened parent, transformed LowK displacements, expanded references and variable-cell trajectories. The HoGa₂ example uses the mp-1256 source above. Both are derived records under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

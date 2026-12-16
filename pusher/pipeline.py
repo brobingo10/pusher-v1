@@ -9,7 +9,7 @@ from .artifacts import bind, exclusive, load, sha
 from .evaluation import measure
 from .physics import POLICY, PROTOCOL, screen_parent
 from .replay import replay
-from .runtime import Config, Session
+from .runtime import SELECTOR_SHA, Config, Session
 from .sampling import sample
 from .structures import import_parent, read_crystal, write_cif
 from .variable import cell_identity, nominal_work
@@ -44,6 +44,13 @@ def _read_run(out):
         raise ValueError("Incompatible physics protocol")
     if plan.get("cell_protocol") != cell_identity(plan.get("cell", "fixed")).get("cell_protocol"):
         raise ValueError("Incompatible daughter cell protocol")
+    if plan["generator"] == "lowk" and (
+        plan.get("cell") != "variable"
+        or plan["checkpoint_sha256"] is not None
+        or plan["selector_sha256"] != SELECTOR_SHA
+        or plan["strategy"] != "portfolio"
+    ):
+        raise ValueError("Incompatible LowK plan")
     if load(out / "parent/protocol.json") != POLICY:
         raise ValueError("Stored parent protocol changed")
     if batch["parent_decision"] == "qualified":
@@ -61,6 +68,11 @@ def _propose(source, out, session, seed):
         else {"structure_sha256": sha(source)}
     )
     plan = dict(session.identity, seed=seed, source=identity)
+    if session.config.parent_id is not None:
+        from .validation import parent_seed
+
+        plan.update(study_seed=seed, parent_id=session.config.parent_id)
+        seed = plan["seed"] = parent_seed(seed, session.config.parent_id)
     path = out / "plan.json"
     if not path.exists() and any(p.name != ".lock" for p in out.iterdir()):
         raise ValueError("Use an empty output directory or an existing Pusher run")
@@ -143,7 +155,7 @@ def _evaluate(out, session):
                 **cell_identity(cell),
             ),
         )
-        summary = measure(folder, draws, calc, cell=cell)
+        summary = measure(folder, draws, calc, cell=cell, lowk=plan["generator"] == "lowk")
     else:
         summary = dict(protocol=PROTOCOL, attempts=[], groups=[], **cell_identity(cell))
     report = _report(out, plan, batch, summary, checking=False)
@@ -166,12 +178,18 @@ def _report(out, plan, batch, summary, *, checking):
     )
     if plan.get("cell") == "variable":
         counts.update(nominal_work(summary["attempts"], summary["groups"]))
+    extra = {}
+    if plan["generator"] == "lowk":
+        extra["tolerance_only"] = [d for d in daughters if not d["strict"]]
+        daughters = [d for d in daughters if d["strict"]]
+        counts["tolerance_only"] = len(extra["tolerance_only"])
     return dict(
         parent_decision=batch["parent_decision"],
         reason=batch["reason"],
         counts=counts,
         receipt_sha256=sha(out / "receipt.json"),
         daughters=daughters,
+        **extra,
         **summary,
     )
 
@@ -218,7 +236,9 @@ def verify(out, *, extra_q=False):
                 or inputs.get("cell_protocol") != plan.get("cell_protocol")
             ):
                 raise ValueError("Evaluation belongs to another run")
-            summary = measure(folder, batch["draws"], None, checking=True, cell=cell)
+            summary = measure(
+                folder, batch["draws"], None, checking=True, cell=cell, lowk=plan["generator"] == "lowk"
+            )
         else:
             summary = dict(protocol=PROTOCOL, attempts=[], groups=[], **cell_identity(cell))
         expected = _report(out, plan, batch, summary, checking=True)

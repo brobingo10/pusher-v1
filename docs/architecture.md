@@ -1,4 +1,6 @@
-# The v1 calculation
+# The v1.0 fixed-cell calculation
+
+Use `--generator flow --cell fixed` for this pathway. See [LowK](lowk.md) for the v1.2 default.
 
 [The pipeline](../pusher/pipeline.py) separates generating starts from measuring them. A [session](../pusher/runtime.py) holds the frozen models and calculator for one serial worker. Its two TACE instances share the same upstream checkpoint. The native encoder supplies descriptors to the flow. The fused OpenEquivariance calculator supplies energies, forces and stress to the physical tests. The runtime isolates their acceleration settings and disables TF32. Use separate processes for concurrent devices.
 

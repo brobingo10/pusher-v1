@@ -1,12 +1,18 @@
-# Training and reproduction
+# Training and reproduction for v1.0
 
 Use the [locked installation](../README.md#install), a fresh output directory per experiment and a fixed snapshot. Commands assume the checkout is beside the dataset worker's directory. Replace the snapshot path if the collection lives elsewhere.
 
 ## Data and checkpoints
 
-The full release lives in the dataset workspace. This repository contains the production weights and a [small training ZIP](../examples/training.zip). The ZIP has six training pairs from mp-89, mp-2647103 and mp-1227075 and one validation pair from mp-1172831. Use the [two-epoch example](../README.md#train-and-test) to check the interface. Its scores cannot be compared with the full study.
+The full release lives in the dataset workspace. This repository contains the production weights and a [small training ZIP](../examples/training.zip). The ZIP has six training pairs from mp-89, mp-2647103 and mp-1227075 and one validation pair from mp-1172831. A short example for testing the original joint trainer follows. Its scores cannot be compared with the full study.
 
-The production data identity is `6345bb63e6f7f31c`. The [snapshot reader](../pusher_model/training_data.py) pins the manifest, index and physical settings. Verify the local release from its directory with these digests.
+```bash
+pusher train --snapshot examples/training.zip --device cpu --epochs 2 --out results/toy
+pusher score --snapshot examples/training.zip --checkpoints results/toy/final.pt --out results/toy-score
+```
+
+
+The v1.0 data identity is `6345bb63e6f7f31c`. The [snapshot reader](../pusher_model/training_data.py) pins the manifest, index and physical settings. Verify the local release from its directory with these digests.
 
 ```text
 dabf43432f77202a8622a087268860bd4d90dbc9843584ef1d112d71a99efc70  manifest.json
@@ -39,7 +45,7 @@ cmp results/joint/final.pt pusher_model/weights/pusher-tace-joint.pt
 
 [Joint training](../train_joint.py) keeps TACE frozen. [View construction](../pusher_model/joint_data.py) adds 399 competing-mode views for 942 total. Average the squared velocity error over views per daughter, then daughters per parent. The default fit uses 50 epochs, batches of 128, AdamW with weight decay 0.01, gradient norm clipping at 1 and a cosine schedule from 0.001 toward 0.00005. For internal development, `--holdout 0` through `--holdout 4` reserve one SHA-256 formula fold inside training. The released checkpoint uses all training formulas. Reuse a tensor cache only with matching data, settings, mode policy and encoder device type.
 
-The two `cmp` checks passed in the reference environment. Torch serialization and numerical kernels can differ across versions and devices. Compare [the regression results](validation.md) as well as hashes. To evaluate your own weights, supply `--selector results/selector/selector.json --checkpoint results/joint/final.pt` to generation or validation. [SHA256SUMS](../models/SHA256SUMS) identifies every released file. The baseline digests begin with `78d3d18a3f3e` for Portfolio, `c98bcb37a7d3` for the joint flow and `448ff14c92d0` for TACE-OAM-L.
+The two `cmp` checks passed in the reference environment. Torch serialization and numerical kernels can differ across versions and devices. Compare [the regression results](validation.md) as well as hashes. To evaluate your own weights, supply `--selector results/selector/selector.json --checkpoint results/joint/final.pt` to validation. For generation, add `--generator flow --cell fixed`. [SHA256SUMS](../models/SHA256SUMS) identifies every released file. The baseline digests begin with `78d3d18a3f3e` for Portfolio, `c98bcb37a7d3` for the joint flow and `448ff14c92d0` for TACE-OAM-L.
 
 ## Evaluate on validation data
 

@@ -52,10 +52,10 @@ class VariableTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.out = Path(folder.name) / "output"
         self.initial = geometry(Atoms("Al", cell=np.eye(3) * 3.12, pbc=True))
-        self.cfg = Config(cell="variable", device="cpu", samples=2)
+        self.cfg = Config(generator="flow", cell="variable", device="cpu", samples=2)
 
     def test_matching_weights_and_policy(self):
-        fixed = Session(Config(device="cpu")).identity
+        fixed = Session(Config(generator="flow", cell="fixed", device="cpu")).identity
         self.assertEqual(fixed["selector_sha256"], SELECTOR_SHA)
         self.assertEqual(fixed["checkpoint_sha256"], JOINT_SHA)
         vc = Session(self.cfg).identity
