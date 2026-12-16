@@ -4,6 +4,8 @@ Pusher takes an ordered parent crystal and searches for distinct, lower-energy s
 
 **Use `--cell variable` to select the new Joint Coefficient Flow and Learned Portfolio together.** Both were refitted on variable-cell outcomes from release `d555a692e64e14af`. The flow used all 855 training pairs. The selector uses the recorded one-hop actions and displacement labels available on train. See the [v1.1 model card and reproduction instructions](docs/variable-cell.md).
 
+The [partial matched benchmark](docs/variable-cell/benchmark.md) covers 115 of 211 eligible test parents. The refit used 31.4% fewer atom evaluations than v1.0 and found 26.7% fewer strict minima. The estimated 6.9% efficiency gain was statistically inconclusive.
+
 The default retains the v1.0 fixed-cell behavior and weights. In the fixed-cell example, **four proposals for HoGa₂ produced two distinct strict daughters.** See the [first CIF](docs/example/stable/daughter-003.cif), [second CIF](docs/example/stable/daughter-004.cif) and [run report](docs/example/report.json). A parent may yield zero, one or several daughters. Stability here means a finite harmonic test on the pinned potential at the final lattice. It makes no claim of DFT, thermodynamic or finite-temperature stability.
 
 ## Install
