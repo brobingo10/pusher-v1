@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pusher-crystals"
-version = "1.0.0"
-description = "Generate and verify fixed-cell crystal daughters from unstable phonons"
+version = "1.1.0"
+description = "Generate and verify fixed- or variable-cell crystal daughters from unstable phonons"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "numpy==1.26.4",

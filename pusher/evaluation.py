@@ -5,6 +5,7 @@ from tqdm import tqdm
 
 from pusher_model.release_geometry import _Geometries
 
+from . import variable
 from .artifacts import bind, sha
 from .artifacts import load as read
 from .physics import PROTOCOL, atoms, qualify, relax
@@ -31,7 +32,7 @@ def parent_equivalent(expanded, child):
     return sm.fit(a, b) or sm.fit(b, a)
 
 
-def relax_one(loc, draw, i, calc, matches):
+def relax_one(loc, draw, i, calc, matches, *, cell="fixed"):
     parent, g = draw["parent"], draw["geometry"]
     if any(parent[k] != g[k] for k in ("lattice_columns_angstrom", "species")):
         raise ValueError(f"Cell or site order changed at {loc}")
@@ -42,11 +43,14 @@ def relax_one(loc, draw, i, calc, matches):
     ref = read(reference)
     if ref["parent"] != parent:
         raise ValueError(f"Changed parent in {loc}")
-    result = relax(g, calc, loc)
+    run_relax, check = (
+        (variable.relax, variable.check_trajectory) if cell == "variable" else (relax, check_trajectory)
+    )
+    result = run_relax(g, calc, loc)
     key = matches.add(result["geometry"], result["geometry_sha256"])
     scale = 1000 / len(g["species"])
     delta = (result["energy_ev"] - ref["energy_ev"]) * scale
-    raw = (check_trajectory(g, result, loc / "trajectory.npz") - ref["energy_ev"]) * scale
+    raw = (check(g, result, loc / "trajectory.npz") - ref["energy_ev"]) * scale
     if not result["converged"]:
         status = "nonconverged"
     elif parent_equivalent(parent, result["geometry"]):
@@ -65,19 +69,21 @@ def relax_one(loc, draw, i, calc, matches):
         fmax=result["fmax_ev_a"],
         steps=result["steps"],
         status=status,
+        **({"stress_gpa": result["stress_gpa"]} if cell == "variable" else {}),
     )
 
 
-def measure(folder, draws, calc, *, checking=False):
+def measure(folder, draws, calc, *, checking=False, cell="fixed"):
+    identity = variable.cell_identity(cell)
     matches = _Geometries()
     attempts, groups = [], []
-    for i, draw in enumerate(tqdm(draws, desc="Fixed-cell relaxation", unit="draw")):
+    for i, draw in enumerate(tqdm(draws, desc=f"{cell.capitalize()}-cell relaxation", unit="draw")):
         loc = folder / str(i)
         if checking:
             for name in ("start.json", "relaxed.json", "reference.json", "trajectory.npz"):
                 if not (loc / name).is_file():
                     raise ValueError(f"Missing relaxation evidence at {loc / name}")
-        attempt = relax_one(loc, draw, i, calc, matches)
+        attempt = relax_one(loc, draw, i, calc, matches, cell=cell)
         attempts.append(attempt)
         print(
             folder, i, attempt["status"], attempt["steps"], round(attempt["relaxed_mev_atom"], 4), flush=True
@@ -103,6 +109,11 @@ def measure(folder, draws, calc, *, checking=False):
                 reason=evidence["reason"],
                 members=[],
             )
+            if cell == "variable":
+                completed = evidence["cells"] or evidence.get("completed_cells", [])
+                group["force_cells"] = [c["force_cell"] for c in completed]
+                if evidence["reason"] == "gamma_translations":
+                    group["force_cells"].append(evidence["diagnostic"]["force_cell"])
             groups.append(group)
             print(folder, a["draw"], group["decision"], group["reason"], flush=True)
         group["members"].append(a["draw"])
@@ -126,7 +137,7 @@ def measure(folder, draws, calc, *, checking=False):
         group.update(
             minima_thz=minima, strict=group["decision"] == "qualified" and min(minima) >= 0, replay=check
         )
-    summary = dict(protocol=PROTOCOL, attempts=attempts, groups=groups)
+    summary = dict(protocol=PROTOCOL, attempts=attempts, groups=groups, **identity)
     if checking:
         if read(folder / "summary.json") != summary:
             raise ValueError("Physical summary disagrees with replay")

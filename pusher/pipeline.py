@@ -12,6 +12,7 @@ from .replay import replay
 from .runtime import Config, Session
 from .sampling import sample
 from .structures import import_parent, read_crystal, write_cif
+from .variable import cell_identity, nominal_work
 
 
 def _prepare(source, out, session):
@@ -41,6 +42,8 @@ def _read_run(out):
     batch = load(out / "draws.json")
     if plan["protocol"] != PROTOCOL:
         raise ValueError("Incompatible physics protocol")
+    if plan.get("cell_protocol") != cell_identity(plan.get("cell", "fixed")).get("cell_protocol"):
+        raise ValueError("Incompatible daughter cell protocol")
     if load(out / "parent/protocol.json") != POLICY:
         raise ValueError("Stored parent protocol changed")
     if batch["parent_decision"] == "qualified":
@@ -62,7 +65,9 @@ def _propose(source, out, session, seed):
     if not path.exists() and any(p.name != ".lock" for p in out.iterdir()):
         raise ValueError("Use an empty output directory or an existing Pusher run")
     if not source.is_dir() and session.device.type != "cuda":
-        raise RuntimeError("Screening a raw crystal requires CUDA. Use a screened directory for CPU sampling.")
+        raise RuntimeError(
+            "Screening a raw crystal requires CUDA. Use a screened directory for CPU sampling."
+        )
     bind(path, plan)
     if (out / "receipt.json").exists():
         return _read_run(out)[1]
@@ -115,6 +120,7 @@ def _export(out, summary, *, checking):
                 fmax_ev_a=item["fmax_ev_a"],
                 delta_mev_atom=summary["attempts"][i]["relaxed_mev_atom"],
                 minima_thz=group["minima_thz"],
+                **({"stress_gpa": item["stress_gpa"]} if summary.get("cell") == "variable" else {}),
             )
         )
     return daughters
@@ -122,6 +128,7 @@ def _export(out, summary, *, checking):
 
 def _evaluate(out, session):
     plan, batch = _read_run(out)
+    cell = plan.get("cell", "fixed")
     folder = out / "evaluation"
     draws = batch["draws"]
     if draws:
@@ -129,11 +136,16 @@ def _evaluate(out, session):
         calc = None if (folder / "summary.json").exists() else session.calc
         bind(
             folder / "inputs.json",
-            dict(receipt_sha256=sha(out / "receipt.json"), protocol=PROTOCOL, runtime=session.runtime),
+            dict(
+                receipt_sha256=sha(out / "receipt.json"),
+                protocol=PROTOCOL,
+                runtime=session.runtime,
+                **cell_identity(cell),
+            ),
         )
-        summary = measure(folder, draws, calc)
+        summary = measure(folder, draws, calc, cell=cell)
     else:
-        summary = dict(protocol=PROTOCOL, attempts=[], groups=[])
+        summary = dict(protocol=PROTOCOL, attempts=[], groups=[], **cell_identity(cell))
     report = _report(out, plan, batch, summary, checking=False)
     bind(out / "report.json", report)
     return report
@@ -152,6 +164,8 @@ def _report(out, plan, batch, summary, *, checking):
         strict_draws=sum(len(d["members"]) for d in daughters if d["strict"]),
         steps=sum(a["steps"] for a in summary["attempts"]),
     )
+    if plan.get("cell") == "variable":
+        counts.update(nominal_work(summary["attempts"], summary["groups"]))
     return dict(
         parent_decision=batch["parent_decision"],
         reason=batch["reason"],
@@ -183,11 +197,12 @@ def evaluate(out, *, device="auto", threads=2, tace=None):
         return _evaluate(out, Session(config))
 
 
-def verify(out):
+def verify(out, *, extra_q=False):
     """Recompute physical decisions from raw arrays without a flow or GPU."""
     out = Path(out)
     with exclusive(out):
         plan, batch = _read_run(out)
+        cell = plan.get("cell", "fixed")
         report = load(out / "report.json")
         if report["receipt_sha256"] != sha(out / "receipt.json"):
             raise ValueError("Report belongs to another run")
@@ -195,12 +210,24 @@ def verify(out):
             replay(out / "parent", parent=True)
         if batch["draws"]:
             folder = out / "evaluation"
-            if load(folder / "inputs.json")["receipt_sha256"] != report["receipt_sha256"]:
+            inputs = load(folder / "inputs.json")
+            if (
+                inputs["receipt_sha256"] != report["receipt_sha256"]
+                or inputs["protocol"] != PROTOCOL
+                or inputs.get("cell", "fixed") != cell
+                or inputs.get("cell_protocol") != plan.get("cell_protocol")
+            ):
                 raise ValueError("Evaluation belongs to another run")
-            summary = measure(folder, batch["draws"], None, checking=True)
+            summary = measure(folder, batch["draws"], None, checking=True, cell=cell)
         else:
-            summary = dict(protocol=PROTOCOL, attempts=[], groups=[])
+            summary = dict(protocol=PROTOCOL, attempts=[], groups=[], **cell_identity(cell))
         expected = _report(out, plan, batch, summary, checking=True)
         if expected != report:
             raise ValueError("Report disagrees with verified representatives")
+        if extra_q:
+            from .qscan import scan_verified
+
+            extra = scan_verified(out, summary["groups"])
+            bind(out / "extra-q.json", extra)
+            return dict(report, extra_q=extra)
         return report

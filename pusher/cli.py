@@ -23,15 +23,13 @@ def _device(parser):
 def _sampling(parser, seed=13):
     from pusher_selector.schedule import STRATEGIES
 
-    from .runtime import JOINT
-
     parser.add_argument("--out", type=Path, required=True, help="new or matching output directory")
     parser.add_argument("--samples", type=int, default=4, help="attempts per parent (default 4)")
     parser.add_argument(
         "--max-sites", type=int, default=48, help="bound on each generation cell (default 48)"
     )
     parser.add_argument("--seed", type=int, default=seed, help=f"nonnegative sampling seed (default {seed})")
-    parser.add_argument("--checkpoint", type=Path, default=JOINT)
+    parser.add_argument("--checkpoint", type=Path, help="override the flow for this cell policy")
     parser.add_argument("--selector", type=Path, help="override fitted weights")
     parser.add_argument(
         "--strategy", choices=STRATEGIES, help="portfolio for joint and folded, deterministic for older flows"
@@ -46,10 +44,9 @@ def parser_for_cli():
     import evaluate_joint
     import train_joint
     from pusher_selector import train as train_selector
+    from pusher_selector import vc_train
 
-    parser = argparse.ArgumentParser(
-        prog="pusher", description="Generate and verify fixed-cell crystal daughters."
-    )
+    parser = argparse.ArgumentParser(prog="pusher", description="Generate and verify crystal daughters.")
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (
@@ -60,21 +57,34 @@ def parser_for_cli():
         command.add_argument(
             "parent", type=Path, help="ordered CIF, POSCAR or TACE-screened parent directory"
         )
+        command.add_argument(
+            "--cell",
+            choices=("fixed", "variable"),
+            default="fixed",
+            help="daughter relaxation and matching model pair (default fixed)",
+        )
         _sampling(command)
     finish = commands.add_parser("evaluate", help="relax and verify an existing sample run")
     finish.add_argument("run", type=Path)
     _device(finish)
     verify = commands.add_parser("verify", help="replay a completed run from signed forces on CPU")
     verify.add_argument("run", type=Path)
-    validate = commands.add_parser("validate", help="run a paired physical study on the validation split")
+    verify.add_argument(
+        "--extra-q",
+        action="store_true",
+        help="also scan strict daughters on a 64³ mesh and at off-grid wavevectors, saving extra-q.json",
+    )
+    validate = commands.add_parser("validate", help="run the v1.0 fixed-cell validation study")
     validate.add_argument("--snapshot", type=Path, required=True)
     validate.add_argument("--cohort", choices=("multiple", "labeled"), default="multiple")
     validate.add_argument("--ids", nargs="+", help="restrict to these IDs within the cohort")
     validate.add_argument("--proposals-only", action="store_true")
     _sampling(validate, seed=29)
+    validate.set_defaults(cell="fixed")
     for name, module in (
         ("train", train_joint),
         ("train-selector", train_selector),
+        ("train-selector-vc", vc_train),
         ("score", evaluate_joint),
     ):
         command = commands.add_parser(name, help=module.__doc__, description=module.__doc__)
@@ -98,7 +108,7 @@ def main(argv=None):
         if hasattr(args, "execute"):
             return args.execute(parser, args)
         if args.command == "verify":
-            report = verify(args.run)
+            report = verify(args.run, extra_q=args.extra_q)
         elif args.command == "evaluate":
             report = evaluate(args.run, device=args.device, threads=args.threads, tace=args.tace)
         else:
@@ -120,5 +130,11 @@ def main(argv=None):
             )
         if report.get("reason"):
             print(report["reason"])
+        if "extra_q" in report:
+            extra = report["extra_q"]
+            print(
+                f"{extra['nonnegative']} of {len(extra['groups'])} strict daughters remain nonnegative "
+                f"on the additional probes. See {args.run}/extra-q.json"
+            )
     except (ValueError, FileNotFoundError, RuntimeError) as exc:
         parser.error(str(exc))

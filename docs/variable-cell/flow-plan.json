@@ -1,0 +1,82 @@
+{
+  "batch_size": 128,
+  "data": {
+    "counts": {
+      "test": {
+        "multiple_parents": 6,
+        "pairs": 30,
+        "parents": 21
+      },
+      "train": {
+        "multiple_parents": 131,
+        "pairs": 855,
+        "parents": 669
+      },
+      "validation": {
+        "multiple_parents": 8,
+        "pairs": 36,
+        "parents": 26
+      }
+    },
+    "index": "pairs.jsonl",
+    "index_sha256": "76e1a26bc6db4b29ce066284b30fcd3bd71cab80bbd4b6d5cae36a60bb99068f",
+    "manifest_sha256": "2d164618017e296506676ba8e36548230b5ff3d746f425793b503f906017b60b",
+    "physics": {
+      "backend": "OpenEquivariance",
+      "base_physics": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+      "checkpoint_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+      "conditioning_grid": 8,
+      "convergence_tolerance_thz": 0.02,
+      "displacement_angstrom": 0.01,
+      "external_pressure_gpa": 0.0,
+      "filter": "ASE FrechetCellFilter, N, no masks",
+      "fixed_cell": false,
+      "float32": true,
+      "fmax_ev_a": 0.0005,
+      "force_cells": [
+        3,
+        4
+      ],
+      "force_tolerance_ev_a": 0.001,
+      "frequency_floor_thz": -0.1,
+      "max_stress_gpa": 0.01,
+      "meshes": [
+        16,
+        32
+      ],
+      "model": "TACE-OAM-L",
+      "nac": false,
+      "optimizer": "ASE BFGS defaults",
+      "prototype": "5f02e11f980bbf17787884ea99cbb42c27fd134b",
+      "relax_fmax_ev_a": 0.0005,
+      "steps": 300,
+      "symprec": 1e-07,
+      "termination": "maximum site norm and spectral norm of stress, rebuild",
+      "tf32": false,
+      "unit_frequency_factor_thz": 15.633302
+    },
+    "snapshot": "d555a692e64e14af"
+  },
+  "device": "cuda:0",
+  "epochs": 50,
+  "expanded": 598,
+  "internal_holdout": null,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "schedule": "cosine",
+  "seed": 13,
+  "settings": {
+    "bond_cutoff_angstrom": 4.0,
+    "feature_clip": 4.0,
+    "max_rms_angstrom": 0.25,
+    "max_site_angstrom": 0.5,
+    "orthogonal_decay": 2.0,
+    "path": "linear-scaled-source-to-asinh-coefficients",
+    "target_scale_angstrom": 0.1
+  },
+  "torch_version": "2.10.0+cu128",
+  "total_views": 1453,
+  "train_views": 1453,
+  "trainable_parameters": 57628,
+  "weight_decay": 0.01
+}

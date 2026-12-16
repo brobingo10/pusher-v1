@@ -24,6 +24,10 @@ JOINT = DEFAULT / "pusher-tace-joint.pt"
 DEFAULT_SELECTOR = DEFAULT / "pusher-selector.json"
 JOINT_SHA = "c98bcb37a7d3b4371b74c8127a0297b4c609d40f850d87760d428402a809f8a7"
 SELECTOR_SHA = "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2"
+VARIABLE_JOINT = DEFAULT / "pusher-tace-joint-vc.pt"
+VARIABLE_SELECTOR = DEFAULT / "pusher-selector-vc.json"
+VARIABLE_JOINT_SHA = "3ac7515126e2b643eaff826b85c9d81fd6e8a5ea6972784d2298f6cde20eaa83"
+VARIABLE_SELECTOR_SHA = "5304d2b4499ab3bb4e5bac4c66f14351a3c5f7b6f468d944e459d5d97db793bb"
 
 
 def tace_path():
@@ -39,13 +43,20 @@ class Config:
     temperature: float = 1.0
     diversity: float = 1.0
     generator: str = "flow"
-    checkpoint: Path = JOINT
+    checkpoint: Path | None = None
     selector: Path | None = None
     tace: Path = field(default_factory=tace_path)
     device: str = "auto"
     threads: int = 2
+    cell: str = "fixed"
 
     def __post_init__(self):
+        if self.cell not in ("fixed", "variable"):
+            raise ValueError("Expected fixed or variable daughter cell")
+        if self.checkpoint is None:
+            object.__setattr__(self, "checkpoint", VARIABLE_JOINT if self.cell == "variable" else JOINT)
+        if self.selector is None and self.cell == "variable" and self.strategy != "unlearned":
+            object.__setattr__(self, "selector", VARIABLE_SELECTOR)
         if not all(type(x) is int and x >= 1 for x in (self.samples, self.threads, self.max_sites)):
             raise ValueError("Expected positive integral samples, threads and site cap")
         if type(self.seed) is not int or not 0 <= self.seed < 2**64:
@@ -106,15 +117,16 @@ class Session:
     def checkpoint_digest(self):
         path = Path(self.config.checkpoint)
         digest = sha(path)
-        if path.resolve() == JOINT.resolve() and digest != JOINT_SHA:
-            raise ValueError("Shipped joint checkpoint digest mismatch")
+        for shipped, expected in ((JOINT, JOINT_SHA), (VARIABLE_JOINT, VARIABLE_JOINT_SHA)):
+            if path.resolve() == shipped.resolve() and digest != expected:
+                raise ValueError("Shipped joint checkpoint digest mismatch")
         return digest
 
     @cached_property
     def strategy(self):
         if self.config.strategy is not None:
             return self.config.strategy
-        if self.checkpoint_digest == JOINT_SHA:
+        if self.checkpoint_digest in (JOINT_SHA, VARIABLE_JOINT_SHA):
             return "portfolio"
         state = torch.load(self.config.checkpoint, weights_only=True, map_location="cpu")
         return "portfolio" if state.get("format") == JOINT_FORMAT else "deterministic"
@@ -134,16 +146,19 @@ class Session:
     def selector(self):
         cfg = self.config
         model, digest = load_selector(self.strategy, cfg.selector)
-        if (
-            digest
-            and Path(cfg.selector or DEFAULT_SELECTOR).resolve() == DEFAULT_SELECTOR.resolve()
-            and digest != SELECTOR_SHA
+        path = Path(cfg.selector or DEFAULT_SELECTOR).resolve()
+        for shipped, expected in (
+            (DEFAULT_SELECTOR, SELECTOR_SHA),
+            (VARIABLE_SELECTOR, VARIABLE_SELECTOR_SHA),
         ):
-            raise ValueError("Shipped selector digest mismatch")
+            if digest and path == shipped.resolve() and digest != expected:
+                raise ValueError("Shipped selector digest mismatch")
         return model, digest
 
     @cached_property
     def identity(self):
+        from .variable import cell_identity
+
         cfg = self.config
         return dict(
             pusher=__version__,
@@ -158,6 +173,7 @@ class Session:
             max_sites=cfg.max_sites,
             generator=cfg.generator,
             runtime=self.runtime,
+            **cell_identity(cfg.cell),
         )
 
     @cached_property

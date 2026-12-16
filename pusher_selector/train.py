@@ -41,6 +41,8 @@ def validate(families, models):
 def train(release, cache, out, workers, *, primary_only=True, penalty=.03, comparison_weight=1.):
     if release.split != "train":
         raise ValueError("Fitting requires the training split")
+    if release.identity["physics"].get("fixed_cell") is False:
+        raise ValueError("Use pusher train-selector-vc for the variable-cell release")
     if "attempts.jsonl" not in release.hashes:
         raise ValueError("Selector fitting requires the original release with logged primary attempts")
     if not cache.exists():

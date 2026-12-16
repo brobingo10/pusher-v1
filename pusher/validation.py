@@ -54,6 +54,10 @@ def _archive_matches(release, rows, out, report):
 def validate(snapshot, out, config, cohort="multiple", ids=None, proposals_only=False):
     """Use only validation ledger entries and read labels after sampling."""
     release = Release(snapshot, "validation")
+    if config.cell != "fixed" or release.identity["physics"].get("fixed_cell") is False:
+        raise ValueError(
+            "The v1.0 validation cohorts require a fixed-cell release. Use generate for variable cells."
+        )
     train = Release(release.directory, "train")
     if train.ledger.keys() & release.ledger.keys() or {r["formula_key"] for r in train.ledger.values()} & {
         r["formula_key"] for r in release.ledger.values()

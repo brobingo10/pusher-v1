@@ -1,15 +1,17 @@
-# Pusher v1.0
+# Pusher v1.1
 
-Pusher takes an ordered parent crystal and searches for distinct, lower-energy structures at fixed lattice. It screens the parent with TACE-OAM-L, chooses commensurate supercells and soft modes with Portfolio, samples a joint coefficient flow, relaxes each proposal and checks the phonons of distinct representatives.
+Pusher takes an ordered parent crystal and searches for distinct, lower-energy structures under fixed- or variable-cell relaxation. It screens the parent with TACE-OAM-L, chooses commensurate supercells and soft modes with Portfolio, samples a joint coefficient flow, relaxes each proposal and checks the phonons of distinct representatives.
 
-**Four proposals for HoGa₂ produced two distinct strict daughters.** See the [first CIF](docs/example/stable/daughter-003.cif), [second CIF](docs/example/stable/daughter-004.cif) and [run report](docs/example/report.json). A parent may yield zero, one or several daughters. Stability here means a finite harmonic test on the pinned potential at fixed cell. It makes no claim of DFT, thermodynamic or finite-temperature stability.
+**Use `--cell variable` to select the new Joint Coefficient Flow and Learned Portfolio together.** Both were refitted on variable-cell outcomes from release `d555a692e64e14af`. The flow used all 855 training pairs. The selector uses the recorded one-hop actions and displacement labels available on train. See the [v1.1 model card and reproduction instructions](docs/variable-cell.md).
+
+The default retains the v1.0 fixed-cell behavior and weights. In the fixed-cell example, **four proposals for HoGa₂ produced two distinct strict daughters.** See the [first CIF](docs/example/stable/daughter-003.cif), [second CIF](docs/example/stable/daughter-004.cif) and [run report](docs/example/report.json). A parent may yield zero, one or several daughters. Stability here means a finite harmonic test on the pinned potential at the final lattice. It makes no claim of DFT, thermodynamic or finite-temperature stability.
 
 ## Install
 
 Use Linux x86-64 and Python 3.12. Raw structure screening and daughter evaluation require an NVIDIA GPU with a CUDA 12.8 compatible driver and a C++ build environment for OpenEquivariance. The [tested environment](docs/example/plan.json) used PyTorch 2.10.0+cu128 and an RTX 5090. The lock includes CUDA packages even for CPU proposal runs.
 
 ```bash
-git clone https://github.com/brobingo10/pusher-v1.git
+git clone --branch v1.1 https://github.com/brobingo10/pusher-v1.git
 cd pusher-v1
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -24,7 +26,19 @@ The repository includes the fitted selector, Pusher checkpoints and small exampl
 
 ## Generate daughters
 
-Run from the checkout. Supply a single fully occupied, unconstrained periodic CIF or POSCAR with a right-handed cell. This reproduces the configuration of the example above.
+Run from the checkout. Supply a single fully occupied, unconstrained periodic CIF or POSCAR with a right-handed cell. For the v1.1 models and zero-pressure daughter relaxation, run
+
+```bash
+pusher generate examples/POSCAR --cell variable --out results/hoga2-vc --device cuda:0 --seed 29
+pusher verify results/hoga2-vc
+pusher verify results/hoga2-vc --extra-q
+```
+
+Parent screening remains fixed-cell. Variable-cell relaxation adjusts both the lattice and site positions of each daughter. The report records the maximum absolute principal stress and estimated standalone work in `counts.nominal_atom_evaluations`. Model hashes are in `plan.json`. The CPU replay checks every optimizer step and the phonon decisions.
+
+The optional `--extra-q` scan tests strict daughters on a 64³ mesh and at additional wavevectors without new force calls. Read `extra-q.json` for any negative modes missed by the primary grids.
+
+To repeat the original fixed-cell example, run
 
 ```bash
 pusher generate examples/POSCAR --out results/hoga2 --device cuda:0 \
@@ -49,10 +63,12 @@ JSON draw indices are zero-based. CIF filenames count from one. An empty result 
 CPU sampling requires a previously screened parent, such as the included mp-1256. Copy the **whole run directory** when transferring proposals. Evaluation consumes full-precision JSON. Verification independently replays stored forces and geometry updates on CPU.
 
 ```bash
-pusher sample examples/mp-1256 --device cpu --threads 1 --out results/split
+pusher sample examples/mp-1256 --cell variable --device cpu --threads 1 --out results/split
 pusher evaluate results/split --device cuda:0
 pusher verify results/split
 ```
+
+The evaluation reads the daughter policy from the saved plan. Use a new directory to switch policies.
 
 ### Python
 
@@ -61,23 +77,25 @@ from pathlib import Path
 from pusher import Config, generate
 
 run = Path("results/python")
-report = generate("examples/POSCAR", run, config=Config(samples=4, seed=13))
+report = generate("examples/POSCAR", run, config=Config(cell="variable", samples=4, seed=13))
 strict_cifs = [run / d["cif"] for d in report["daughters"] if d["strict"]]
 ```
 
-The default joint flow uses Portfolio, four attempts, seed 13, 48 sites per generation cell, temperature and diversity 1, two CPU threads and automatic device selection. Use `pusher generate --help` for overrides, including `--checkpoint`, `--selector`, `--strategy`, `--max-sites` and `--tace`. Larger cells can exhaust GPU memory. A 48-site candidate requires up to 3,072 atoms in a force calculation.
+Both joint flows use Portfolio, four attempts, seed 13, 48 sites per generation cell, temperature and diversity 1, two CPU threads and automatic device selection. Use `pusher generate --help` for overrides, including `--checkpoint`, `--selector`, `--strategy`, `--max-sites` and `--tace`. Larger cells can exhaust GPU memory. A 48-site candidate requires up to 3,072 atoms in a force calculation.
 
 ## Train and test
 
-The bundled seven-pair subset supports an end-to-end training and scoring check. The [training guide](docs/training.md) covers the full release, selector fitting, recursive bundles and physical validation.
+The bundled seven-pair subset supports an end-to-end training and scoring check. The [v1.0 training guide](docs/training.md) covers the fixed-cell release, selector fitting, recursive bundles and physical validation.
 
 ```bash
 pusher train --snapshot examples/training.zip --device cpu --epochs 2 --out results/toy
 pusher score --snapshot examples/training.zip --checkpoints results/toy/final.pt --out results/toy-score
 python -m unittest discover -s tests -p test_pipeline.py -v
+python -m unittest tests.test_variable -v
 ```
 
-- [Architecture, physical criteria and run format](docs/architecture.md)
+- [Variable-cell models, data and training](docs/variable-cell.md)
+- [Fixed-cell architecture, physical criteria and run format](docs/architecture.md)
 - [Training, data contracts and checkpoint reproduction](docs/training.md)
 - [Regression results, validation studies and limitations](docs/validation.md)
 - [Ablations, alternative weights and conditioning experiments](experiments/README.md)
