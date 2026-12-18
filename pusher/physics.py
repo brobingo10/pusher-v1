@@ -16,6 +16,7 @@ from . import force_constants as fd
 from . import mesh as dense
 from .artifacts import bind, load, save, sha
 from .bounded import bounded
+from .progress import task
 
 WEIGHT = TACE_SHA256
 PROTO = "5f02e11f980bbf17787884ea99cbb42c27fd134b"
@@ -68,7 +69,6 @@ def calculator(path, device):
 
     if not any(isinstance(m, TensorProductConv) for m in calc.model.modules()):
         raise RuntimeError("Expected fused TACE")
-    print("TACE ready", torch.cuda.get_device_name(), calc.implemented_properties, PROTOCOL, flush=True)
     return bounded(calc)
 
 
@@ -115,12 +115,14 @@ def relax(g, calc, out):
     positions = []
     energies = []
     forces = []
-    for _ in opt.irun(fmax=POLICY["relax_fmax_ev_a"], steps=POLICY["steps"]):
-        positions.append(a.positions.copy())
-        energies.append(a.get_potential_energy())
-        forces.append(a.get_forces())
-        if not np.isfinite(energies[-1]) or not np.isfinite(forces[-1]).all():
-            raise ValueError("Divergent relaxation")
+    with task("Fixed-cell relaxation", detail=True) as advance:
+        for _ in opt.irun(fmax=POLICY["relax_fmax_ev_a"], steps=POLICY["steps"]):
+            advance(description=f"Fixed-cell relaxation · step {opt.nsteps}")
+            positions.append(a.positions.copy())
+            energies.append(a.get_potential_energy())
+            forces.append(a.get_forces())
+            if not np.isfinite(energies[-1]) or not np.isfinite(forces[-1]).all():
+                raise ValueError("Divergent relaxation")
     # Re-evaluate after wrapping/rebuilding, exactly as the released coordinates are read.
     final = geometry(a)
     calc.reset()
@@ -143,10 +145,25 @@ def relax(g, calc, out):
     return record
 
 
-def cell(g, calc, work, size, parent):
+def force_matrix(rec, size):
+    """Replicate the original relaxed lattice, even for a non-diagonal reduction."""
+    return size * np.asarray(rec.get("expansion_matrix", np.eye(3)), dtype=int)
+
+
+def force_identity(rec, size):
+    identity = dict(geometry_sha256=rec["geometry_sha256"], force_cell=size, protocol=PROTOCOL)
+    if "expansion_matrix" in rec:
+        identity["supercell_matrix"] = force_matrix(rec, size).tolist()
+    return identity
+
+
+def cell(rec, calc, work, size, parent):
     work.mkdir(parents=True, exist_ok=True)
+    g = rec["geometry"]
     tag = geometry_sha256(g)
-    bind(work / "identity.json", dict(geometry_sha256=tag, force_cell=size, protocol=PROTOCOL))
+    if tag != rec["geometry_sha256"]:
+        raise ValueError("Force cell geometry digest mismatch")
+    bind(work / "identity.json", force_identity(rec, size))
     measurement = work / "measurement.json"
     if measurement.exists():
         saved = load(measurement)
@@ -157,7 +174,7 @@ def cell(g, calc, work, size, parent):
         return saved
     start = time.monotonic()
     masses = atoms(g).get_masses()
-    ph = fd._phonon(g, masses, np.eye(3, dtype=int) * size, POLICY)
+    ph = fd._phonon(g, masses, force_matrix(rec, size), POLICY)
     order = fd._site_order(g, ph)
     meter = fd._Meter(work, {})
     base = fd._baseline(g, masses, calc, work / "baseline.npz", meter)
@@ -175,6 +192,7 @@ def cell(g, calc, work, size, parent):
             factor,
             POLICY["frequency_floor_thz"],
             False,
+            expansion=rec.get("expansion_matrix"),
         )
         for k in POLICY["meshes"]
     ]
@@ -190,6 +208,8 @@ def cell(g, calc, work, size, parent):
         baseline_sha256=sha(work / "baseline.npz"),
         seconds=time.monotonic() - start,
     )
+    if "expansion_matrix" in rec:
+        full["supercell_matrix"] = ph.supercell_matrix.tolist()
     save(measurement, full)
     return full
 
@@ -201,7 +221,7 @@ def gamma_diagnostic(rec, out, size):
     """Preserve evidence for a rejected translation test, without inferring a minimum."""
     d = out / f"fc{size}"
     g = rec["geometry"]
-    ph = fd._phonon(g, atoms(g).get_masses(), np.eye(3, dtype=int) * size, POLICY)
+    ph = fd._phonon(g, atoms(g).get_masses(), force_matrix(rec, size), POLICY)
     with np.load(d / "raw.npz", allow_pickle=False) as ar:
         images, blocks = dense._periodic_blocks(ph, ar, POLICY)
     w, vec = np.linalg.eigh(dense._direct([[0.0, 0.0, 0.0]], images, blocks)[0])
@@ -231,7 +251,7 @@ def qualify(rec, calc, out, role):
     cells = []
     for k in POLICY["force_cells"]:
         try:
-            cells.append(cell(rec["geometry"], calc, out / f"fc{k}", k, role == "parent"))
+            cells.append(cell(rec, calc, out / f"fc{k}", k, role == "parent"))
         except ValueError as e:
             if str(e) != GAMMA_AMBIGUOUS:
                 raise
@@ -248,6 +268,17 @@ def qualify(rec, calc, out, role):
 
 def screen_parent(g, calc, out):
     """Relax and screen the source cell, retaining exact parent coordinates."""
+    if hasattr(calc, "element"):
+        a = atoms(g)
+        unsupported = sorted(
+            {
+                symbol
+                for symbol, z in zip(a.get_chemical_symbols(), a.numbers, strict=True)
+                if z not in calc.element.zs
+            }
+        )
+        if unsupported:
+            raise ValueError(f"TACE-OAM-L does not support {', '.join(unsupported)}.")
     bind(out / "protocol.json", POLICY)
     rec = relax(g, calc, out)
     screen = qualify(rec, calc, out, "parent")

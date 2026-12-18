@@ -1,11 +1,14 @@
 """Fourier interpolation and force-cell agreement under the frozen TACE protocol."""
 
 import hashlib
+from itertools import product
 
 import numpy as np
-from tqdm import tqdm
+from ase.build.supercells import lattice_points_in_supercell
 
 from pusher_model.daughter_physics import FREQ_FLOOR_THZ
+
+from .progress import task
 
 GAMMA_DEGENERACY_THZ = 1e-6
 
@@ -144,9 +147,32 @@ def _gamma(images, blocks, masses, factor):
     return freq, _gamma_translation_branches(freq, projection)
 
 
-def _dense_grid(images, blocks, grid, rigid, factor, floor, progress):
+def grid_offsets(expansion):
+    """A_orig = A_prim H. Unfold each original grid into det(H) shifted primitive grids.
+
+    For row wavevectors the sampling condition is n q H integral. Therefore n q
+    modulo one runs over the translations of H inverse, including zero exactly once.
+    """
+    if expansion is None:
+        return np.zeros((1, 3))
+    points = lattice_points_in_supercell(np.asarray(expansion, dtype=int))
+    return np.unique(np.rint(points * len(points)).astype(int), axis=0) / len(points)
+
+
+def grid_points(n, expansion):
+    """Return unfolded primitive q points and membership in the embedded half grid."""
+    addr = np.indices((n, n, n)).reshape(3, -1).T
+    offsets = grid_offsets(expansion)
+    q = (addr + offsets[:, None, :]).reshape(-1, 3) / n
+    original = addr if expansion is None else np.rint(n * q @ expansion).astype(int)
+    return q, (original % 2 == 0).all(axis=1)
+
+
+def _dense_grid(images, blocks, grid, rigid, factor, floor, progress, expansion=None):
     """Transform one x plane and a bounded number of y rows at a time, covering every q and branch."""
     nx, ny, nz = map(int, grid)
+    offsets = grid_offsets(expansion)
+    count = len(offsets) * nx * ny * nz
     dim = blocks.shape[1]
     yvalues, yi = np.unique(images[:, 1] % ny, return_inverse=True)
     zi = images[:, 2] % nz
@@ -156,13 +182,14 @@ def _dense_grid(images, blocks, grid, rigid, factor, floor, progress):
     minimum, argmin = np.inf, None
     negative_modes, unstable_q = 0, 0
     fingerprint = hashlib.sha256()
-    with tqdm(
-        total=nx * ny * nz, desc=f"Dense phonons {nx}×{ny}×{nz}", unit="q", disable=not progress
-    ) as bar:
-        for ix in range(nx):
+    with task(f"Phonon mesh · {nx}×{ny}×{nz}", count, detail=True) as advance:
+        for offset, ix in product(offsets, range(nx)):
+            if ix == 0:
+                # A shift of the grid origin is a phase on each real-space image.
+                phase = np.exp(2j * np.pi * (images @ (offset / grid)))
             yz = np.zeros((len(yvalues), nz, dim, dim), dtype=np.complex128)
             for t, (y, z) in enumerate(zip(yi, zi, strict=True)):
-                yz[y, z] += xphase[ix, t] * blocks[t]
+                yz[y, z] += (xphase[ix, t] * phase[t]) * blocks[t]
             for lo in range(0, ny, batch):
                 hi = min(ny, lo + batch)
                 ytransformed = (yphase[lo:hi] @ yz.reshape(len(yvalues), -1)).reshape(hi - lo, nz, dim, dim)
@@ -170,7 +197,7 @@ def _dense_grid(images, blocks, grid, rigid, factor, floor, progress):
                 freq = _frequencies(np.linalg.eigvalsh(dynamical), factor)
                 _require(np.isfinite(freq).all(), "Nonfinite dense signed frequency")
                 fingerprint.update(np.ascontiguousarray(freq, dtype="<f8").tobytes())
-                if ix == 0 and lo == 0:
+                if ix == 0 and lo == 0 and not offset.any():
                     freq[0, 0, rigid] = np.inf
                 unstable = freq < floor
                 negative_modes += int(unstable.sum())
@@ -179,14 +206,16 @@ def _dense_grid(images, blocks, grid, rigid, factor, floor, progress):
                 value = float(freq[iy, iz, branch])
                 if value < minimum:
                     minimum, argmin = value, (ix, int(iy + lo), int(iz), int(branch))
-                bar.update((hi - lo) * nz)
+                    best_offset = offset
+                advance((hi - lo) * nz)
     _require(argmin is not None and np.isfinite(minimum), "Dense grid has no retained branch")
     address = np.array(argmin[:3])
-    q = ((address + grid // 2) % grid - grid // 2) / grid
+    q = ((address + best_offset + grid // 2) % grid - grid // 2) / grid
     return dict(
         grid=grid.tolist(),
-        q_points=nx * ny * nz,
-        retained_modes=nx * ny * nz * dim - 3,
+        q_points=count,
+        retained_modes=count * dim - 3,
+        **({"minimum_q_offset": best_offset.tolist()} if expansion is not None else {}),
         gamma_translation_branches=rigid.tolist(),
         minimum_frequency_thz=minimum,
         minimum_q_address=address.tolist(),

@@ -1,0 +1,116 @@
+# Pusher v1.3 command guide
+
+## Install and check the environment
+
+Use the [quick start](../README.md#quick-start) from a v1.3 checkout or extracted source archive. For development, `python -m pip install -e .` makes edits visible to the installed command. The wheel also installs with `python -m pip install dist/pusher_crystals-1.3.0-py3-none-any.whl`. Example inputs are in the source tree.
+
+For a pinned reproduction environment on Linux x86-64 with Python 3.12, use a new virtual environment and the supplied lock.
+
+```bash
+python -m pip install --no-deps -r requirements.lock
+python -m pip install --no-deps .
+python -m pip check
+pusher --version
+pusher doctor
+```
+
+Installation needs registry and GitHub access, or packages staged by your site. The pinned Torch build includes CUDA libraries. Raw screening and physical evaluation require an NVIDIA GPU. `pusher doctor` checks imports, dependency versions, OpenEquivariance, GPU allocation and weight identities. It reports an uncached model as a first-use download. Use `pusher doctor --device cpu` on a login node to skip GPU checks.
+
+### Model cache
+
+Pusher ships the frozen Portfolio selector and legacy flow weights. The external [TACE-OAM-L model and license](../THIRD_PARTY_NOTICES.md) come from a pinned Hugging Face revision. Pusher checks SHA-256 before loading. Downloads use a lock and an atomic rename. An explicit path must already exist. A digest mismatch stops the calculation and leaves the file intact.
+
+The lookup order is `--tace FILE`, `TACE_CHECKPOINT`, then the cache. Set `PUSHER_CACHE_DIR` to choose the cache directory. Without that override, an existing `models/TACE-OAM-L.pt` in the working directory takes precedence over `$XDG_CACHE_HOME/pusher/` or `~/.cache/pusher/`. Legacy `models/fetch.sh` still populates the checkout.
+
+```bash
+# Connected login node, in a directory shared with the compute nodes
+export PUSHER_CACHE_DIR="$HOME/.cache/pusher"
+pusher doctor --device cpu --download
+
+# Compute node with the same cache
+export PUSHER_OFFLINE=1
+pusher doctor --gpu 0 --offline
+```
+
+`--offline` or `PUSHER_OFFLINE=1` disables automatic model downloads. To use a read-only site installation, point `TACE_CHECKPOINT` to its verified file. LowK sampling from a screened directory, reading a summary and CPU verification need no external weights.
+
+## Generate and inspect
+
+```bash
+pusher generate parent.cif
+pusher generate POSCAR --samples 8 --max-sites 48 --gpu 0 --out results/trial
+pusher summary results/trial
+pusher summary results/trial --json > trial.json
+pusher verify results/trial --extra-q
+```
+
+Use `--device auto` (default), `--device cuda` or a visible GPU number with `--gpu N` or `--device cuda:N`. Pusher respects `CUDA_VISIBLE_DEVICES`. If a scheduler exposes only physical GPU 3, its visible index is 0. `--threads` sets Torch CPU threads, default 2.
+
+The default seed is 29 for LowK. Passing `--parent-id mp-1256` derives a different, reproducible seed from the study seed and that ID. Use it to compare with the [historical HoGa₂ example](lowk/example/report.json). Without an ID, the same seed is used directly for each parent, including in batch mode. Run an ensemble together because the selection history and random streams are shared within it. The site cap limits each proposed generation cell. The parent is screened before mode selection. A small cap can exclude every unstable period.
+
+### Zirconium iridium example
+
+`pusher generate examples/ZrIr.cif` with the default settings gave one strict daughter in four attempts on a GeForce RTX 5090. See the [CSV](cli-example/summary.csv), [plan](cli-example/plan.json), [report](cli-example/report.json), [extra probes](cli-example/extra-q.json), [CIF](cli-example/stable/daughter-002.cif) and [POSCAR](cli-example/stable/daughter-002.POSCAR). These selected files illustrate one run. Retain the complete directory to replay your own calculation.
+
+![Signed phonon dispersion of the ZrIr representative along the ASE Bravais path](cli-example/phonons/draw-002.png)
+
+- The space group uses spglib at 0.01 Å symmetry tolerance. A smaller accepted primitive cell determines the atom count, symmetry and exported geometry. The original count remains in `original_atoms`. For example, the 32-site first draw reduced to four sites and matched draw 002.
+- ΔE is the energy per atom of the selected endpoint minus the energy per atom of the undisplaced expanded parent, in meV. The parent row is the zero reference. POSCAR sites are grouped by element. Use the JSON record for the exact evaluation order.
+- The reported minimum is the lowest signed frequency across both verification meshes in both force lattices after excluding the three rigid translations at Γ. The plot uses the 4³ force constants along a Bravais path in the accepted cell. If the lattice type cannot be identified, the plot uses a path with explicit fractional coordinates. A path may miss the grid minimum. Imported screens have a weighted 8³ conditioning histogram in place of the parent dispersion.
+- A dash means there is no independent measurement. Duplicate rows refer to the measured representative. A cell conflict means the two force lattices disagree about the instability threshold. A nonnegative frequency alone cannot override failed convergence or force checks.
+- `stable/` contains strict representatives. `tolerance_only/` holds qualified structures with a negative minimum. `extra-q.json` reports sensitivity to 64³ and off-grid probes. A strict primary result may fail those additional probes. None of these harmonic checks establish DFT or finite-temperature stability.
+
+Table and file numbering starts at one. For example, `draw-002`, `stable/daughter-002.cif` and `phonons/draw-002.png` correspond to `evaluation/1/` and JSON index 1. The [reduction and grouping checks](lowk.md#primitive-cell-verification) retain full-size force lattices and the unreduced trajectory for replay.
+
+## Resume and verify
+
+```bash
+pusher resume results/trial
+pusher sample examples/mp-1256 --device cpu --out results/split
+pusher resume results/split --gpu 0
+pusher verify results/split
+```
+
+- `summary` inspects the saved state without writing. `--json` returns the counts and rows at full precision for a completed run.
+- `resume` reads the immutable plan, including the original seed and selector identity. It can continue parent preparation from the saved input. LowK checkpoints active relaxation paths every 50 steps and saves individual displacement forces until the force archive is complete. Stages with no committed checkpoint restart. Keep the original settings and runtime for a partially evaluated run. Repeat explicit model paths if needed.
+- A completed `sample` can start evaluation on a different device with `resume` or `evaluate`. A completed calculation can regenerate CSV, POSCAR and plots with `resume` without new TACE calls. `--no-plots` skips rendering. Use a fresh output directory when changing sampling settings.
+- `verify` replays trajectories, group decisions and signed-force phonons on CPU. For unrounded evidence retain `parent/`, `evaluation/`, the proposal files, JSON receipts and daughter records together. `manifest.json` lists the exported files and key records with SHA-256 digests. The calculation stores device and package identities in `plan.json` and `evaluation/inputs.json`. Earlier evaluations keep their recorded cell and grouping policies.
+
+## Batches and Slurm
+
+```bash
+pusher batch examples/POSCAR examples/ZrIr.cif --out results/set
+pusher summary results/set
+pusher resume results/set --offline
+```
+
+Batch accepts explicit files, screened parents or input directories. A directory scan is nonrecursive and sorted, accepting CIF, VASP, POSCAR and CONTCAR files. Parents run serially on one GPU and reuse the calculator. Numbered subdirectories avoid collisions. The root `summary.csv` and `batch-results.json` record parent counts and errors after each parent. Per-parent directories contain the full structure tables. Failed parents do not stop later ones. Resume skips completed jobs and retries unfinished ones. Keep unstarted inputs at their original paths.
+
+For a Slurm job, first stage the cache on a connected node. Adjust the GPU request and environment paths to your cluster.
+
+```bash
+#!/bin/bash
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=2
+#SBATCH --output=pusher-%j.log
+set -eu
+source .venv/bin/activate
+export PUSHER_CACHE_DIR="$HOME/.cache/pusher"
+export PUSHER_OFFLINE=1
+pusher doctor --gpu 0 --non-interactive
+pusher batch crystals/ --gpu 0 --threads "$SLURM_CPUS_PER_TASK" \
+  --out "results/job-$SLURM_JOB_ID" --non-interactive
+```
+
+No command prompts for input. Interactive terminals show live counts and elapsed time. Redirected output, `NO_COLOR`, `--plain` and `--non-interactive` disable animation and ANSI styling. `--no-progress` hides live bars. `--quiet` keeps final output and errors. Stage logs go to stderr. Use `--json` for machine-readable stdout. Exit 0 includes a completed search with zero strict daughters, 1 signals a runtime error or partial batch failure, 2 signals invalid command syntax and 130 indicates a keyboard interrupt.
+
+## Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| CUDA unavailable | Run `pusher doctor` inside the GPU allocation. Use visible device indices. CPU-only nodes can sample a screened parent or verify an archive. |
+| Missing or corrupt model | Check `--tace` and `TACE_CHECKPOINT`. Move a corrupt cache file aside and run `pusher doctor --download` on a connected node. |
+| Out of memory | Resume on a free GPU with the same runtime, or use a new directory with a smaller `--max-sites`. Reduction happens after relaxation and preserves the original force lattice. |
+| No proposals | Read the reason in the table or `report.json`. A stationary saddle must pass both force-cell screens and admit a compatible period within the site limit. |
+| Changed inputs or receipt mismatch | Restore the original files or start a new run. Never edit a run plan to bypass the checks. |
+| Unexpected exception | Repeat with `--debug` for a traceback. Include `pusher doctor --json` and the run plan in a bug report after reviewing local paths. |

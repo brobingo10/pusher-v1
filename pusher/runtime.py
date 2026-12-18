@@ -3,7 +3,7 @@
 import math
 import os
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import cached_property
 from importlib.metadata import version
 from pathlib import Path
@@ -19,6 +19,9 @@ from pusher_selector.schedule import STRATEGIES
 from . import __version__
 from .artifacts import sha
 from .physics import PROTOCOL, calculator
+from .progress import task
+from .weights import ensure
+from .weights import tace_path as tace_path
 
 JOINT = DEFAULT / "pusher-tace-joint.pt"
 DEFAULT_SELECTOR = DEFAULT / "pusher-selector.json"
@@ -28,10 +31,6 @@ VARIABLE_JOINT = DEFAULT / "pusher-tace-joint-vc.pt"
 VARIABLE_SELECTOR = DEFAULT / "pusher-selector-vc.json"
 VARIABLE_JOINT_SHA = "3ac7515126e2b643eaff826b85c9d81fd6e8a5ea6972784d2298f6cde20eaa83"
 VARIABLE_SELECTOR_SHA = "5304d2b4499ab3bb4e5bac4c66f14351a3c5f7b6f468d944e459d5d97db793bb"
-
-
-def tace_path():
-    return Path(os.environ.get("TACE_CHECKPOINT", "models/TACE-OAM-L.pt"))
 
 
 @dataclass(frozen=True)
@@ -45,11 +44,12 @@ class Config:
     generator: str = "lowk"
     checkpoint: Path | None = None
     selector: Path | None = None
-    tace: Path = field(default_factory=tace_path)
+    tace: Path | None = None
     device: str = "auto"
     threads: int = 2
     cell: str = "variable"
     parent_id: str | None = None
+    offline: bool = False
 
     def __post_init__(self):
         if self.cell not in ("fixed", "variable"):
@@ -115,21 +115,40 @@ class Session:
         name = config.device
         if name == "auto":
             name = "cuda" if torch.cuda.is_available() else "cpu"
+        if (
+            isinstance(name, str)
+            and name.startswith("cuda:")
+            and name[5:].isdigit()
+            and int(name[5:]) >= torch.cuda.device_count()
+        ):
+            raise ValueError(
+                f"GPU {name[5:]} unavailable ({torch.cuda.device_count()} visible). "
+                "Check CUDA_VISIBLE_DEVICES and use a zero-based visible GPU index."
+            )
         self.device = torch.device(name)
         if self.device.type not in ("cpu", "cuda"):
             raise ValueError("Expected device auto, cpu, cuda or cuda:N")
         if self.device.type == "cuda":
             if not torch.cuda.is_available():
-                raise RuntimeError("CUDA unavailable")
+                raise RuntimeError("CUDA unavailable. Check the GPU allocation with pusher doctor.")
             if self.device.index is not None:
                 torch.cuda.set_device(self.device)
         torch.set_float32_matmul_precision("highest")
         torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
 
     @cached_property
+    def weights(self):
+        return ensure(self.config.tace, download=not self.config.offline)
+
+    @cached_property
     def calc(self):
-        with native_backend():
-            return calculator(self.config.tace, self.device)
+        if self.device.type != "cuda":
+            raise RuntimeError(
+                "Relaxation and phonon evaluation require CUDA. Run pusher doctor on a GPU node. "
+                "Use pusher sample on a screened directory for CPU proposals."
+            )
+        with task("Loading TACE-OAM-L"), native_backend():
+            return calculator(self.weights, self.device)
 
     @cached_property
     def checkpoint_digest(self):
@@ -159,7 +178,7 @@ class Session:
             if self.checkpoint_digest == WEIGHTS_SHA256:
                 flow = load_flow(self.config.checkpoint, sha(DEFAULT.parent / "settings.json"), self.device)
             else:
-                flow = load_snapshot_flow(self.config.checkpoint, self.config.tace, self.device)
+                flow = load_snapshot_flow(self.config.checkpoint, self.weights, self.device)
         if self.config.generator != "flow" and not isinstance(flow, JointFlow):
             raise ValueError("Source and fixed controls require a joint or folded checkpoint")
         return flow

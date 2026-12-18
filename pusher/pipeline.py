@@ -5,9 +5,11 @@ from pathlib import Path
 from pusher_model.daughter_physics import geometry_sha256
 from pusher_selector.sample import screened_parent
 
-from .artifacts import bind, exclusive, load, sha
+from . import deduplication, reduction
+from .artifacts import bind, exclusive, load, serialize, sha
 from .evaluation import measure
 from .physics import POLICY, PROTOCOL, screen_parent
+from .progress import log, task
 from .replay import replay
 from .runtime import SELECTOR_SHA, Config, Session
 from .sampling import sample
@@ -18,9 +20,11 @@ from .variable import cell_identity, nominal_work
 def _prepare(source, out, session):
     folder = out / "parent"
     if source.is_dir():
-        return import_parent(source, folder)
-    screen = screen_parent(read_crystal(source), session.calc, folder)
-    bind(folder / "replay.json", replay(folder, parent=True))
+        with task("Checking screened parent"):
+            return import_parent(source, folder)
+    with task("Screening parent at fixed lattice"):
+        screen = screen_parent(read_crystal(source), session.calc, folder)
+        bind(folder / "replay.json", replay(folder, parent=True))
     write_cif(folder / "parent.cif", load(folder / "relaxed.json")["geometry"])
     if screen["decision"] != "qualified":
         return None, None, screen
@@ -40,6 +44,8 @@ def _read_run(out):
         raise ValueError("Plan, screen or draws changed after sampling")
     plan = load(out / "plan.json")
     batch = load(out / "draws.json")
+    if "input" in plan["source"]:
+        _saved_source(out, plan)
     if plan["protocol"] != PROTOCOL:
         raise ValueError("Incompatible physics protocol")
     if plan.get("cell_protocol") != cell_identity(plan.get("cell", "fixed")).get("cell_protocol"):
@@ -55,17 +61,29 @@ def _read_run(out):
         raise ValueError("Stored parent protocol changed")
     if batch["parent_decision"] == "qualified":
         screened_parent(out / "parent")
-    if batch["draws"]:
-        if len(batch["draws"]) != plan["samples"]:
-            raise ValueError("Missing proposals")
+    if batch["draws"] and len(batch["draws"]) != plan["samples"]:
+        raise ValueError("Missing proposals")
     return plan, batch
+
+
+def _saved_source(out, plan):
+    source = plan["source"]
+    if "structure_sha256" not in source:
+        return out / "parent"
+    files = list((out / "input").glob("*"))
+    if len(files) != 1:
+        raise ValueError("Missing or ambiguous saved input. Repeat the original command with the same --out.")
+    path = files[0]
+    if path.name != source.get("input", path.name) or sha(path) != source["structure_sha256"]:
+        raise ValueError("Saved parent differs from the original input")
+    return path
 
 
 def _propose(source, out, session, seed):
     identity = (
         {"screen_sha256": sha(source / "screen.json"), "protocol_sha256": sha(source / "protocol.json")}
         if source.is_dir()
-        else {"structure_sha256": sha(source)}
+        else {"structure_sha256": sha(source), "input": source.name}
     )
     plan = dict(session.identity, seed=seed, source=identity)
     if session.config.parent_id is not None:
@@ -83,6 +101,14 @@ def _propose(source, out, session, seed):
     bind(path, plan)
     if (out / "receipt.json").exists():
         return _read_run(out)[1]
+    if source.is_file():
+        # Preserve the original bytes, including the extension used by ASE.
+        saved = out / "input" / source.name
+        if not saved.exists():
+            serialize(saved, lambda f: f.write(source.read_bytes()))
+        if sha(saved) != identity["structure_sha256"]:
+            raise ValueError("Parent file changed during preparation")
+        source = saved
     parent, catalog, screen = _prepare(source, out, session)
     if parent is None:
         draws, reason = [], screen["reason"]
@@ -109,7 +135,7 @@ def _export(out, summary, *, checking):
         if group["decision"] != "qualified":
             continue
         i = group["rep"]
-        item = load(out / "evaluation" / str(i) / "relaxed.json")
+        item = reduction.verification_record(out / "evaluation" / str(i))
         g = item["geometry"]
         if geometry_sha256(g) != group["geometry_sha256"]:
             raise ValueError("Relaxed structure changed after evaluation")
@@ -144,18 +170,38 @@ def _evaluate(out, session):
     folder = out / "evaluation"
     draws = batch["draws"]
     if draws:
+        inputs = folder / "inputs.json"
+        # Existing evaluations retain the policy under which their evidence was recorded.
+        previous = load(inputs) if inputs.exists() else None
+        if previous and previous["runtime"] != session.runtime:
+            raise ValueError(
+                f"Evaluation was started with {previous['runtime']['device']} and "
+                f"{previous['runtime']['threads']} threads. Use pusher resume with the original environment."
+            )
         # Do not pin a run to a runtime that cannot start the physical calculation.
         calc = None if (folder / "summary.json").exists() else session.calc
+        reduce_cells = cell == "variable" and (previous is None or "reduction_protocol" in previous)
+        physical = reduce_cells and (previous is None or "deduplication_protocol" in previous)
         bind(
-            folder / "inputs.json",
+            inputs,
             dict(
                 receipt_sha256=sha(out / "receipt.json"),
                 protocol=PROTOCOL,
                 runtime=session.runtime,
                 **cell_identity(cell),
+                **({"reduction_protocol": reduction.PROTOCOL} if reduce_cells else {}),
+                **({"deduplication_protocol": deduplication.PROTOCOL} if physical else {}),
             ),
         )
-        summary = measure(folder, draws, calc, cell=cell, lowk=plan["generator"] == "lowk")
+        summary = measure(
+            folder,
+            draws,
+            calc,
+            cell=cell,
+            lowk=plan["generator"] == "lowk",
+            reduce_cells=reduce_cells,
+            physical_matching=physical,
+        )
     else:
         summary = dict(protocol=PROTOCOL, attempts=[], groups=[], **cell_identity(cell))
     report = _report(out, plan, batch, summary, checking=False)
@@ -207,12 +253,69 @@ def generate(parent, out, *, config=None, proposals_only=False):
     return run_parent(parent, out, Session(config or Config()), proposals_only=proposals_only)
 
 
-def evaluate(out, *, device="auto", threads=2, tace=None):
+def evaluate(out, *, device="auto", threads=2, tace=None, offline=False):
     """Finish a proposals-only run, even when the proposals used another device."""
     out = Path(out)
-    config = Config(device=device, threads=threads, **({"tace": Path(tace)} if tace else {}))
+    config = Config(device=device, threads=threads, tace=tace, offline=offline)
     with exclusive(out):
         return _evaluate(out, Session(config))
+
+
+def _completed(out):
+    """Check the saved result against its inputs and summary without another eigensolve."""
+    plan, batch = _read_run(out)
+    if batch["draws"]:
+        evidence = load(out / "evaluation/summary.json")
+    else:
+        evidence = dict(protocol=PROTOCOL, attempts=[], groups=[], **cell_identity(plan.get("cell", "fixed")))
+    report = _report(out, plan, batch, evidence, checking=True)
+    if report != load(out / "report.json"):
+        raise ValueError("Report disagrees with saved evidence. Run pusher verify.")
+    return report
+
+
+def resume(
+    out, *, device=None, threads=None, tace=None, offline=False, checkpoint=None, selector=None, session=None
+):
+    """Finish sampling, evaluation or export from the last verified stage."""
+    out = Path(out)
+    if not (out / "plan.json").is_file():
+        raise ValueError(f"No run plan at {out}. Supply the directory printed by pusher generate or sample.")
+    with exclusive(out):
+        if (out / "report.json").is_file():
+            log("Calculation complete · checking recorded results")
+            return _completed(out)
+        sampled = (out / "receipt.json").exists()
+        plan = load(out / "plan.json")
+        if session is None:
+            # A CPU sample can start a fresh CUDA evaluation. Once a stage has
+            # started, restore its recorded runtime and enforce the existing bindings.
+            inputs = out / "evaluation/inputs.json"
+            runtime = load(inputs)["runtime"] if inputs.exists() else ({} if sampled else plan["runtime"])
+            options = dict(
+                device=device or runtime.get("device", "auto"),
+                threads=threads if threads is not None else runtime.get("threads", 2),
+                tace=tace,
+                offline=offline,
+            )
+            if not sampled:
+                options.update(
+                    {
+                        k: plan[k]
+                        for k in ("samples", "generator", "strategy", "temperature", "diversity", "max_sites")
+                    }
+                )
+                options.update(
+                    cell=plan.get("cell", "fixed"),
+                    parent_id=plan.get("parent_id"),
+                    seed=plan.get("study_seed", plan["seed"]),
+                    checkpoint=checkpoint,
+                    selector=selector,
+                )
+            session = Session(Config(**options))
+        if not sampled:
+            _propose(_saved_source(out, plan), out, session, session.config.seed)
+        return _evaluate(out, session)
 
 
 def verify(out, *, extra_q=False):
@@ -234,10 +337,28 @@ def verify(out, *, extra_q=False):
                 or inputs["protocol"] != PROTOCOL
                 or inputs.get("cell", "fixed") != cell
                 or inputs.get("cell_protocol") != plan.get("cell_protocol")
+                or (
+                    "reduction_protocol" in inputs
+                    and (cell != "variable" or inputs["reduction_protocol"] != reduction.PROTOCOL)
+                )
+                or (
+                    "deduplication_protocol" in inputs
+                    and (
+                        "reduction_protocol" not in inputs
+                        or inputs["deduplication_protocol"] != deduplication.PROTOCOL
+                    )
+                )
             ):
                 raise ValueError("Evaluation belongs to another run")
             summary = measure(
-                folder, batch["draws"], None, checking=True, cell=cell, lowk=plan["generator"] == "lowk"
+                folder,
+                batch["draws"],
+                None,
+                checking=True,
+                cell=cell,
+                lowk=plan["generator"] == "lowk",
+                reduce_cells="reduction_protocol" in inputs,
+                physical_matching="deduplication_protocol" in inputs,
             )
         else:
             summary = dict(protocol=PROTOCOL, attempts=[], groups=[], **cell_identity(cell))

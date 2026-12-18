@@ -6,10 +6,8 @@ from ase import Atoms
 import torch
 from torch import nn
 
+from . import TACE_SHA256
 from .data import _geometry
-
-
-TACE_SHA256 = "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a"
 
 
 def _load_oam_l(checkpoint):

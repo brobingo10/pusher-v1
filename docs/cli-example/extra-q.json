@@ -1,0 +1,89 @@
+{
+  "groups": [
+    {
+      "below_floor": false,
+      "cells": [
+        {
+          "complement64": {
+            "evaluations": 114688,
+            "minimum_thz": 0.05550320205841089,
+            "negative_points": 0,
+            "q": [
+              0.0,
+              0.015625,
+              0.015625
+            ]
+          },
+          "force_cell": 3,
+          "grid64_thz": 0.05550320205841089,
+          "ifc_sha256": "5f13b58b10c4e76f04afde9ff0139b613694a59ac0bf0b73af881a85fb214071",
+          "inversion_error_thz": 0.0,
+          "minimum_thz": 0.013868432045799711,
+          "rational": {
+            "evaluations": 337,
+            "minimum_thz": 0.49888943626638393,
+            "negative_points": 0,
+            "q": [
+              0.0,
+              0.14285714285714285,
+              0.14285714285714285
+            ]
+          },
+          "study": {
+            "evaluations": 585,
+            "minimum_thz": 0.013868432045799711,
+            "negative_points": 0,
+            "q": [
+              0.0,
+              -0.00390625,
+              -0.00390625
+            ]
+          }
+        },
+        {
+          "complement64": {
+            "evaluations": 114688,
+            "minimum_thz": 0.05188589249616099,
+            "negative_points": 0,
+            "q": [
+              0.0,
+              0.0,
+              0.015625
+            ]
+          },
+          "force_cell": 4,
+          "grid64_thz": 0.05188589249616099,
+          "ifc_sha256": "9bb21e0b374578ae54351895d9fc46bc4fb4bef9cbfb53ebd32d69f7a9e63109",
+          "inversion_error_thz": 0.0,
+          "minimum_thz": 0.012937007315168746,
+          "rational": {
+            "evaluations": 337,
+            "minimum_thz": 0.47282433570509386,
+            "negative_points": 0,
+            "q": [
+              0.0,
+              0.0,
+              0.14285714285714285
+            ]
+          },
+          "study": {
+            "evaluations": 585,
+            "minimum_thz": 0.012937007315168746,
+            "negative_points": 0,
+            "q": [
+              0.0,
+              -0.00390625,
+              -0.00390625
+            ]
+          }
+        }
+      ],
+      "geometry_sha256": "fe348b02d497236edcc55cf70fdc86537fc308cfcfdbf6c4581f3c71288403d4",
+      "minimum_thz": 0.012937007315168746,
+      "nonnegative": true,
+      "rep": 1
+    }
+  ],
+  "nonnegative": 1,
+  "report_sha256": "be727d1ce35bfb0ed650950cbb67dcfc1c218956204cbba0294e9ef9b64ace70"
+}

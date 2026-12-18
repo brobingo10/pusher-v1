@@ -1,0 +1,207 @@
+"""Human-readable views of the full-precision run evidence."""
+
+import csv
+import io
+import platform
+from pathlib import Path
+
+from . import __version__
+from .artifacts import exclusive, load, save, serialize, sha
+from .progress import track
+
+
+def write_csv(path, rows):
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=rows[0].keys(), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    serialize(path, lambda f: f.write(stream.getvalue().encode()))
+
+
+def _row(name, rec, status, reason, delta, minima, *, original=None, stem=None):
+    symmetry = rec.get("symmetry") or {}
+    n = len(rec["geometry"]["species"])
+    return dict(
+        structure=name,
+        space_group=symmetry.get("symbol"),
+        space_group_number=symmetry.get("number"),
+        atoms=n,
+        original_atoms=original or n,
+        delta_mev_atom=delta,
+        min_frequency_thz=min(minima, default=None),
+        stability=status,
+        reason=reason,
+        **dict(
+            zip(("fc3_16_thz", "fc3_32_thz", "fc4_16_thz", "fc4_32_thz"), minima or [None] * 4, strict=True)
+        ),
+        cif=stem + ".cif" if stem else None,
+        poscar=("parent/POSCAR" if name == "parent" else stem + ".POSCAR") if stem else None,
+        phonons=None,
+    )
+
+
+def _parent(out):
+    folder = out / "parent"
+    screen = load(folder / "screen.json")
+    if (folder / "relaxed.json").exists():
+        rec = load(folder / "relaxed.json")
+    else:
+        # Imported screens have only a conditioning geometry and spectrum.
+        from .physics import atoms, symmetry
+
+        geometry = load(folder / "parent.json")["geometry"]
+        rec = dict(geometry=geometry, symmetry=symmetry(atoms(geometry)))
+    minima = [level["minimum_frequency_thz"] for c in screen["cells"] for level in (c["half_mesh"], c)]
+    status = "unstable" if screen["decision"] == "qualified" else screen["decision"]
+    return _row("parent", rec, status, screen["reason"], 0.0, minima, stem="parent/parent"), rec
+
+
+def _attempt(out, attempt, group):
+    i = attempt["draw"]
+    folder = out / "evaluation" / str(i)
+    if sha(folder / "relaxed.json") != attempt["relaxed_sha256"]:
+        raise ValueError(f"Changed relaxation evidence at {folder}")
+    rec = load(folder / "relaxed.json")
+    if "reduction_sha256" in attempt:
+        if sha(folder / "reduction.json") != attempt["reduction_sha256"]:
+            raise ValueError(f"Changed reduction evidence at {folder}")
+        rec = load(folder / "reduction.json").get("primitive", rec)
+    if rec["geometry_sha256"] != attempt["geometry_sha256"]:
+        raise ValueError(f"Geometry disagrees with report at {folder}")
+    status = reason = attempt["status"]
+    minima = []
+    stem = None
+    if group and group["rep"] != i:
+        status, reason = "duplicate", f"draw-{group['rep'] + 1:03d}"
+    elif group:
+        minima = group["minima_thz"]
+        reason = group["reason"]
+        if group["decision"] == "qualified":
+            status = "stable" if group["strict"] else "tolerance_only"
+            stem = f"{status}/daughter-{i + 1:03d}"
+        elif group["decision"] == "real_space_instability":
+            status = "unstable"
+    row = _row(
+        f"draw-{i + 1:03d}",
+        rec,
+        status,
+        reason,
+        attempt["relaxed_mev_atom"],
+        minima,
+        original=attempt["sites"],
+        stem=stem,
+    )
+    return row, rec
+
+
+def _records(out, report):
+    yield _parent(out)
+    groups = {i: g for g in report["groups"] for i in g["members"]}
+    for attempt in report["attempts"]:
+        yield _attempt(out, attempt, groups.get(attempt["draw"]))
+
+
+def _summary(out, report, rows):
+    result = dict(run=str(out), state="complete", counts=report["counts"], reason=report["reason"], rows=rows)
+    if (out / "extra-q.json").is_file():
+        extra = load(out / "extra-q.json")
+        if extra["report_sha256"] != sha(out / "report.json"):
+            raise ValueError("Extra probes belong to another report")
+        result["extra_q"] = extra
+    return result
+
+
+def summary(out):
+    """Inspect a run without loading a model, replaying it or writing to it."""
+    out = Path(out)
+    if not (out / "plan.json").is_file():
+        raise ValueError(f"{out} is not a Pusher run. Expected plan.json or batch.json.")
+    if not (out / "report.json").is_file():
+        if (out / "receipt.json").is_file():
+            batch = load(out / "draws.json")
+            state = (
+                "incomplete evaluation"
+                if (out / "evaluation/inputs.json").exists()
+                else "awaiting evaluation"
+            )
+            return dict(run=str(out), state=state, proposed=len(batch["draws"]), reason=batch["reason"])
+        return dict(run=str(out), state="incomplete sampling")
+    if (out / "manifest.json").is_file():
+        digests = load(out / "manifest.json")["sha256"]
+        for name in ("plan.json", "report.json", "parent/screen.json", "parent/relaxed.json"):
+            if name in digests and sha(out / name) != digests[name]:
+                raise ValueError(f"{name} changed since export. Check the evidence with pusher verify.")
+    report = load(out / "report.json")
+    if report["receipt_sha256"] != sha(out / "receipt.json"):
+        raise ValueError("Report belongs to another run")
+    rows = [row for row, _ in _records(out, report)]
+    for row in rows:
+        plot = f"phonons/{row['structure']}.png"
+        if (out / plot).is_file():
+            row["phonons"] = plot
+        for key in ("poscar", "cif"):
+            if row[key] and not (out / row[key]).is_file():
+                row[key] = None
+    return _summary(out, report, rows)
+
+
+def _structures(out, row, rec):
+    from ase.io import write
+
+    from .physics import atoms
+    from .structures import write_cif
+
+    if row["cif"]:
+        write_cif(out / row["cif"], rec["geometry"])
+        data = io.StringIO()
+        write(data, atoms(rec["geometry"]), format="vasp", direct=True, sort=True, vasp5=True)
+        text = "".join(line.rstrip() + "\n" for line in data.getvalue().splitlines())
+        serialize(out / row["poscar"], lambda f: f.write(text.encode()))
+
+
+def publish(out, report, *, plots=True):
+    """Write derived files under the same exclusive lock as generation."""
+    with exclusive(out):
+        if load(out / "report.json") != report:
+            raise ValueError("Report changed before export")
+        records = list(_records(out, report))
+        rows = []
+        for i, (row, rec) in enumerate(track(records, "Exporting structures and results")):
+            rows.append(row)
+            _structures(out, row, rec)
+            plot = f"phonons/{row['structure']}.png"
+            if plots and row["min_frequency_thz"] is not None:
+                from .plot import plot_phonons
+
+                folder = (
+                    out / "parent" if not i else out / "evaluation" / str(report["attempts"][i - 1]["draw"])
+                )
+                plot_phonons(folder, rec, row, out / plot)
+            if (out / plot).exists():
+                row["phonons"] = plot
+        write_csv(out / "summary.csv", rows)
+        paths = [
+            "plan.json",
+            "receipt.json",
+            "report.json",
+            "summary.csv",
+            "parent/screen.json",
+            "parent/protocol.json",
+            "parent/relaxed.json",
+            "draws.json",
+            "evaluation/inputs.json",
+            "evaluation/summary.json",
+        ]
+        paths.extend(d["record"] for d in report["daughters"] + report.get("tolerance_only", []))
+        paths.extend(str(p.relative_to(out)) for p in (out / "input").glob("*"))
+        paths.extend(row[k] for row in rows for k in ("cif", "poscar", "phonons") if row[k])
+        save(
+            out / "manifest.json",
+            dict(
+                pusher=__version__,
+                python=platform.python_version(),
+                platform=platform.platform(),
+                sha256={p: sha(out / p) for p in paths if (out / p).is_file()},
+            ),
+        )
+        return _summary(out, report, rows)

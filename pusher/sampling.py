@@ -1,12 +1,11 @@
 """One history-dependent schedule per parent and one random stream per proposal ensemble."""
 
-from tqdm import tqdm
-
 from pusher_model.inference import flow_numerics
 from pusher_selector.sample import proposals
 from pusher_selector.schedule import schedule
 
 from . import lowk
+from .progress import track
 from .runtime import native_backend
 
 
@@ -35,7 +34,7 @@ def sample(session, parent, catalog, seed):
             stream = lowk.proposals(parent, plan, seed, session.device)
         else:
             stream = proposals(model, parent, plan, seed, controls=cfg.generator != "flow")
-        draws = list(tqdm(stream, total=len(plan.draws), desc="Proposing daughters", unit="draw"))
+        draws = list(track(stream, "Proposing soft-mode displacements", total=len(plan.draws)))
     if cfg.generator in ("fixed", "source"):
         for draw in draws:
             draw["geometry"] = draw[cfg.generator]

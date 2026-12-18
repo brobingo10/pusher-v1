@@ -5,16 +5,16 @@ from .daughter_physics import geometry_sha256
 
 
 class _Geometries:
-    def __init__(self):
-        from pymatgen.analysis.structure_matcher import ElementComparator, StructureMatcher
+    def __init__(self, *, match_supercells=True):
+        from pymatgen.core.structure_matcher import ElementComparator, StructureMatcher
 
         self.values = {}
         self.compositions = {}
         self.structures = {}
         # Same tolerances as the published minimum_ids grouping. Cross-release identity
         # accepts either direction, as in the Phase 1 family acquisition screen.
-        self.matcher = StructureMatcher(ltol=.02, stol=.05, angle_tol=1., primitive_cell=True,
-                                        scale=False, attempt_supercell=True, comparator=ElementComparator())
+        self.matcher = StructureMatcher(ltol=.02, stol=.05, angle_tol=1., primitive_cell=match_supercells,
+                                        scale=False, attempt_supercell=match_supercells, comparator=ElementComparator())
         # Cache repeated comparisons within this index only. The ordering in same() is symmetric.
         self._pair = lru_cache(maxsize=65536)(self._match)
 

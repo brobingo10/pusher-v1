@@ -10,7 +10,8 @@ from ase.calculators.singlepoint import SinglePointCalculator
 
 from . import variable
 from .artifacts import bind, load, serialize
-from .physics import POLICY, PROTOCOL, atoms, fd, geometry_sha256, properties
+from .physics import POLICY, atoms, fd, force_identity, force_matrix, geometry_sha256, properties
+from .progress import task
 
 WIDTH = 16
 FC_SITES = 896
@@ -130,26 +131,30 @@ def relax(folder, draws, calc):
         if not (loc / "relaxed.json").exists():
             todo.append((loc, g))
 
-    active = []
-    try:
-        while todo or active:
-            while todo and len(active) < WIDTH:
-                active.append(_Path(*todo.popleft()))
-            results = forward(calc, [p.a for p in active])
-            pending = []
-            for p, values in zip(active, results, strict=True):
-                if p.advance(*values):
-                    pending.append(p)
-                    if p.opt.nsteps % 50 == 0:
-                        p.persist()
-                else:
-                    variable.finish(p.a, p.last, p.opt.nsteps, p.trace, calc, p.folder)
-                    p.partial.unlink(missing_ok=True)
-            active = pending
-    finally:
-        for p in active:
-            if not (p.folder / "relaxed.json").exists():
-                p.persist()
+    with task("Relaxing daughters at zero pressure", len(draws), initial=len(draws) - len(todo)) as advance:
+        active = []
+        try:
+            while todo or active:
+                while todo and len(active) < WIDTH:
+                    active.append(_Path(*todo.popleft()))
+                step = max(p.opt.nsteps for p in active)
+                advance(0, description=f"Relaxing daughters · step {step}")
+                results = forward(calc, [p.a for p in active])
+                pending = []
+                for p, values in zip(active, results, strict=True):
+                    if p.advance(*values):
+                        pending.append(p)
+                        if p.opt.nsteps % 50 == 0:
+                            p.persist()
+                    else:
+                        variable.finish(p.a, p.last, p.opt.nsteps, p.trace, calc, p.folder)
+                        p.partial.unlink(missing_ok=True)
+                        advance()
+                active = pending
+        finally:
+            for p in active:
+                if not (p.folder / "relaxed.json").exists():
+                    p.persist()
 
 
 def _displaced(ph, index):
@@ -169,19 +174,17 @@ def forces(folder, record, calc):
     g = record["geometry"]
     for k in POLICY["force_cells"]:
         d = folder / f"fc{k}"
-        bind(
-            d / "identity.json",
-            dict(geometry_sha256=record["geometry_sha256"], force_cell=k, protocol=PROTOCOL),
-        )
+        bind(d / "identity.json", force_identity(record, k))
         if (d / "raw.npz").exists() and (d / "baseline.npz").exists():
             continue
         masses = atoms(g).get_masses()
-        ph = fd._phonon(g, masses, np.eye(3, dtype=int) * k, POLICY)
+        matrix = force_matrix(record, k)
+        ph = fd._phonon(g, masses, matrix, POLICY)
         fd._site_order(g, ph)
         meter = fd._Meter(d, {})
         fd._baseline(g, masses, calc, d / "baseline.npz", meter)
         nsc = len(ph.supercell)
-        if nsc != len(masses) * k**3:
+        if nsc != len(masses) * round(np.linalg.det(matrix)):
             raise ValueError("Unexpected force cell size")
         marker = d / "started.json"
         if not marker.exists():
@@ -190,27 +193,31 @@ def forces(folder, record, calc):
         files = [d / f"force-{j:05d}.npy" for j in range(len(masses) * 6)]
         todo = [j for j, path in enumerate(files) if not path.exists()]
         width = max(1, min(WIDTH, FC_SITES // nsc))
-        while todo:
-            indices = todo[:width]
-            systems = [_displaced(ph, j) for j in indices]
-            for _ in indices:
-                meter.charge("force_calls")
-            try:
-                if len(indices) == 1 and nsc < 192:
-                    systems[0].calc = calc
+        with task(
+            f"Signed forces · {nsc} atoms", len(files), initial=len(files) - len(todo), detail=True
+        ) as advance:
+            while todo:
+                indices = todo[:width]
+                systems = [_displaced(ph, j) for j in indices]
+                for _ in indices:
+                    meter.charge("force_calls")
+                try:
+                    if len(indices) == 1 and nsc < 192:
+                        systems[0].calc = calc
+                        calc.reset()
+                        values = [systems[0].get_forces()]
+                    else:
+                        values = [r[1] for r in forward(calc, systems)]
+                except torch.cuda.OutOfMemoryError:
+                    if len(indices) == 1:
+                        raise
+                    width = len(indices) // 2
                     calc.reset()
-                    values = [systems[0].get_forces()]
-                else:
-                    values = [r[1] for r in forward(calc, systems)]
-            except torch.cuda.OutOfMemoryError:
-                if len(indices) == 1:
-                    raise
-                width = len(indices) // 2
-                calc.reset()
-                torch.cuda.empty_cache()
-                continue
-            for j, value in zip(indices, values, strict=True):
-                array = fd._array(value, (nsc, 3), "signed supercell forces")
-                serialize(files[j], lambda f: np.save(f, array, allow_pickle=False))
-            del todo[: len(indices)]
+                    torch.cuda.empty_cache()
+                    continue
+                for j, value in zip(indices, values, strict=True):
+                    array = fd._array(value, (nsc, 3), "signed supercell forces")
+                    serialize(files[j], lambda f: np.save(f, array, allow_pickle=False))
+                del todo[: len(indices)]
+                advance(len(indices))
         fd._signed_ifcs(ph, None, d, POLICY["displacement_angstrom"], meter)

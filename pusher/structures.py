@@ -29,8 +29,7 @@ def read_crystal(path):
 
 def write_cif(path, g):
     # Always run physics on the full-precision JSON. CIF is for visualization.
-    path.parent.mkdir(parents=True, exist_ok=True)
-    write(path, atoms(g), format="cif")
+    serialize(path, lambda f: write(f, atoms(g), format="cif"))
 
 
 def import_parent(source, dest):
@@ -62,3 +61,24 @@ def import_parent(source, dest):
         if str(ar["geometry_sha256"]) != geometry_sha256(parent["geometry"]):
             raise ValueError("Spectrum belongs to another geometry")
     return parent, catalog, screen
+
+
+PARENT_MATCH = dict(
+    ltol=1e-5, stol=0.002, angle_tol=0.001, scale=False, primitive_cell=False, attempt_supercell=False
+)
+
+
+def parent_equivalent(expanded, child):
+    # Compare identical generation cells with no primitive reduction. A relaxed
+    # soft distortion can be smaller than the grouping tolerance for two minima.
+    from pymatgen.core import Structure
+    from pymatgen.core.structure_matcher import ElementComparator, StructureMatcher
+
+    def structure(g):
+        return Structure(
+            np.asarray(g["lattice_columns_angstrom"]).T, g["species"], g["fractional_coordinates"]
+        )
+
+    sm = StructureMatcher(comparator=ElementComparator(), **PARENT_MATCH)
+    a, b = structure(expanded), structure(child)
+    return sm.fit(a, b) or sm.fit(b, a)

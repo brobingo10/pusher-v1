@@ -171,14 +171,25 @@ def check_trajectory(start, result, path):
     return float(tr["energy_ev"][0])
 
 
+def phonon_work(attempt, force_cells):
+    """Nominal calls and evaluated atoms for baselines and all signed displacements."""
+    n = attempt.get("verification_sites", attempt["sites"])
+    calls = len(force_cells) * (1 + 6 * n)
+    sites = sum(n + 6 * n * attempt["sites"] * k**3 for k in force_cells)
+    return calls, sites
+
+
 def nominal_work(attempts, groups):
     """Standalone work for successful backend calls. Excludes parent screening and retries."""
     # Parent reference, initial geometry, one evaluation per update, and a final wrapped rebuild.
     calls = sum(a["steps"] + 3 for a in attempts)
     sites = sum((a["steps"] + 3) * a["sites"] for a in attempts)
+    for a in attempts:
+        trials = a.get("reduction_evaluations", [])
+        calls += len(trials)
+        sites += sum(trials)
     for group in groups:
-        n = attempts[group["rep"]]["sites"]
-        for k in group["force_cells"]:
-            calls += 1 + 6 * n
-            sites += n + 6 * n * n * k**3
+        extra_calls, extra_sites = phonon_work(attempts[group["rep"]], group["force_cells"])
+        calls += extra_calls
+        sites += extra_sites
     return dict(nominal_calls=calls, nominal_atom_evaluations=sites)

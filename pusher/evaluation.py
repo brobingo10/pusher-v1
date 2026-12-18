@@ -1,38 +1,17 @@
 """Group lower, nonparent endpoints and verify one representative per group."""
 
-import numpy as np
-from tqdm import tqdm
-
 from pusher_model.release_geometry import _Geometries
 
-from . import disjoint, variable
+from . import deduplication, disjoint, reduction, variable
 from .artifacts import bind, sha
 from .artifacts import load as read
 from .physics import POLICY, PROTOCOL, atoms, qualify, relax
+from .progress import log, track
 from .replay import check_trajectory, replay
-
-PARENT_MATCH = dict(
-    ltol=1e-5, stol=0.002, angle_tol=0.001, scale=False, primitive_cell=False, attempt_supercell=False
-)
+from .structures import parent_equivalent
 
 
-def parent_equivalent(expanded, child):
-    # Compare identical generation cells with no primitive reduction. A relaxed
-    # soft distortion can be smaller than the grouping tolerance for two minima.
-    from pymatgen.analysis.structure_matcher import ElementComparator, StructureMatcher
-    from pymatgen.core import Structure
-
-    def structure(g):
-        return Structure(
-            np.asarray(g["lattice_columns_angstrom"]).T, g["species"], g["fractional_coordinates"]
-        )
-
-    sm = StructureMatcher(comparator=ElementComparator(), **PARENT_MATCH)
-    a, b = structure(expanded), structure(child)
-    return sm.fit(a, b) or sm.fit(b, a)
-
-
-def relax_one(loc, draw, i, calc, matches, *, cell="fixed"):
+def relax_one(loc, draw, i, calc, matches, *, cell="fixed", reduce_cells=None, checking=False):
     parent, g = draw["parent"], draw["geometry"]
     if any(parent[k] != g[k] for k in ("lattice_columns_angstrom", "species")):
         raise ValueError(f"Cell or site order changed at {loc}")
@@ -47,7 +26,8 @@ def relax_one(loc, draw, i, calc, matches, *, cell="fixed"):
         (variable.relax, variable.check_trajectory) if cell == "variable" else (relax, check_trajectory)
     )
     result = run_relax(g, calc, loc)
-    key = matches.add(result["geometry"], result["geometry_sha256"])
+    steps = result["steps"]
+    info = {}
     scale = 1000 / len(g["species"])
     delta = (result["energy_ev"] - ref["energy_ev"]) * scale
     raw = (check(g, result, loc / "trajectory.npz") - ref["energy_ev"]) * scale
@@ -59,6 +39,18 @@ def relax_one(loc, draw, i, calc, matches, *, cell="fixed"):
         status = "not_lower"
     else:
         status = "candidate"
+        if reduce_cells is None:
+            # Allow standalone CPU replay of a pre-reduction relaxation archive.
+            reduce_cells = calc is not None or (loc / "reduction.json").exists()
+        if cell == "variable" and reduce_cells:
+            result, info = reduction.select(loc, result, ref, calc, checking=checking)
+            if "expansion_matrix" in result:
+                delta = 1000 * (
+                    result["energy_ev"] / info["verification_sites"] - ref["energy_ev"] / len(g["species"])
+                )
+    key = result["geometry_sha256"]
+    if matches is not None:
+        matches.add(result["geometry"], key)
     return dict(
         draw=i,
         geometry_sha256=key,
@@ -67,18 +59,23 @@ def relax_one(loc, draw, i, calc, matches, *, cell="fixed"):
         raw_mev_atom=raw,
         relaxed_mev_atom=delta,
         fmax=result["fmax_ev_a"],
-        steps=result["steps"],
+        steps=steps,
         status=status,
+        **info,
         **({"stress_gpa": result["stress_gpa"]} if cell == "variable" else {}),
     )
 
 
-def group_candidates(attempts, matches):
-    """Select the least-force member of each distinct basin before measuring any phonons."""
+def group_candidates(attempts, matches, *, smallest_first=True):
+    """Prefer fewer displaced sites, then smaller force cells and lower residual force."""
+
+    def rank(a):
+        if not smallest_first:
+            return (a["fmax"],)
+        return a.get("verification_sites", a["sites"]), a["sites"], a["fmax"], a["draw"]
+
     groups = []
-    for a in sorted(attempts, key=lambda t: t["fmax"]):
-        if a["status"] != "candidate":
-            continue
+    for a in sorted((a for a in attempts if a["status"] == "candidate"), key=rank):
         key = a["geometry_sha256"]
         group = next((g for g in groups if matches.same(key, g["geometry_sha256"])), None)
         if group is None:
@@ -88,32 +85,59 @@ def group_candidates(attempts, matches):
     return groups
 
 
-def measure(folder, draws, calc, *, checking=False, cell="fixed", lowk=False):
+def measure(
+    folder,
+    draws,
+    calc,
+    *,
+    checking=False,
+    cell="fixed",
+    lowk=False,
+    reduce_cells=True,
+    physical_matching=True,
+):
     identity = variable.cell_identity(cell)
+    reduce_cells = cell == "variable" and reduce_cells
+    physical_matching = reduce_cells and physical_matching
+    if reduce_cells:
+        identity.update(reduction_protocol=reduction.PROTOCOL)
     if lowk and cell != "variable":
         raise ValueError("LowK requires simultaneous zero-pressure relaxation")
     if lowk and calc is not None and not checking:
         disjoint.relax(folder, draws, calc)
-    matches = _Geometries()
+    # Archived runs retain their grouping and representative policy.
+    matches = None if physical_matching else _Geometries(match_supercells=not reduce_cells)
     attempts = []
-    for i, draw in enumerate(tqdm(draws, desc=f"{cell.capitalize()}-cell relaxation", unit="draw")):
+    label = "Checking relaxation trajectories" if checking or lowk else f"{cell.capitalize()}-cell relaxation"
+    for i, draw in enumerate(track(draws, label)):
         loc = folder / str(i)
         if checking:
             for name in ("start.json", "relaxed.json", "reference.json", "trajectory.npz"):
                 if not (loc / name).is_file():
                     raise ValueError(f"Missing relaxation evidence at {loc / name}")
-        attempt = relax_one(loc, draw, i, calc, matches, cell=cell)
-        attempts.append(attempt)
-        print(
-            folder, i, attempt["status"], attempt["steps"], round(attempt["relaxed_mev_atom"], 4), flush=True
+        attempt = relax_one(
+            loc, draw, i, calc, matches, cell=cell, reduce_cells=reduce_cells, checking=checking
         )
+        attempts.append(attempt)
 
-    groups = group_candidates(attempts, matches)
-    for group in groups:
+    if physical_matching:
+        records = {
+            a["draw"]: reduction.verification_record(folder / str(a["draw"]))
+            for a in attempts
+            if a["status"] == "candidate"
+        }
+        groups, evidence = deduplication.group(attempts, records)
+        identity.update(deduplication_protocol=deduplication.PROTOCOL, deduplication=evidence)
+    else:
+        groups = group_candidates(attempts, matches, smallest_first=reduce_cells)
+    if groups:
+        log(f"Distinct candidates · {len(groups)} of {len(draws)}")
+    for group in track(groups, "Verifying phonons", detail=True):
+        log(f"Phonons · draw {group['rep'] + 1:03d}")
         loc = folder / str(group["rep"])
         path = loc / "verification.json"
         if not checking and not path.exists():
-            record = read(loc / "relaxed.json")
+            record = reduction.verification_record(loc)
             if lowk:
                 disjoint.forces(loc, record, calc)
             bind(path, qualify(record, None if lowk else calc, loc, "target"))
@@ -141,7 +165,6 @@ def measure(folder, draws, calc, *, checking=False, cell="fixed", lowk=False):
             group.update(decision=check["decision"], reason=check["reason"])
         for i in group["members"]:
             attempts[i]["status"] = group["decision"]
-        print(folder, group["rep"], group["decision"], group["reason"], flush=True)
         if lowk:
             group["force_cells"] = POLICY["force_cells"]
         minima = [level["minimum_frequency_thz"] for cell in cells for level in (cell["half_mesh"], cell)]

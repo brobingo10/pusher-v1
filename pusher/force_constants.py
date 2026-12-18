@@ -6,12 +6,12 @@ import numpy as np
 from ase import Atoms
 from ase.calculators.calculator import all_changes
 from ase.stress import voigt_6_to_full_3x3_stress
-from tqdm import tqdm
 
 from pusher_model.daughter_physics import FREQ_FLOOR_THZ
 
 from .artifacts import save as _json
 from .artifacts import serialize as _serialize
+from .progress import task
 
 COST_KEYS = ("force_calls", "phonon_calls", "relax_steps")
 
@@ -141,9 +141,7 @@ def _signed_ifcs(ph, calc, directory, step, meter):
     signed = np.empty((n, 3, 2, nsc, 3))
     sc = ph.supercell
     completed = sum(path.is_file() for path in files)
-    with tqdm(
-        total=len(files), initial=completed, desc=f"IFCs ({nsc} atoms)", unit="force", mininterval=1
-    ) as bar:
+    with task(f"Signed forces · {nsc} atoms", len(files), initial=completed, detail=True) as advance:
         for i, axis, s in np.ndindex(n, 3, 2):
             path = files[6 * i + 2 * axis + s]
             if path.is_file():
@@ -162,7 +160,7 @@ def _signed_ifcs(ph, calc, directory, step, meter):
                 forces = atoms.get_forces()
                 array = _array(forces, (nsc, 3), "signed supercell forces")
                 _serialize(path, lambda f: np.save(f, array, allow_pickle=False))
-                bar.update()
+                advance()
             signed[i, axis, s] = _array(array, (nsc, 3), "signed supercell forces")
     raw_fc = ((signed[:, :, 0] - signed[:, :, 1]) / (2 * step)).transpose(0, 2, 1, 3).copy()
     ph.force_constants = raw_fc.copy()
@@ -203,19 +201,13 @@ def _mesh(ph, grid):
     dim = 3 * len(ph.primitive)
     freq = np.empty((len(q), dim))
     chunk = max(1, min(256, (16 * 1024**2) // (16 * dim * dim)))
-    with tqdm(
-        total=len(q),
-        desc=f"Phonons {tuple(map(int, grid))}",
-        unit="q",
-        mininterval=1,
-        disable=len(q) <= chunk,
-    ) as bar:
+    with task("Conditioning spectrum", len(q), detail=True) as advance:
         for i in range(0, len(q), chunk):
             points = q[i : i + chunk]
             freq[i : i + len(points)] = _array(
                 ph.run_qpoints(points).frequencies, (len(points), dim), "mesh frequencies"
             )
-            bar.update(len(points))
+            advance(len(points))
     return {"grid": grid, "q_fractional": q, "weights": weights, "frequencies_thz": freq}
 
 
@@ -292,13 +284,7 @@ def _parent_outputs(geometry, masses, baseline, ph, order, mesh, rigid, director
     try:
         eigs = np.lib.format.open_memmap(work, mode="w+", dtype=np.complex128, shape=(len(points), n, n))
         chunk = max(1, min(128, 16 * 1024**2 // (16 * n * n)))
-        with tqdm(
-            total=len(points),
-            desc="Parent eigenvectors",
-            unit="q",
-            mininterval=1,
-            disable=len(points) <= chunk,
-        ) as bar:
+        with task("Parent eigenvectors", len(points), detail=True) as advance:
             for i in range(0, len(points), chunk):
                 qq = points[i : i + chunk]
                 solved = ph.run_qpoints(qq, with_eigenvectors=True)
@@ -307,7 +293,7 @@ def _parent_outputs(geometry, masses, baseline, ph, order, mesh, rigid, director
                 ):
                     raise ValueError("Parent eigenvectors and complete reported mesh disagree")
                 eigs[i : i + len(qq)] = solved.eigenvectors
-                bar.update(len(qq))
+                advance(len(qq))
         _save_npz(
             directory / "spectrum.npz",
             dict(

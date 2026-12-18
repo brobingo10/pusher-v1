@@ -5,13 +5,15 @@ from ase.optimize import BFGS
 
 from . import mesh as ranges
 from .artifacts import load, sha
-from .physics import POLICY, PROTOCOL, atoms, fd, gamma_diagnostic, geometry_sha256
+from .physics import POLICY, atoms, fd, force_identity, force_matrix, gamma_diagnostic, geometry_sha256
+from .progress import task
+from .reduction import verification_record
 
 
-def direct_mesh(ph, c, diagnostics=None):
+def direct_mesh(ph, c, diagnostics=None, expansion=None):
     """Full direct solves, with the 16³ mesh embedded as even addresses of the 32³ grid."""
     n = c["grid"][0]
-    addr = np.indices((n, n, n)).reshape(3, -1).T
+    points, half = ranges.grid_points(n, expansion)
     gamma = ph.run_qpoints([[0.0, 0.0, 0.0]], with_eigenvectors=True)
     m = np.sqrt(ph.primitive.masses / ph.primitive.masses.sum())
     basis = (m[:, None, None] * np.eye(3)).reshape(-1, 3)
@@ -30,14 +32,16 @@ def direct_mesh(ph, c, diagnostics=None):
         if diagnostics is not None:
             return []
         raise ValueError("Could not identify three rigid translations in direct replay")
-    all_freq = np.empty((len(addr), len(m) * 3))
+    all_freq = np.empty((len(points), len(m) * 3))
     all_freq[0] = gamma.frequencies[0]
     all_freq[0, rigid] = np.inf
-    for start in range(1, len(addr), 512):
-        sub = slice(start, start + 512)
-        all_freq[sub] = ph.run_qpoints(addr[sub] / n).frequencies
+    with task("Independent replay · q points", len(points), initial=1, detail=True) as advance:
+        for start in range(1, len(points), 512):
+            sub = slice(start, start + 512)
+            all_freq[sub] = ph.run_qpoints(points[sub]).frequencies
+            advance(len(points[sub]))
     errors = []
-    for receipt, arr in [(c, all_freq), (c["half_mesh"], all_freq[(addr % 2 == 0).all(axis=1)])]:
+    for receipt, arr in [(c, all_freq), (c["half_mesh"], all_freq[half])]:
         below = arr < POLICY["frequency_floor_thz"]
         if not (len(arr) == receipt["q_points"]):
             raise ValueError("Grid size mismatch")
@@ -50,7 +54,7 @@ def direct_mesh(ph, c, diagnostics=None):
 
 
 def replay(directory, *, parent=False, quarantine=False):
-    rec = load(directory / "relaxed.json")
+    rec = load(directory / "relaxed.json") if parent else verification_record(directory)
     g = rec["geometry"]
     tag = geometry_sha256(g)
     receipt = load(directory / ("screen.json" if parent else "verification.json"))
@@ -88,12 +92,19 @@ def replay(directory, *, parent=False, quarantine=False):
             raise ValueError("Baseline digest mismatch")
         if not (sha(d / "raw.npz") == c["ifc_sha256"]):
             raise ValueError("Signed force digest mismatch")
-        if not (load(d / "identity.json") == dict(geometry_sha256=tag, protocol=PROTOCOL, force_cell=size)):
+        if load(d / "identity.json") != force_identity(rec, size):
             raise ValueError("Force cell identity mismatch")
-        ph = fd._phonon(g, atoms(g).get_masses(), np.eye(3, dtype=int) * size, POLICY)
+        matrix = force_matrix(rec, size)
+        ph = fd._phonon(g, atoms(g).get_masses(), matrix, POLICY)
+        if c["supercell_sites"] != len(ph.supercell) or (
+            "expansion_matrix" in rec and c["supercell_matrix"] != matrix.tolist()
+        ):
+            raise ValueError("Wrong force supercell")
         with np.load(d / "raw.npz", allow_pickle=False) as ar:
             signed = ar["signed_forces_ev_a"]
-            if not (signed.shape == (n, 3, 2, n * size**3, 3)):
+            if not np.array_equal(ar["ifc_supercell_matrix"], matrix):
+                raise ValueError("Wrong stored force matrix")
+            if not (signed.shape == (n, 3, 2, len(ph.supercell), 3)):
                 raise ValueError("Wrong signed force dimensions")
             if not (np.isfinite(signed).all()):
                 raise ValueError("Nonfinite signed forces")
@@ -104,7 +115,7 @@ def replay(directory, *, parent=False, quarantine=False):
                 ph.force_constants, ar["compact_fc_conditioned_ev_a2"], rtol=0, atol=1.0e-10
             )
         if full:
-            errors.extend(direct_mesh(ph, c, diagnostics))
+            errors.extend(direct_mesh(ph, c, diagnostics, rec.get("expansion_matrix")))
         for level in [c, c["half_mesh"]]:
             q = level["minimum_q_fractional"]
             solution = ph.run_qpoints([q], with_eigenvectors=True)

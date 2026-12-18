@@ -8,7 +8,10 @@ import numpy as np
 from scipy.stats import qmc
 
 from .artifacts import load, sha
-from .physics import POLICY, atoms, fd
+from .mesh import grid_offsets, grid_points
+from .physics import POLICY, atoms, fd, force_matrix
+from .progress import track
+from .reduction import verification_record
 
 
 def probes(centers):
@@ -22,6 +25,9 @@ def probes(centers):
     neighbors = {
         canonical(np.rint(q * 256).astype(int) + 4 * v) for v in offsets for q in np.asarray(centers)
     } - near_gamma
+    # A minimum on a shifted grid can be exactly one local step from Gamma.
+    # Its non-rigid branches were already checked in the primary calculation.
+    neighbors.discard((0, 0, 0))
     sobol = qmc.Sobol(3, scramble=True, seed=29).random_base2(9) - 0.5
     return np.vstack(
         (sobol, np.asarray(sorted(near_gamma)) / 256, np.asarray(sorted(neighbors)).reshape(-1, 3) / 256)
@@ -40,20 +46,33 @@ def rational_points():
     )
 
 
-@lru_cache(maxsize=1)
-def complement():
+def complement(expansion=None):
     """A 64³ mesh beyond the verified 32³ mesh, using one address per inversion pair."""
-    address = np.indices((64, 64, 64), dtype=np.int32).reshape(3, -1).T
-    opposite = np.ravel_multi_index((-address.T) % 64, (64, 64, 64))
-    keep = (address % 2).any(axis=1) & (np.arange(len(address)) < opposite)
-    return address[keep] / 64.0
+    q, half = grid_points(64, expansion)
+    # Compare q and -q in integer units even on the shifted grids.
+    scale = 64 if expansion is None else 64 * round(np.linalg.det(expansion))
+    addr = np.rint(q[~half] * scale).astype(int)
+    keys = np.ravel_multi_index(addr.T, (scale,) * 3)
+    opposite = np.ravel_multi_index((-addr.T) % scale, (scale,) * 3)
+    return addr[keys < opposite] / scale
+
+
+def _unfold(q, expansion):
+    """Include all primitive branches of each off-grid probe in the original basis."""
+    if expansion is None:
+        return q
+    points = q @ np.linalg.inv(expansion) + grid_offsets(expansion)[:, None, :]
+    return ((points.reshape(-1, 3) + 0.5) % 1) - 0.5
 
 
 def _minima(ph, q):
     bands = 3 * len(ph.primitive)
     chunk = max(8, min(256, 1024**2 // bands**2))
     low = np.concatenate(
-        [ph.run_qpoints(q[i : i + chunk]).frequencies.min(axis=1) for i in range(0, len(q), chunk)]
+        [
+            ph.run_qpoints(q[i : i + chunk]).frequencies.min(axis=1)
+            for i in track(range(0, len(q), chunk), "Extra wavevectors", detail=True)
+        ]
     )
     if low.shape != (len(q),) or not np.isfinite(low).all():
         raise ValueError("Invalid frequency array at extra wavevectors")
@@ -70,20 +89,20 @@ def _describe(values, q):
     )
 
 
-def _scan_cell(folder, g, record, q):
+def _scan_cell(folder, rec, record, q, odd):
     k = record["force_cell"]
     path = folder / f"fc{k}" / "raw.npz"
     if sha(path) != record["ifc_sha256"]:
         raise ValueError("Force constants changed during verification")
-    ph = fd._phonon(g, atoms(g).get_masses(), np.eye(3, dtype=int) * k, POLICY)
+    g = rec["geometry"]
+    ph = fd._phonon(g, atoms(g).get_masses(), force_matrix(rec, k), POLICY)
     with np.load(path, allow_pickle=False) as ar:
         ph.force_constants = ar["compact_fc_conditioned_ev_a2"].copy()
-    odd = complement()
     values = _minima(ph, odd)
     error = float(np.max(np.abs(_minima(ph, -odd[::2048]) - values[::2048])))
     if error >= 2e-5:
         raise ValueError("Frequencies at opposite wavevectors disagree")
-    rational = rational_points()
+    rational = _unfold(rational_points(), rec.get("expansion_matrix"))
     rational_stats = _describe(_minima(ph, rational), rational)
     local = _describe(_minima(ph, q), q)
     grid = _describe(values, odd)
@@ -110,10 +129,15 @@ def scan_verified(out, groups):
         verification = folder / "verification.json"
         if sha(verification) != group["verification_sha256"]:
             raise ValueError("Verification receipt changed")
-        g = load(folder / "relaxed.json")["geometry"]
+        rec = verification_record(folder)
+        expansion = rec.get("expansion_matrix")
+        odd = complement(expansion)
         records = load(verification)["cells"]
-        q = probes([c["minimum_q_fractional"] for c in records])
-        cells = [_scan_cell(folder, g, c, q) for c in records]
+        centers = np.asarray([c["minimum_q_fractional"] for c in records])
+        if expansion is not None:
+            centers = centers @ expansion
+        q = _unfold(probes(centers), expansion)
+        cells = [_scan_cell(folder, rec, c, q, odd) for c in records]
         value = min(c["minimum_thz"] for c in cells)
         results.append(
             dict(
