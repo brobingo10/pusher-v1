@@ -1,6 +1,6 @@
-"""Pusher v1 for fixed-cell harmonic daughter generation."""
+"""Pusher LowK generation and fixed- or variable-cell harmonic verification."""
 
-__version__ = "1.0.0"
+__version__ = "1.3.0"
 
 
 def __getattr__(name):
@@ -9,7 +9,7 @@ def __getattr__(name):
         from .runtime import Config
 
         return Config
-    if name in ("generate", "evaluate", "verify"):
+    if name in ("generate", "evaluate", "verify", "resume"):
         from . import pipeline
 
         return getattr(pipeline, name)

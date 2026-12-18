@@ -1,18 +1,18 @@
 """One history-dependent schedule per parent and one random stream per proposal ensemble."""
 
-from tqdm import tqdm
-
 from pusher_model.inference import flow_numerics
 from pusher_selector.sample import proposals
 from pusher_selector.schedule import schedule
 
+from . import lowk
+from .progress import track
 from .runtime import native_backend
 
 
 def sample(session, parent, catalog, seed):
     cfg = session.config
     with native_backend(), flow_numerics(session.device):
-        model = session.model
+        model = None if cfg.generator == "lowk" else session.model
         try:
             plan = schedule(
                 session.selector[0],
@@ -30,9 +30,12 @@ def sample(session, parent, catalog, seed):
             if "site budget" in str(error).lower() or "no unstable eigenspaces" in str(error).lower():
                 return [], str(error)
             raise
-        stream = proposals(model, parent, plan, seed, controls=cfg.generator != "flow")
-        draws = list(tqdm(stream, total=len(plan.draws), desc="Proposing daughters", unit="draw"))
-    if cfg.generator != "flow":
+        if cfg.generator == "lowk":
+            stream = lowk.proposals(parent, plan, seed, session.device)
+        else:
+            stream = proposals(model, parent, plan, seed, controls=cfg.generator != "flow")
+        draws = list(track(stream, "Proposing soft-mode displacements", total=len(plan.draws)))
+    if cfg.generator in ("fixed", "source"):
         for draw in draws:
             draw["geometry"] = draw[cfg.generator]
             del draw["source"], draw["fixed"]

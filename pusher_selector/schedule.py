@@ -6,12 +6,11 @@ import numpy as np
 from pusher_model.mode_schedule import folded_modes, mode_schedule, select_modes
 from pusher_model.saddle_modes import ModeCatalog, generation_matrix, prepare_mode_cell
 
+from . import STRATEGIES
 from .catalog import inference_catalog
 from .policy import Draw, Policy
 from .space import index
 
-STRATEGIES = ("portfolio", "learned", "deterministic", "softest", "compact", "unlearned", "independent",
-              "primary8", "cells", "modes", "complete")
 RULES = ("deterministic", "softest", "compact", "unlearned")
 # Fixed by experiments/cell_final/decide.py. The explicit research schedules
 # and their random streams remain available for reproducing earlier work.

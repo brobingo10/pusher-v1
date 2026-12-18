@@ -1,0 +1,40 @@
+{
+  "cell": "variable",
+  "cell_protocol": "d2001970f1822ddad36b136ebd2bc0321895b41e70975e1479b8deca1ccf9143",
+  "checkpoint_sha256": null,
+  "diversity": 1.0,
+  "generator": "lowk",
+  "max_sites": 48,
+  "parent_id": "mp-1256",
+  "protocol": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+  "pusher": "1.2.0",
+  "runtime": {
+    "cuda": "12.8",
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "packages": {
+      "ase": "3.29.0",
+      "e3nn": "0.6.0",
+      "matscipy": "1.1.1",
+      "numpy": "1.26.4",
+      "phonopy": "4.11.0",
+      "pymatgen-core": "2026.12.3",
+      "scipy": "1.17.1",
+      "spglib": "2.8.0",
+      "tace": "0.2.0",
+      "torch-geometric": "2.8.1"
+    },
+    "threads": 2,
+    "torch": "2.10.0+cu128"
+  },
+  "samples": 4,
+  "seed": 938678763914205859,
+  "selector_sha256": "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2",
+  "source": {
+    "structure_sha256": "548c0b2585eeec0e3c14c44e03ac0ed15098f1793b456c2d81fc2ba2a1a2c2ca"
+  },
+  "strategy": "portfolio",
+  "study_seed": 29,
+  "tace_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+  "temperature": 1.0
+}

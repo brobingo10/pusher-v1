@@ -1,0 +1,27 @@
+{
+  "backend": "OpenEquivariance",
+  "checkpoint_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+  "conditioning_grid": 8,
+  "convergence_tolerance_thz": 0.02,
+  "displacement_angstrom": 0.01,
+  "fixed_cell": true,
+  "float32": true,
+  "force_cells": [
+    3,
+    4
+  ],
+  "force_tolerance_ev_a": 0.001,
+  "frequency_floor_thz": -0.1,
+  "meshes": [
+    16,
+    32
+  ],
+  "model": "TACE-OAM-L",
+  "nac": false,
+  "prototype": "5f02e11f980bbf17787884ea99cbb42c27fd134b",
+  "relax_fmax_ev_a": 0.0005,
+  "steps": 300,
+  "symprec": 1e-07,
+  "tf32": false,
+  "unit_frequency_factor_thz": 15.633302
+}

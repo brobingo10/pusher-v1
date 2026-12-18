@@ -1,9 +1,9 @@
-"""Load the native flow encoder and the fused energy calculator once per session."""
+"""Resolve the inference recipe and lazily load only its required models."""
 
 import math
 import os
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import cached_property
 from importlib.metadata import version
 from pathlib import Path
@@ -19,38 +19,67 @@ from pusher_selector.schedule import STRATEGIES
 from . import __version__
 from .artifacts import sha
 from .physics import PROTOCOL, calculator
+from .progress import task
+from .weights import ensure
+from .weights import tace_path as tace_path
 
 JOINT = DEFAULT / "pusher-tace-joint.pt"
 DEFAULT_SELECTOR = DEFAULT / "pusher-selector.json"
 JOINT_SHA = "c98bcb37a7d3b4371b74c8127a0297b4c609d40f850d87760d428402a809f8a7"
 SELECTOR_SHA = "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2"
-
-
-def tace_path():
-    return Path(os.environ.get("TACE_CHECKPOINT", "models/TACE-OAM-L.pt"))
+VARIABLE_JOINT = DEFAULT / "pusher-tace-joint-vc.pt"
+VARIABLE_SELECTOR = DEFAULT / "pusher-selector-vc.json"
+VARIABLE_JOINT_SHA = "3ac7515126e2b643eaff826b85c9d81fd6e8a5ea6972784d2298f6cde20eaa83"
+VARIABLE_SELECTOR_SHA = "5304d2b4499ab3bb4e5bac4c66f14351a3c5f7b6f468d944e459d5d97db793bb"
 
 
 @dataclass(frozen=True)
 class Config:
     samples: int = 4
-    seed: int = 13
+    seed: int | None = None
     max_sites: int = 48
     strategy: str | None = None
     temperature: float = 1.0
     diversity: float = 1.0
-    generator: str = "flow"
-    checkpoint: Path = JOINT
+    generator: str = "lowk"
+    checkpoint: Path | None = None
     selector: Path | None = None
-    tace: Path = field(default_factory=tace_path)
+    tace: Path | None = None
     device: str = "auto"
     threads: int = 2
+    cell: str = "variable"
+    parent_id: str | None = None
+    offline: bool = False
 
     def __post_init__(self):
+        if self.cell not in ("fixed", "variable"):
+            raise ValueError("Expected fixed or variable daughter cell")
+        lowk = self.generator == "lowk"
+        if self.seed is None:
+            object.__setattr__(self, "seed", 29 if lowk else 13)
+        if self.parent_id is not None and (not isinstance(self.parent_id, str) or not self.parent_id.strip()):
+            raise ValueError("Expected a nonempty study parent ID")
+        if lowk:
+            if self.cell != "variable" or self.strategy not in (None, "portfolio"):
+                raise ValueError(
+                    "LowK requires Portfolio and variable-cell relaxation. Use --generator flow for legacy runs."
+                )
+            if self.checkpoint is not None:
+                raise ValueError("LowK uses no flow checkpoint. Use --generator flow to load one.")
+            object.__setattr__(self, "strategy", "portfolio")
+            if self.selector is None:
+                object.__setattr__(self, "selector", DEFAULT_SELECTOR)
+        else:
+            if self.checkpoint is None:
+                object.__setattr__(self, "checkpoint", VARIABLE_JOINT if self.cell == "variable" else JOINT)
+            if self.selector is None and self.cell == "variable" and self.strategy != "unlearned":
+                object.__setattr__(self, "selector", VARIABLE_SELECTOR)
         if not all(type(x) is int and x >= 1 for x in (self.samples, self.threads, self.max_sites)):
             raise ValueError("Expected positive integral samples, threads and site cap")
         if type(self.seed) is not int or not 0 <= self.seed < 2**64:
             raise ValueError("Seed must be an unsigned 64-bit integer")
         if (self.strategy is not None and self.strategy not in STRATEGIES) or self.generator not in (
+            "lowk",
             "flow",
             "source",
             "fixed",
@@ -86,46 +115,70 @@ class Session:
         name = config.device
         if name == "auto":
             name = "cuda" if torch.cuda.is_available() else "cpu"
+        if (
+            isinstance(name, str)
+            and name.startswith("cuda:")
+            and name[5:].isdigit()
+            and int(name[5:]) >= torch.cuda.device_count()
+        ):
+            raise ValueError(
+                f"GPU {name[5:]} unavailable ({torch.cuda.device_count()} visible). "
+                "Check CUDA_VISIBLE_DEVICES and use a zero-based visible GPU index."
+            )
         self.device = torch.device(name)
         if self.device.type not in ("cpu", "cuda"):
             raise ValueError("Expected device auto, cpu, cuda or cuda:N")
         if self.device.type == "cuda":
             if not torch.cuda.is_available():
-                raise RuntimeError("CUDA unavailable")
+                raise RuntimeError("CUDA unavailable. Check the GPU allocation with pusher doctor.")
             if self.device.index is not None:
                 torch.cuda.set_device(self.device)
         torch.set_float32_matmul_precision("highest")
         torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
 
     @cached_property
+    def weights(self):
+        return ensure(self.config.tace, download=not self.config.offline)
+
+    @cached_property
     def calc(self):
-        with native_backend():
-            return calculator(self.config.tace, self.device)
+        if self.device.type != "cuda":
+            raise RuntimeError(
+                "Relaxation and phonon evaluation require CUDA. Run pusher doctor on a GPU node. "
+                "Use pusher sample on a screened directory for CPU proposals."
+            )
+        with task("Loading TACE-OAM-L"), native_backend():
+            return calculator(self.weights, self.device)
 
     @cached_property
     def checkpoint_digest(self):
+        if self.config.generator == "lowk":
+            return None
         path = Path(self.config.checkpoint)
         digest = sha(path)
-        if path.resolve() == JOINT.resolve() and digest != JOINT_SHA:
-            raise ValueError("Shipped joint checkpoint digest mismatch")
+        for shipped, expected in ((JOINT, JOINT_SHA), (VARIABLE_JOINT, VARIABLE_JOINT_SHA)):
+            if path.resolve() == shipped.resolve() and digest != expected:
+                raise ValueError("Shipped joint checkpoint digest mismatch")
         return digest
 
     @cached_property
     def strategy(self):
         if self.config.strategy is not None:
             return self.config.strategy
-        if self.checkpoint_digest == JOINT_SHA:
+        if self.checkpoint_digest in (JOINT_SHA, VARIABLE_JOINT_SHA):
             return "portfolio"
         state = torch.load(self.config.checkpoint, weights_only=True, map_location="cpu")
         return "portfolio" if state.get("format") == JOINT_FORMAT else "deterministic"
 
     @cached_property
     def model(self):
+        if self.config.generator == "lowk":
+            raise RuntimeError("LowK uses no displacement network")
         with native_backend(), flow_numerics(self.device):
             if self.checkpoint_digest == WEIGHTS_SHA256:
                 flow = load_flow(self.config.checkpoint, sha(DEFAULT.parent / "settings.json"), self.device)
             else:
-                flow = load_snapshot_flow(self.config.checkpoint, self.config.tace, self.device)
+                flow = load_snapshot_flow(self.config.checkpoint, self.weights, self.device)
         if self.config.generator != "flow" and not isinstance(flow, JointFlow):
             raise ValueError("Source and fixed controls require a joint or folded checkpoint")
         return flow
@@ -134,16 +187,21 @@ class Session:
     def selector(self):
         cfg = self.config
         model, digest = load_selector(self.strategy, cfg.selector)
-        if (
-            digest
-            and Path(cfg.selector or DEFAULT_SELECTOR).resolve() == DEFAULT_SELECTOR.resolve()
-            and digest != SELECTOR_SHA
+        if cfg.generator == "lowk" and digest != SELECTOR_SHA:
+            raise ValueError("LowK requires the frozen v1.0 Portfolio selector")
+        path = Path(cfg.selector or DEFAULT_SELECTOR).resolve()
+        for shipped, expected in (
+            (DEFAULT_SELECTOR, SELECTOR_SHA),
+            (VARIABLE_SELECTOR, VARIABLE_SELECTOR_SHA),
         ):
-            raise ValueError("Shipped selector digest mismatch")
+            if digest and path == shipped.resolve() and digest != expected:
+                raise ValueError("Shipped selector digest mismatch")
         return model, digest
 
     @cached_property
     def identity(self):
+        from .variable import cell_identity
+
         cfg = self.config
         return dict(
             pusher=__version__,
@@ -158,6 +216,7 @@ class Session:
             max_sites=cfg.max_sites,
             generator=cfg.generator,
             runtime=self.runtime,
+            **cell_identity(cfg.cell),
         )
 
     @cached_property

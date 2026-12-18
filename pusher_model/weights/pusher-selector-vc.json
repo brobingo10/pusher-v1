@@ -1,0 +1,417 @@
+{
+  "cell": {
+    "center": [
+      1.8184111080224514,
+      3.050648359185178,
+      4.113892678482438,
+      0.5013244487097461,
+      -3.5020194607034205,
+      0.6654486445832946,
+      0.5679378387533885,
+      0.956116186741135,
+      -1.5277435658646132,
+      0.5157151931944581,
+      0.8980421084132416,
+      0.7213801465121601,
+      0.8754299401772122,
+      0.6479733644430968,
+      0.8516238416828296,
+      0.5689254317847771,
+      0.8088686968631589,
+      -0.37158863591633295,
+      0.12351022780867921,
+      0.913010953026197,
+      0.5589529679539135
+    ],
+    "coef": [
+      0.08821883787811219,
+      -0.38597167791761694,
+      0.33704588658891077,
+      -0.02791672907893315,
+      0.12698211453487793,
+      0.1610395179611034,
+      -0.158403349774936,
+      0.08400620614408494,
+      -0.07522998986933813,
+      0.05258057733402667,
+      0.043143567419684656,
+      0.09747022415547735,
+      0.05535501117186852,
+      0.04568058339349208,
+      -0.0076641550494302504,
+      0.19129058427351894,
+      -0.07419515667853677,
+      0.3644686720395421,
+      -0.00841966289560563,
+      0.014306653481911447,
+      -0.0885563687228999
+    ],
+    "features": [
+      "log_parent_sites",
+      "log_volume_per_site",
+      "log_mean_mass",
+      "log_deepest_thz",
+      "log_unstable_fraction",
+      "log_index",
+      "site_count_squared",
+      "log_folded_rank",
+      "log_rank_density",
+      "log_effective_competitors",
+      "deepest_relative",
+      "deepest_relative_8",
+      "span_relative",
+      "span_relative_8",
+      "mean_relative",
+      "deepest_participation",
+      "log_deepest_peak",
+      "log_relative_mass",
+      "log_deepest_rank",
+      "top_period_share",
+      "unstable_power_per_copy"
+    ],
+    "intercept": -1.5533456976835138,
+    "scale": [
+      0.573257301321141,
+      0.542289732697516,
+      0.6615595163967174,
+      0.9988802127170173,
+      1.7924400241400822,
+      0.51930102857547,
+      0.6896060260416227,
+      0.7735245989927229,
+      0.9201013245636694,
+      0.5471899880108194,
+      0.1903156572484305,
+      0.3900480171004907,
+      0.19766001359756635,
+      0.40583648331855143,
+      0.17577342073178548,
+      0.22306256438191877,
+      0.5205356704379045,
+      0.6063914702649678,
+      0.2687711003143027,
+      0.20407843933832376,
+      0.3792705789250671
+    ]
+  },
+  "counts": {
+    "cell": {
+      "expand01": {
+        "discordant": 11,
+        "groups": 984,
+        "observations": 1069,
+        "parents": 984
+      },
+      "transfer": {
+        "discordant": 43,
+        "groups": 574,
+        "observations": 768,
+        "parents": 574
+      }
+    },
+    "duplicate": {
+      "expand01": {
+        "discordant": 0,
+        "groups": 15,
+        "observations": 19,
+        "parents": 15
+      },
+      "transfer": {
+        "discordant": 1,
+        "groups": 105,
+        "observations": 155,
+        "parents": 105
+      }
+    },
+    "modes": {
+      "expand01": {
+        "discordant": 2,
+        "groups": 19,
+        "observations": 38,
+        "parents": 19
+      },
+      "transfer": {
+        "discordant": 4,
+        "groups": 35,
+        "observations": 77,
+        "parents": 31
+      }
+    },
+    "power": {
+      "expand01": {
+        "discordant": 135,
+        "groups": 135,
+        "observations": 601,
+        "parents": 128
+      },
+      "transfer": {
+        "discordant": 429,
+        "groups": 429,
+        "observations": 1851,
+        "parents": 320
+      }
+    }
+  },
+  "data": {
+    "index": "pairs.jsonl",
+    "index_sha256": "76e1a26bc6db4b29ce066284b30fcd3bd71cab80bbd4b6d5cae36a60bb99068f",
+    "manifest_sha256": "2d164618017e296506676ba8e36548230b5ff3d746f425793b503f906017b60b",
+    "physics": {
+      "backend": "OpenEquivariance",
+      "base_physics": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+      "checkpoint_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+      "conditioning_grid": 8,
+      "convergence_tolerance_thz": 0.02,
+      "displacement_angstrom": 0.01,
+      "external_pressure_gpa": 0.0,
+      "filter": "ASE FrechetCellFilter, N, no masks",
+      "fixed_cell": false,
+      "float32": true,
+      "fmax_ev_a": 0.0005,
+      "force_cells": [
+        3,
+        4
+      ],
+      "force_tolerance_ev_a": 0.001,
+      "frequency_floor_thz": -0.1,
+      "max_stress_gpa": 0.01,
+      "meshes": [
+        16,
+        32
+      ],
+      "model": "TACE-OAM-L",
+      "nac": false,
+      "optimizer": "ASE BFGS defaults",
+      "prototype": "5f02e11f980bbf17787884ea99cbb42c27fd134b",
+      "relax_fmax_ev_a": 0.0005,
+      "steps": 300,
+      "symprec": 1e-07,
+      "termination": "maximum site norm and spectral norm of stress, rebuild",
+      "tf32": false,
+      "unit_frequency_factor_thz": 15.633302
+    },
+    "snapshot": "d555a692e64e14af"
+  },
+  "duplicate": {
+    "center": [
+      0.22424242424242424,
+      0.42525252525252527,
+      0.7414983164983167,
+      0.47575757575757566,
+      0.42207025104840434,
+      0.5161616161616162,
+      0.7005526417238095,
+      0.6532974248514709,
+      2.5009961113535697
+    ],
+    "coef": [
+      -0.032755019817748046,
+      0.12391465598437286,
+      0.07984873278678117,
+      0.08207688226644314,
+      -0.03570228423272951,
+      0.12895274619789032,
+      0.09969052533664285,
+      -0.23020335373375608,
+      -0.17051949130418023
+    ],
+    "features": [
+      "same_cell",
+      "same_index",
+      "index_ratio",
+      "nested",
+      "common_power",
+      "same_leader",
+      "frequency_similarity",
+      "log_mean_competitors",
+      "log_mean_sites"
+    ],
+    "intercept": -0.980891096621852,
+    "scale": [
+      0.41708243718994537,
+      0.4943812446067058,
+      0.25029718530897777,
+      0.4994119590747207,
+      0.38762415620385143,
+      0.4997387339030709,
+      0.38803518331766296,
+      0.5597918137857582,
+      0.41688469683596535
+    ]
+  },
+  "format": "pusher-selector-v1",
+  "modes": {
+    "center": [
+      0.455002627857814,
+      0.5184260358732866,
+      0.9352659789978504,
+      0.8304525505084943,
+      0.8723123774144743,
+      0.14771417965231956,
+      0.6123608776541521,
+      0.5117550038599176,
+      -0.4086453608549956,
+      0.9238985406463631,
+      0.9589371980676329,
+      0.5100644122383253
+    ],
+    "coef": [
+      0.09498275478842452,
+      0.035212731027310276,
+      0.017487665037019574,
+      -0.053876355356151845,
+      0.04611598918800301,
+      -0.040661987217138366,
+      -0.10699156087869326,
+      0.11922373765406714,
+      0.09025921950736804,
+      -0.0903569468288605,
+      -0.009479025351025454,
+      0.11381887242104186
+    ],
+    "features": [
+      "log_count",
+      "rank_fraction",
+      "best_depth",
+      "best_depth_8",
+      "rms_depth",
+      "depth_spread",
+      "power_fraction",
+      "participation",
+      "log_relative_mass",
+      "log_peak",
+      "self_conjugate_share",
+      "gamma_share"
+    ],
+    "intercept": -1.0227086196969297,
+    "scale": [
+      0.5346446980139302,
+      0.31174719320602806,
+      0.16020189069027443,
+      0.33630255551879407,
+      0.17008510487120448,
+      0.2452733608111872,
+      0.34968937191621485,
+      0.21053714728714415,
+      0.6197805246664994,
+      0.521319718912426,
+      0.17584806495846664,
+      0.43892114515102787
+    ]
+  },
+  "objective": "Within-regime registered one-hop strict outcomes, power from default pairs",
+  "observations_sha": "08b1b21258899e8ed5ff8189f60aff96282bd2a78ed8119544ac0b11e53103fa",
+  "power": {
+    "center": [
+      0.8021238841374962,
+      0.621507901138858,
+      0.5091824549759452,
+      -0.20953988575918997,
+      0.624825676083612,
+      0.6865877074350902,
+      0.14777324150563556,
+      0.5844241655534291,
+      0.868550578369606,
+      0.2903125231306372,
+      -0.17365406082665164
+    ],
+    "coef": [
+      0.24117011146449713,
+      0.2706643014352758,
+      0.04395262989391623,
+      0.24533082383939733,
+      0.021190163964279113,
+      -0.29908883486046234,
+      0.23010370673850752,
+      -0.0010806201215908886,
+      -0.02802982647553116,
+      -0.18814774366127682,
+      0.18443083587231632
+    ],
+    "features": [
+      "depth",
+      "depth_4",
+      "depth_16",
+      "log_mass_ratio",
+      "participation",
+      "log_peak",
+      "log_rank",
+      "log_period",
+      "self_conjugate",
+      "gamma",
+      "depth_times_log_mass"
+    ],
+    "intercept": 0.0,
+    "scale": [
+      0.2567300457939069,
+      0.4102581107317902,
+      0.46814798258709034,
+      0.5289499717099075,
+      0.22885847636385062,
+      0.4822998329955657,
+      0.2974818154326875,
+      0.4518584505037122,
+      0.3378912120541569,
+      0.4539065565115386,
+      0.4464386323059594
+    ]
+  },
+  "sampling": {
+    "cell_scale": 4.0,
+    "cost": 2.0,
+    "index": 1.0,
+    "mode_scale": 2.0,
+    "power_weight": 1.0,
+    "repulsion": 3.0,
+    "span": 4.0
+  },
+  "settings": {
+    "cell": {
+      "auxiliary": 0.0,
+      "comparison": 0.0,
+      "formulas": 929,
+      "head": "cell",
+      "logloss": 0.4593660243170754,
+      "penalty": 0.03,
+      "se": 0.018420948868929504,
+      "selected": true
+    },
+    "duplicate": {
+      "auxiliary": 0.25,
+      "comparison": 0.0,
+      "formulas": 15,
+      "head": "duplicate",
+      "logloss": 0.7414384517984848,
+      "penalty": 0.3,
+      "se": 0.13332534561992374,
+      "selected": true
+    },
+    "modes": {
+      "auxiliary": 0.5,
+      "comparison": 0.25,
+      "formulas": 19,
+      "head": "modes",
+      "logloss": 0.5192754111755635,
+      "penalty": 0.3,
+      "se": 0.1024120665229057,
+      "selected": true
+    },
+    "power": {
+      "auxiliary": 1.0,
+      "comparison": 0.0,
+      "formulas": 360,
+      "head": "power",
+      "logloss": 1.1835754422688574,
+      "penalty": 0.03,
+      "se": 0.03090641295543838,
+      "selected": true
+    }
+  },
+  "staged_logit_offsets": {
+    "cell": null,
+    "duplicate": -0.8496005769903403,
+    "modes": 0.7416740412848977,
+    "power": null
+  },
+  "trained_on": "train"
+}

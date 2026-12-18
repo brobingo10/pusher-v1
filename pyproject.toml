@@ -4,10 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pusher-crystals"
-version = "1.0.0"
-description = "Generate and verify fixed-cell crystal daughters from unstable phonons"
+version = "1.3.0"
+description = "Generate and verify crystal daughters with Learned Portfolio, LowK and zero-pressure relaxation"
 requires-python = ">=3.12,<3.13"
+readme = "README.md"
 dependencies = [
+    "packaging>=23",
+    "rich>=13.9,<16",
+    "rich-argparse>=1.7,<2",
+    "matplotlib>=3.8",
+    "openequivariance==0.8.3",
+    "nanobind-backend==1.0.0",
     "numpy==1.26.4",
     "scipy==1.17.1",
     "torch==2.10.0",
@@ -23,12 +30,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-physics = ["openequivariance==0.8.3", "nanobind-backend==1.0.0"]
+physics = []  # retained for v1.2 install commands
 
 [project.scripts]
 pusher = "pusher.cli:main"
 
 [tool.setuptools]
+include-package-data = false
 packages = ["pusher", "pusher_model", "pusher_selector", "experiments"]
 py-modules = ["train_joint", "train_tace", "evaluate_joint", "sample_tace"]
 

@@ -1,0 +1,174 @@
+{
+  "fresh_run": {
+    "compared_to_archived_relaxations": [
+      {
+        "absolute_delta_mev_atom": 0.0,
+        "absolute_force_delta_ev_a": 5.436597706839799e-07,
+        "absolute_stress_delta_gpa": 4.6810969452654866e-05,
+        "draw": 0,
+        "matched": true,
+        "steps": 54
+      },
+      {
+        "absolute_delta_mev_atom": 0.0,
+        "absolute_force_delta_ev_a": 9.582209443456018e-06,
+        "absolute_stress_delta_gpa": 7.518897576846723e-05,
+        "draw": 1,
+        "matched": true,
+        "steps": 96
+      },
+      {
+        "absolute_delta_mev_atom": 0.000762939453125,
+        "absolute_force_delta_ev_a": 6.675903026463379e-06,
+        "absolute_stress_delta_gpa": 7.385542578185883e-06,
+        "draw": 2,
+        "matched": true,
+        "steps": 70
+      },
+      {
+        "absolute_delta_mev_atom": 0.000762939453125,
+        "absolute_force_delta_ev_a": 5.548315765508869e-06,
+        "absolute_stress_delta_gpa": 5.4510394606841796e-05,
+        "draw": 3,
+        "matched": true,
+        "steps": 81
+      }
+    ],
+    "counts": {
+      "nominal_atom_evaluations": 59580,
+      "nominal_calls": 435,
+      "proposed": 4,
+      "qualified": 0,
+      "qualified_draws": 0,
+      "representatives": 1,
+      "requested": 4,
+      "steps": 301,
+      "strict": 0,
+      "strict_draws": 0,
+      "tolerance_only": 0
+    },
+    "groups": [
+      {
+        "decision": "inconclusive",
+        "force_cells": [
+          3,
+          4
+        ],
+        "geometry_sha256": "631f098f99864f0e65f31992af674fde545be9a8ad4232ab5fd9a273e34c4e3d",
+        "members": [
+          0,
+          3,
+          2,
+          1
+        ],
+        "minima_thz": [
+          0.4596564756316599,
+          0.20327558266620263,
+          0.4388330754414847,
+          0.18085736117398152
+        ],
+        "reason": "force_cell_minimum_convergence",
+        "rep": 0,
+        "replay": {
+          "decision": "inconclusive",
+          "full_grid": false,
+          "max_delta_thz": 6.766809335090329e-14,
+          "role": "target"
+        },
+        "strict": false,
+        "verification_sha256": "fa9947aa287d4b801c4984cdfcaca56fd9e782c1dbbc75d29664f5bd5d834e93"
+      }
+    ],
+    "parent": "mp-1518884"
+  },
+  "ledger_sha256": "53e19302041776ab411536915bae8603bae1e6b34d34209b7856bfe19e3cb05e",
+  "parents": {
+    "mp-1219265": {
+      "archive_sha256": "54a43c2267f83066f00c0dbd1f2cb58f9c671210f1c08f5301ad4d15f43b0632",
+      "classifications": [
+        "candidate",
+        "candidate",
+        "candidate",
+        "candidate"
+      ],
+      "exact_draws": 4,
+      "groups": [
+        [
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          0
+        ]
+      ],
+      "plan_sha256": "b07f14fe934f2af3cad02702a5a0f1f425c30bbbfb82baba85ef77641b5de7e6",
+      "replayed_steps": 982,
+      "seed": 285248362889425014
+    },
+    "mp-1226757": {
+      "archive_sha256": "0edbaa0af106f7bc6860a66c35854be0ff556e483d88fd4a1f91af0c6cbe45ac",
+      "classifications": [
+        "nonconverged",
+        "candidate",
+        "candidate",
+        "candidate"
+      ],
+      "exact_draws": 4,
+      "groups": [
+        [
+          3,
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "plan_sha256": "4bdf595d75d3d1419c7d8e73603ff9119509f728cb215aa487118897d3db89fd",
+      "replayed_steps": 653,
+      "seed": 774051895913100365
+    },
+    "mp-1518884": {
+      "archive_sha256": "075315b4faf405a6f4b94b3b809b27db2b3e7dc19caacfa66d6ed3a279a764e9",
+      "classifications": [
+        "candidate",
+        "candidate",
+        "candidate",
+        "candidate"
+      ],
+      "exact_draws": 4,
+      "groups": [
+        [
+          0,
+          3,
+          2,
+          1
+        ]
+      ],
+      "plan_sha256": "4755b5b78525def814d94f46a948107984518d36dc25bc6ecbe28e3ac995d84a",
+      "replayed_steps": 301,
+      "seed": 806060831860049465
+    }
+  },
+  "shared_phonon_replay": {
+    "arm": "VC",
+    "decision": "inconclusive",
+    "geometry_sha256": "56fdf8ebf9937d48a836e73420f71b2780ea274c0b466a7e297b92462abccb68",
+    "max_direct_delta_thz": 6.669664820435628e-14,
+    "max_minimum_delta_thz": 0.0,
+    "minima_thz": [
+      0.45969974070801456,
+      0.20326367591742453,
+      0.4397294121411784,
+      0.18208100624618642
+    ],
+    "parent": "mp-1518884",
+    "reason": "force_cell_minimum_convergence"
+  },
+  "split": "validation",
+  "study_seed": 29
+}

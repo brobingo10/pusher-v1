@@ -179,7 +179,7 @@ class PipelineTests(unittest.TestCase):
 
     def compare_flow(self, device):
         ref = load(FIXTURE / f"{device}.json")
-        cfg = Config(seed=SEED, device=device, threads=1, tace=TACE)
+        cfg = Config(generator="flow", cell="fixed", seed=SEED, device=device, threads=1, tace=TACE)
         batch = generate(DATA, self.out, config=cfg, proposals_only=True)
         self.assertFalse((self.out / "stable").exists())
         for old, new in zip(ref["draws"], batch["draws"], strict=True):
@@ -206,7 +206,12 @@ class PipelineTests(unittest.TestCase):
                 evaluate(self.out, device="cpu")
         self.assertFalse((self.out / "evaluation/inputs.json").exists())
         with self.assertRaisesRegex(ValueError, "Changed inputs"):
-            generate(DATA, self.out, config=Config(device=device, seed=1), proposals_only=True)
+            generate(
+                DATA,
+                self.out,
+                config=Config(generator="flow", cell="fixed", device=device, seed=1),
+                proposals_only=True,
+            )
         save(self.out / "draws.json", dict(batch, draws=[]))
         with self.assertRaisesRegex(ValueError, "changed after sampling"):
             evaluate(self.out, device="cpu")

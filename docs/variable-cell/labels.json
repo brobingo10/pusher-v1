@@ -1,0 +1,67 @@
+{
+  "discarded_routes": {
+    "repeated_direct_record": 242,
+    "shortcut_not_action": 839,
+    "unlaunched_transfer_alias": 226
+  },
+  "expand01": {
+    "direct_roots": 891,
+    "exclusions": {
+      "intermediate_without_native_8grid": 9,
+      "legacy_gamma": 36,
+      "outside_catalog": 2,
+      "unmapped": 1
+    },
+    "jobs": 1152,
+    "outcomes": {
+      "inconclusive": 91,
+      "nonconverged": 88,
+      "not_lower": 6,
+      "qualified": 14,
+      "real_space_conflict": 171,
+      "real_space_instability": 518,
+      "strict": 216
+    },
+    "overlaps": 19,
+    "root_families": 930,
+    "same": 11,
+    "used": 1104
+  },
+  "families": 1656,
+  "formulas": 1447,
+  "manifest": "2d164618017e296506676ba8e36548230b5ff3d746f425793b503f906017b60b",
+  "power": {
+    "intermediate_without_native_8grid": 10,
+    "no_power_choice": 233,
+    "no_resolved_power": 11,
+    "non_native": 28,
+    "outside_catalog": 9,
+    "used": 564
+  },
+  "roots": 1448,
+  "sha256": "08b1b21258899e8ed5ff8189f60aff96282bd2a78ed8119544ac0b11e53103fa",
+  "source_sha": "dd63b4bd1ef79c43c855500397edd73a4ad9242c0ea2c6b39987be8d2d87881d",
+  "split": "train",
+  "transfer": {
+    "direct_roots": 698,
+    "exclusions": {
+      "intermediate_without_native_8grid": 13,
+      "legacy_gamma": 20,
+      "outside_catalog": 1,
+      "unmapped": 1
+    },
+    "jobs": 862,
+    "outcomes": {
+      "inconclusive": 84,
+      "nonconverged": 32,
+      "qualified": 29,
+      "real_space_conflict": 48,
+      "real_space_instability": 113,
+      "strict": 521
+    },
+    "overlaps": 166,
+    "root_families": 513,
+    "same": 5,
+    "used": 827
+  }
+}

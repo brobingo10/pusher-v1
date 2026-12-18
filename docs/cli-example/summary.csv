@@ -1,0 +1,6 @@
+structure,space_group,space_group_number,atoms,original_atoms,delta_mev_atom,min_frequency_thz,stability,reason,fc3_16_thz,fc3_32_thz,fc4_16_thz,fc4_32_thz,cif,poscar,phonons
+parent,P4/mmm,123,2,2,0.0,-2.232794062703215,unstable,stationary_saddle,-1.242680809085967,-1.242680809085967,-2.232794062703215,-2.2327940627032135,parent/parent.cif,parent/POSCAR,phonons/parent.png
+draw-001,Cmmm,65,4,32,-51.07402801513672,,duplicate,draw-002,,,,,,,
+draw-002,Cmmm,65,4,4,-51.07402801513672,0.1037775745817762,stable,harmonically_stable_target,0.22137957007149361,0.11094681156790302,0.20750547596424668,0.1037775745817762,stable/daughter-002.cif,stable/daughter-002.POSCAR,phonons/draw-002.png
+draw-003,Pmmm,47,12,12,-39.14451599121094,-0.7226396349719165,unstable,real_space_instability,-0.5408070102164214,-0.5408070102164214,-0.651299753541151,-0.7226396349719165,,,phonons/draw-003.png
+draw-004,Cmmm,65,16,16,-42.17243194580078,-0.474818252065574,real_space_conflict,real_space_conflict,0.06033793324935511,0.03026877765986933,-0.3014791602274896,-0.474818252065574,,,phonons/draw-004.png

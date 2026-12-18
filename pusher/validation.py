@@ -4,7 +4,6 @@ from collections import Counter
 from pathlib import Path
 
 import torch
-from tqdm import tqdm
 
 from pusher_model.inference import WEIGHTS_SHA256
 from pusher_model.release_geometry import _Geometries
@@ -13,6 +12,7 @@ from pusher_selector.dataset import Release
 
 from .artifacts import bind, exclusive, load, sha
 from .pipeline import run_parent
+from .progress import track
 from .runtime import Session
 
 
@@ -54,6 +54,10 @@ def _archive_matches(release, rows, out, report):
 def validate(snapshot, out, config, cohort="multiple", ids=None, proposals_only=False):
     """Use only validation ledger entries and read labels after sampling."""
     release = Release(snapshot, "validation")
+    if config.cell != "fixed" or release.identity["physics"].get("fixed_cell") is False:
+        raise ValueError(
+            "The v1.0 validation cohorts require a fixed-cell release. Use generate for variable cells."
+        )
     train = Release(release.directory, "train")
     if train.ledger.keys() & release.ledger.keys() or {r["formula_key"] for r in train.ledger.values()} & {
         r["formula_key"] for r in release.ledger.values()
@@ -76,7 +80,7 @@ def validate(snapshot, out, config, cohort="multiple", ids=None, proposals_only=
             dict(data=release.identity, cohort=cohort, parents=parents, seed=config.seed, **session.identity),
         )
         results = {}
-        for pid in tqdm(parents, desc="Validation", unit="parent"):
+        for pid in track(parents, "Validation"):
             source = release.folder(pid)
             if sha(source / "screen.json") != release.ledger[pid]["screen_sha256"]:
                 raise ValueError(f"Parent screen changed at {pid}")
