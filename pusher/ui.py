@@ -30,6 +30,7 @@ STATUS = {
     "tolerance_only": "Tolerance only",
     "no_parent_instability": "No instability",
     "real_space_conflict": "Cell conflict",
+    "fc3_veto": "3³ veto",
     "nonconverged": "Unconverged",
     "parent_equivalent": "Parent return",
     "not_lower": "No energy gain",
@@ -135,6 +136,13 @@ class Display(ExitStack):
             self.out.print(table)
             self.out.print("Checks passed." if result["ok"] else "Resolve the errors above before running.")
             return
+        if budget := result.get("supercell_budget"):
+            limit = budget.get("limiting_factor", "request")
+            self.out.print(
+                f"Site cap {budget['max_sites']} ({limit})  ·  {budget['max_index']} parent copies max"
+                f"  ·  up to {budget['largest_force_cell_sites']:,} force sites",
+                style="dim",
+            )
         if "parents" in result:
             table = _table("Run", "Input", "State", "Proposed", "Strict")
             for p in result["parents"]:
@@ -188,6 +196,12 @@ class Display(ExitStack):
             self.out.print(
                 "Stable means qualified with nonnegative minima on all four primary grids.", style="dim"
             )
+            skipped = sum(r["stability"] == "fc3_veto" for r in result["rows"])
+            if skipped:
+                self.out.print(
+                    f"3³ veto · skipped 4³ for {count(skipped, 'representative')}.",
+                    style="dim",
+                )
             if (Path(result["run"]) / "summary.csv").is_file():
                 prefix = "Strict structures in stable/ · " if counts["strict"] else ""
                 self.out.print(prefix + "All attempts in summary.csv")

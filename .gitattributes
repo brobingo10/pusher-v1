@@ -1,0 +1,2 @@
+# Preserve archived inputs byte for byte against the checksums in screens.json.
+docs/supercell/*.vasp -text whitespace=-blank-at-eol

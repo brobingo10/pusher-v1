@@ -1,5 +1,6 @@
 include THIRD_PARTY_NOTICES.md requirements.lock models/fetch.sh models/SHA256SUMS
-recursive-include docs *.md *.json *.csv *.cif *.POSCAR *.png *.py
+recursive-include docs *.md *.json *.csv *.cif *.POSCAR *.png *.py *.jsonl *.json.gz *.vasp
 recursive-include examples POSCAR *.json *.npz *.zip *.cif
+recursive-include demo *.md *.sh *.tar.gz *.cif *.png *.mp4
 recursive-include experiments *.md *.pt
 recursive-include tests *.py *.json *.npz

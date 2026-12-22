@@ -1,11 +1,13 @@
 """Resolve additional commensurate waves from the same parent force constants."""
 from dataclasses import replace
-from itertools import product
+from itertools import batched, product
 from math import gcd, lcm
 
 import numpy as np
 from ase.data import atomic_numbers
 
+from pusher_model.budget import site_limit
+from pusher_model.instability import FREQUENCY_FLOOR_THZ
 from pusher_model.saddle_modes import catalog_from_arrays
 
 # Fixed Pusher TACE release conversion from eV, Å and amu to THz.
@@ -36,6 +38,9 @@ def _matrices(parent, points):
     # First collect all blocks having the same integer image. The remaining
     # basis-position phase is a diagonal unitary similarity transformation.
     images, idx = np.unique(np.asarray(g["image"]), axis=0, return_inverse=True)
+    # The Fourier product also casts the real blocks to complex128.
+    if len(images) * (3*n)**2 * (8 + 16) > CATALOG_BYTES:
+        raise ValueError("Dense supplemental IFC blocks exceed the memory limit")
     blocks = np.zeros((len(images), n, n, 3, 3))
     np.add.at(blocks, (idx.reshape(-1), i, j), phi / np.sqrt(mass[i]*mass[j])[:, None, None])
     coeff = np.exp(2j*np.pi * (points @ images.T))
@@ -46,13 +51,40 @@ def _matrices(parent, points):
     return .5 * (mat + mat.conj().swapaxes(-1, -2))
 
 
-def supplemental(parent, grid, orders):
-    """Compute a uniform subset of a Γ-centered grid using parent inputs only."""
-    points = np.array(list(_points(grid, orders)), dtype=float) / grid
-    if not len(points):
-        raise ValueError("No points of the requested periods")
+# Temporary Fourier products, conjugates and eigenvectors are complex128.
+BATCH_BYTES = 64 << 20
+CATALOG_BYTES = 256 << 20
+
+
+def supplemental(parent, grid, orders, *, unstable_only=False):
+    """Solve in bounded batches. The fallback only needs unstable representatives."""
     geometry = parent["geometry"]
-    w, v = np.linalg.eigh(_matrices(parent, points))
+    dim = 3 * len(geometry["species"])
+    matrix_bytes = 16 * dim**2
+    batch = BATCH_BYTES // (6 * matrix_bytes + 32 * len(parent["ifc_graph"]["image"]))
+    if not batch:
+        raise ValueError("One supplemental dynamical matrix exceeds the workspace limit")
+    chunks = []
+    retained = 0
+    for addresses in batched(_points(grid, orders), batch):
+        points = np.array(addresses, dtype=float) / grid
+        w, v = np.linalg.eigh(_matrices(parent, points))
+        if unstable_only:
+            # The last-resort search inherits the primary frequency census.
+            # Avoid keeping stable eigenvectors across the entire cubic grid.
+            keep = THZ * np.sign(w[:, 0]) * np.sqrt(np.abs(w[:, 0])) < FREQUENCY_FLOOR_THZ
+            if not keep.any():
+                continue
+            points, w, v = points[keep], w[keep], v[keep]
+        retained += len(points) * (matrix_bytes * 4 + 1024 * dim)
+        if retained > CATALOG_BYTES:
+            raise ValueError("Supplemental catalog exceeds the memory limit. Reduce --max-sites.")
+        chunks.append((points, w, v))
+    if not chunks:
+        if unstable_only:
+            return None
+        raise ValueError("No points of the requested periods")
+    points, w, v = (np.concatenate(parts) for parts in zip(*chunks, strict=True))
     arrays = dict(
         mesh_0_grid=np.full(3, grid, dtype=int),
         mode_q_fractional=points,
@@ -74,6 +106,7 @@ def with_thirds(parent, catalog, max_sites=48):
     Keep primary IDs unchanged. A common grid encodes addresses only. The
     spectral features and frequency census remain those of the primary mesh.
     """
+    max_sites = site_limit(len(catalog.species), max_sites)
     orders = [k for k in (3, 6) if k * len(catalog.species) <= max_sites]
     if not orders:
         return catalog
@@ -111,17 +144,16 @@ def inference_catalog(parent, catalog, max_sites):
     primitive orders in increasing size, stopping at the first viable one. The
     training and benchmark spectra never depend on a stored daughter or search.
     """
+    max_sites = site_limit(len(catalog.species), max_sites)
     result = with_thirds(parent, catalog, max_sites)
     if result.modes:
         return result
-    # This last search is bounded by the 48-site validation regime even when
-    # the caller permits a larger cell. Do not allocate an unbounded dense grid.
-    limit = min(48, max_sites) // len(catalog.species)
+    limit = max_sites // len(catalog.species)
     for period in range(7, limit + 1):
         if period in (8, 10):
             continue
-        extra = supplemental(parent, period, [period])
-        if extra.modes:
+        extra = supplemental(parent, period, [period], unstable_only=True)
+        if extra is not None and extra.modes:
             return replace(extra, spectrum=catalog.spectrum,
                            coverage=dict(catalog.coverage, primary_modes=0, supplemental_orders=[period],
                                          supplemental_modes=len(extra.modes)))

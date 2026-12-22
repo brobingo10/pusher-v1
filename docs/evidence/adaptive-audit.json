@@ -1,0 +1,22 @@
+{
+  "parents": {
+    "no_parent_instability": 823,
+    "admit": 2549,
+    "real_space_conflict": 288,
+    "nonconverged": 19,
+    "inconclusive": 26
+  },
+  "daughters": {
+    "real_space_instability": 202,
+    "inconclusive": 36,
+    "strict": 158,
+    "real_space_conflict": 3,
+    "tolerance_only": 5
+  },
+  "skipped": 215,
+  "changed_diagnoses": {
+    "real_space_conflict to inconclusive": 4,
+    "inconclusive to real_space_instability": 2,
+    "real_space_conflict to real_space_instability": 27
+  }
+}

@@ -7,7 +7,7 @@ from pusher_model.daughter_physics import geometry_sha256
 from pusher_selector.sample import screened_parent
 
 from . import mesh
-from .artifacts import bind, load, serialize, sha
+from .artifacts import bind, copy_input, load, serialize, sha
 from .physics import POLICY, PROTOCOL, atoms, geometry
 
 
@@ -48,9 +48,7 @@ def import_parent(source, dest):
     bind(dest / "protocol.json", policy)
     bind(dest / "screen.json", screen)
     for name in ("parent.json", "spectrum.npz"):
-        if not (dest / name).exists():
-            blob = (source / name).read_bytes()
-            serialize(dest / name, lambda f: f.write(blob))
+        copy_input(source / name, dest / name)
     parent, catalog, _ = screened_parent(dest)
     for name, key in (("parent.json", "condition_sha256"), ("spectrum.npz", "spectrum_sha256")):
         if sha(source / name) != screen[key]:

@@ -7,10 +7,6 @@ def _json(data):
     return json.dumps(data, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
 
 
-def _read(path):
-    return json.loads(Path(path).read_bytes())
-
-
 def _fingerprint(value):
     return sha256(_json(value)).hexdigest()
 

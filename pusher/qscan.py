@@ -67,7 +67,7 @@ def _unfold(q, expansion):
 
 def _minima(ph, q):
     bands = 3 * len(ph.primitive)
-    chunk = max(8, min(256, 1024**2 // bands**2))
+    chunk = fd.qpoint_chunk(bands)
     low = np.concatenate(
         [
             ph.run_qpoints(q[i : i + chunk]).frequencies.min(axis=1)

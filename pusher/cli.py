@@ -9,6 +9,8 @@ import re
 import sys
 from pathlib import Path
 
+from pusher_model.budget import LEGACY_SITES, VRAM_FRACTION, add_site_option
+
 from . import __version__
 
 try:
@@ -68,7 +70,24 @@ def _sampling(parser, *, validation=False, batch=False):
         "--out", "-o", type=Path, required=validation, help="run directory (default under results/)"
     )
     parser.add_argument("--samples", type=int, default=4, help="attempts per parent (default 4)")
-    parser.add_argument("--max-sites", type=int, default=48, help="generation cell atom limit (default 48)")
+    add_site_option(parser, LEGACY_SITES if validation else "auto")
+    parser.add_argument(
+        "--parent-copies",
+        type=int,
+        help=f"cap auto at max({LEGACY_SITES}, K × parent sites) before memory checks",
+        metavar="K",
+    )
+    parser.add_argument(
+        "--max-force-sites",
+        type=int,
+        help="optional hard limit on force supercell sites including 4³ replication",
+    )
+    parser.add_argument(
+        "--vram-fraction",
+        type=float,
+        default=VRAM_FRACTION,
+        help=f"fraction of available GPU memory for force calculations (default {VRAM_FRACTION})",
+    )
     parser.add_argument(
         "--seed", type=int, default=29 if validation else None, help="random seed (LowK default 29)"
     )

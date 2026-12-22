@@ -1,8 +1,8 @@
-# Pusher v1.3 command guide
+# Pusher v1.4 command guide
 
 ## Install and check the environment
 
-Use the [quick start](../README.md#quick-start) from a v1.3 checkout or extracted source archive. For development, `python -m pip install -e .` makes edits visible to the installed command. The wheel also installs with `python -m pip install dist/pusher_crystals-1.3.0-py3-none-any.whl`. Example inputs are in the source tree.
+Use the [quick start](../README.md#quick-start) from a v1.4 checkout or extracted source archive. For development, `python -m pip install -e .` makes edits visible to the installed command. The wheel also installs with `python -m pip install dist/pusher_crystals-1.4.0-py3-none-any.whl`. Example inputs are in the source tree.
 
 For a pinned reproduction environment on Linux x86-64 with Python 3.12, use a new virtual environment and the supplied lock.
 
@@ -46,17 +46,38 @@ pusher verify results/trial --extra-q
 
 Use `--device auto` (default), `--device cuda` or a visible GPU number with `--gpu N` or `--device cuda:N`. Pusher respects `CUDA_VISIBLE_DEVICES`. If a scheduler exposes only physical GPU 3, its visible index is 0. `--threads` sets Torch CPU threads, default 2.
 
-The default seed is 29 for LowK. Passing `--parent-id mp-1256` derives a different, reproducible seed from the study seed and that ID. Use it to compare with the [historical HoGa₂ example](lowk/example/report.json). Without an ID, the same seed is used directly for each parent, including in batch mode. Run an ensemble together because the selection history and random streams are shared within it. The site cap limits each proposed generation cell. The parent is screened before mode selection. A small cap can exclude every unstable period.
+The default seed is 29 for LowK. Passing `--parent-id mp-1256` derives a different, reproducible seed from the study seed and that ID. Use it to compare with the [historical HoGa₂ example](lowk/example/report.json). Without an ID, the same seed is used directly for each parent, including in batch mode. Run an ensemble together because the selection history and random streams are shared within it.
+
+### Supercell budget
+
+On CUDA, `generate`, `sample` and `batch` use `--max-sites auto` to size each search from the parent and current memory availability. The default `--vram-fraction 0.85` allows estimated peak CUDA reservation up to 85% of reusable VRAM on the selected device. Choose a value above zero and at most one. The planner also keeps 20% of available host RAM in reserve and honors Linux cgroup limits. See [estimates, overhead and limitations](supercell/memory.md).
+
+```bash
+pusher generate POSCAR --vram-fraction 0.75 --out results/shared
+pusher generate POSCAR --max-sites 48 --out results/legacy
+pusher batch inputs/ --parent-copies 4 --max-force-sites 8192 --out results/bounded
+```
+
+- **Fixed searches.** `--max-sites N` preserves the requested search cap independently of free memory. Use `--max-sites 48` with the default selector settings to reproduce v1.3. Raw screening and physical evaluation still check the available memory. If a selected system is unsafe, Pusher stops before the calculation without changing the proposals.
+- **Optional limits.** `--parent-copies K` adds a ceiling of `max(48, K × parent_sites)` to auto. `--max-force-sites F` caps all force cells, including raw screening, and bounds generation by `floor(F / 64)` even for an explicit site request. Neither limit is required. The last example restores the earlier four-copy and 128-site bounds where memory permits.
+- **CPU proposals.** Without an assigned evaluation GPU, auto uses the four-copy target with a 48-site floor and a host memory check. The evaluation GPU is checked when the saved sample is evaluated. Training and fixed-cell validation retain their 48-site defaults.
+
+A parent with **n** sites generates `n × det(H)` sites for an integer commensurate matrix H. For example, doubling a 54-site parent requires 108 generation sites and a 6,912-site force cell. Only compatible unstable modes within the resolved budget can be drawn. A zero-proposal report explains an exclusion.
+
+`plan.json` records the controls and `resources.json` freezes the planning snapshot before sampling. New automatic plans record `budget_policy=whole_parent_v1`. This policy checks the 3³ and 4³ force lattices at whole multiples of the parent. Earlier automatic plans retain the original continuous size bound. Fixed searches keep their numeric cap.
+
+For a qualified parent, `draws.json`, `report.json` and JSON summaries include the resolved `supercell_budget`, the limiting resource and estimated peaks for the largest allowed multiple of the parent. The batch CSV includes each parent’s effective cap. Resume reuses the recorded search budget and checks current resources before physical work. Start a fresh output directory to change the search.
 
 ### Zirconium iridium example
 
-`pusher generate examples/ZrIr.cif` with the default settings gave one strict daughter in four attempts on a GeForce RTX 5090. See the [CSV](cli-example/summary.csv), [plan](cli-example/plan.json), [report](cli-example/report.json), [extra probes](cli-example/extra-q.json), [CIF](cli-example/stable/daughter-002.cif) and [POSCAR](cli-example/stable/daughter-002.POSCAR). These selected files illustrate one run. Retain the complete directory to replay your own calculation.
+The archived v1.3 run of `pusher generate examples/ZrIr.cif --max-sites 48` gave one strict daughter in four attempts on a GeForce RTX 5090. See the [CSV](cli-example/summary.csv), [plan](cli-example/plan.json), [report](cli-example/report.json), [extra probes](cli-example/extra-q.json), [CIF](cli-example/stable/daughter-002.cif) and [POSCAR](cli-example/stable/daughter-002.POSCAR). These selected files illustrate one run. Retain the complete directory to replay your own calculation.
 
 ![Signed phonon dispersion of the ZrIr representative along the ASE Bravais path](cli-example/phonons/draw-002.png)
 
 - The space group uses spglib at 0.01 Å symmetry tolerance. A smaller accepted primitive cell determines the atom count, symmetry and exported geometry. The original count remains in `original_atoms`. For example, the 32-site first draw reduced to four sites and matched draw 002.
 - ΔE is the energy per atom of the selected endpoint minus the energy per atom of the undisplaced expanded parent, in meV. The parent row is the zero reference. POSCAR sites are grouped by element. Use the JSON record for the exact evaluation order.
-- The reported minimum is the lowest signed frequency across both verification meshes in both force lattices after excluding the three rigid translations at Γ. The plot uses the 4³ force constants along a Bravais path in the accepted cell. If the lattice type cannot be identified, the plot uses a path with explicit fractional coordinates. A path may miss the grid minimum. Imported screens have a weighted 8³ conditioning histogram in place of the parent dispersion.
+- The reported minimum is the lowest measured signed frequency after excluding the three rigid translations at Γ. Plots use the largest measured force lattice along a Bravais path in the verified cell. If the lattice type cannot be identified, the plot uses a path with explicit fractional coordinates. A path may miss the grid minimum. Imported screens have a weighted 8³ conditioning histogram in place of the parent dispersion.
+- The example above predates [adaptive daughter verification](adaptive-verification.md). A **3³ veto** (`fc3_veto` in the CSV) means that the 3³ evidence alone rules out qualification. The reason column identifies the failed test. The 4³ columns stay blank, and the plot uses the 3³ lattice when frequencies are available. An ambiguous Γ translation test has a diagnostic instead of minima or a plot.
 - A dash means there is no independent measurement. Duplicate rows refer to the measured representative. A cell conflict means the two force lattices disagree about the instability threshold. A nonnegative frequency alone cannot override failed convergence or force checks.
 - `stable/` contains strict representatives. `tolerance_only/` holds qualified structures with a negative minimum. `extra-q.json` reports sensitivity to 64³ and off-grid probes. A strict primary result may fail those additional probes. None of these harmonic checks establish DFT or finite-temperature stability.
 
@@ -72,9 +93,12 @@ pusher verify results/split
 ```
 
 - `summary` inspects the saved state without writing. `--json` returns the counts and rows at full precision for a completed run.
-- `resume` reads the immutable plan, including the original seed and selector identity. It can continue parent preparation from the saved input. LowK checkpoints active relaxation paths every 50 steps and saves individual displacement forces until the force archive is complete. Stages with no committed checkpoint restart. Keep the original settings and runtime for a partially evaluated run. Repeat explicit model paths if needed.
-- A completed `sample` can start evaluation on a different device with `resume` or `evaluate`. A completed calculation can regenerate CSV, POSCAR and plots with `resume` without new TACE calls. `--no-plots` skips rendering. Use a fresh output directory when changing sampling settings.
-- `verify` replays trajectories, group decisions and signed-force phonons on CPU. For unrounded evidence retain `parent/`, `evaluation/`, the proposal files, JSON receipts and daughter records together. `manifest.json` lists the exported files and key records with SHA-256 digests. The calculation stores device and package identities in `plan.json` and `evaluation/inputs.json`. Earlier evaluations keep their recorded cell and grouping policies.
+- `resume` uses the original seed, selector and inputs. If a single screened import stopped before copying the full parent, repeat the original command with the same `--out`. A batch can recover that import from the source path in `batch.json`.
+- LowK checkpoints active relaxation paths every 50 steps and saves individual displacement forces until the force archive is complete. Pending calculator work requires the original evaluation runtime. Repeat explicit model paths if needed. A GPU or backend failure during primitive evaluation now interrupts the run before recording a reduction. Older `invalid_observation` records may also represent a backend failure. Review the original logs before relying on those records.
+- A completed `sample` can start evaluation on a different device with `resume` or `evaluate`. When the physical evidence is complete, `resume` can rebuild the summary and report on CPU without loading TACE. It can also regenerate CSV, CIF, POSCAR and plots. `--no-plots` skips rendering and retains links only to plots matching their prior checksums.
+- `verify` replays daughter trajectories, grouping and signed-force phonons on CPU. For raw inputs it also checks the parent's starting coordinates, fixed-cell trajectory and phonon replay. Imported screens contain the parent conditioning data and spectrum only. Keep `parent/`, `evaluation/`, the proposal files, JSON receipts and daughter records together.
+- When `manifest.json` is present, `verify` checks its file digests after physical replay. Changed or missing exports cause a nonzero exit even if physical replay passed. Use `resume` to repair them. Recover altered calculation evidence from a trusted copy. Python API runs without a manifest support physical replay alone.
+- New evaluations record `daughter_verification` in `evaluation/inputs.json`. Evaluations started before this field was introduced retain the original two-cell schedule on resume and verification.
 
 ## Batches and Slurm
 
@@ -84,7 +108,7 @@ pusher summary results/set
 pusher resume results/set --offline
 ```
 
-Batch accepts explicit files, screened parents or input directories. A directory scan is nonrecursive and sorted, accepting CIF, VASP, POSCAR and CONTCAR files. Parents run serially on one GPU and reuse the calculator. Numbered subdirectories avoid collisions. The root `summary.csv` and `batch-results.json` record parent counts and errors after each parent. Per-parent directories contain the full structure tables. Failed parents do not stop later ones. Resume skips completed jobs and retries unfinished ones. Keep unstarted inputs at their original paths.
+Batch accepts explicit files, screened parents or input directories. A directory scan is nonrecursive and sorted, accepting CIF, VASP, POSCAR and CONTCAR files. Parents run serially on one GPU and reuse the calculator. Numbered subdirectories avoid collisions. The root `summary.csv` and `batch-results.json` record parent counts and errors after each parent. Per-parent directories contain the full structure tables. Failed parents do not stop later ones. Resume skips intact completed jobs, repairs damaged exports and continues unfinished calculations. Keep unstarted inputs at their original paths.
 
 For a Slurm job, first stage the cache on a connected node. Adjust the GPU request and environment paths to your cluster.
 

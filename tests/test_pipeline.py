@@ -9,20 +9,23 @@ from unittest.mock import patch
 
 import numpy as np
 import torch
+from ase import Atoms
+from ase.io import write
 
-from pusher import Config, evaluate, generate, verify
+from pusher import Config, evaluate, generate, mesh, verify
 from pusher.artifacts import load, save, sha
 from pusher.evaluation import measure
 from pusher.mesh import decide
 from pusher.physics import POLICY, PROTOCOL, qualify
-from pusher.pipeline import _export
-from pusher.runtime import Session
+from pusher.pipeline import _export, run_parent
 from pusher.replay import replay
+from pusher.runtime import Session
 from pusher.structures import import_parent, read_crystal
 from pusher.validation import parent_seed
 from pusher_model.training_data import _splits, open_snapshot
 from pusher_selector.sample import load_selector, screened_parent
 from pusher_selector.schedule import schedule
+from tests.test_reduction import Springs
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "examples/mp-1256"
@@ -103,6 +106,34 @@ class PipelineTests(unittest.TestCase):
             generate(ROOT / "examples/POSCAR", self.out, config=Config(device="cpu"))
         self.assertFalse((self.out / "plan.json").exists())
 
+    def test_raw_parent_verification_requires_the_original_relaxation(self):
+        source = self.out.parent / "POSCAR"
+        write(source, Atoms("Al", cell=3 * np.eye(3), pbc=True), format="vasp")
+        session = Session(Config(device="cpu"))
+        # Exercise the raw-input branch with a small deterministic ASE calculator.
+        with (
+            patch.object(session, "device", torch.device("cuda")),
+            patch.object(Session, "runtime", new={"device": "cpu", "threads": 2}),
+            patch.object(Session, "calc", new=Springs()),
+            patch("pusher.pipeline.check_memory"),
+            patch.object(session, "resources"),
+        ):
+            report = run_parent(source, self.out, session)
+        self.assertEqual(verify(self.out), report)
+        folder = self.out / "parent"
+        for name in ("start.json", "trajectory.npz", "replay.json"):
+            path = folder / name
+            content = path.read_bytes()
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):
+                verify(self.out)
+            path.write_bytes(content)
+        start = load(folder / "start.json")
+        start["geometry"]["fractional_coordinates"][0][0] = 0.4
+        save(folder / "start.json", start)
+        with self.assertRaisesRegex(ValueError, "start disagrees"):
+            verify(self.out)
+
     def test_site_cap_and_report_integrity(self):
         with patch.object(Session, "model", new=object()):
             report = generate(DATA, self.out, config=Config(device="cpu", max_sites=2))
@@ -158,7 +189,9 @@ class PipelineTests(unittest.TestCase):
         for group in archived["groups"]:
             loc = self.out / str(group["rep"])
             evidence = load(loc / "verification.json")
-            rebuilt = qualify(load(loc / "relaxed.json"), None, loc, "target")
+            with patch.object(mesh, "_dense_grid", wraps=mesh._dense_grid) as solve:
+                rebuilt = qualify(load(loc / "relaxed.json"), None, loc, "target")
+            self.assertEqual(solve.call_count, 2)  # One transform per force cell.
             for a, b in zip(evidence["cells"], rebuilt["cells"], strict=True):
                 for old, new in ((a, b), (a["half_mesh"], b["half_mesh"])):
                     self.assertAlmostEqual(
@@ -179,7 +212,9 @@ class PipelineTests(unittest.TestCase):
 
     def compare_flow(self, device):
         ref = load(FIXTURE / f"{device}.json")
-        cfg = Config(generator="flow", cell="fixed", seed=SEED, device=device, threads=1, tace=TACE)
+        cfg = Config(
+            generator="flow", cell="fixed", seed=SEED, device=device, threads=1, tace=TACE, max_sites=48
+        )
         batch = generate(DATA, self.out, config=cfg, proposals_only=True)
         self.assertFalse((self.out / "stable").exists())
         for old, new in zip(ref["draws"], batch["draws"], strict=True):

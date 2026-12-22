@@ -1,17 +1,21 @@
 """Group lower, nonparent endpoints and verify one representative per group."""
 
+from functools import partial
+
 from pusher_model.release_geometry import _Geometries
 
 from . import deduplication, disjoint, reduction, variable
 from .artifacts import bind, sha
 from .artifacts import load as read
-from .physics import POLICY, PROTOCOL, atoms, qualify, relax
+from .physics import DAUGHTER_VERIFICATION, POLICY, PROTOCOL, atoms, qualify, relax
 from .progress import log, track
-from .replay import check_trajectory, replay
+from .replay import check_replay, check_trajectory, replay
 from .structures import parent_equivalent
 
 
-def relax_one(loc, draw, i, calc, matches, *, cell="fixed", reduce_cells=None, checking=False):
+def relax_one(
+    loc, draw, i, calc, matches, *, cell="fixed", reduce_cells=None, checking=False, resume_calc=None
+):
     parent, g = draw["parent"], draw["geometry"]
     if any(parent[k] != g[k] for k in ("lattice_columns_angstrom", "species")):
         raise ValueError(f"Cell or site order changed at {loc}")
@@ -43,7 +47,9 @@ def relax_one(loc, draw, i, calc, matches, *, cell="fixed", reduce_cells=None, c
             # Allow standalone CPU replay of a pre-reduction relaxation archive.
             reduce_cells = calc is not None or (loc / "reduction.json").exists()
         if cell == "variable" and reduce_cells:
-            result, info = reduction.select(loc, result, ref, calc, checking=checking)
+            result, info = reduction.select(
+                loc, result, ref, calc, checking=checking, resume_calc=resume_calc
+            )
             if "expansion_matrix" in result:
                 delta = 1000 * (
                     result["energy_ev"] / info["verification_sites"] - ref["energy_ev"] / len(g["species"])
@@ -85,6 +91,88 @@ def group_candidates(attempts, matches, *, smallest_first=True):
     return groups
 
 
+def evaluation_identity(cell, reduce_cells, physical_matching, adaptive):
+    """The inputs and summary must describe the same historical policy."""
+    identity = dict(protocol=PROTOCOL, **variable.cell_identity(cell))
+    if adaptive:
+        identity["daughter_verification"] = DAUGHTER_VERIFICATION
+    if reduce_cells:
+        identity["reduction_protocol"] = reduction.PROTOCOL
+    if physical_matching:
+        identity["deduplication_protocol"] = deduplication.PROTOCOL
+    return identity
+
+
+def _relax_draws(folder, draws, calc, matches, *, cell, lowk, reduce_cells, checking, resume_calc):
+    if resume_calc is not None:
+        for i, draw in enumerate(draws):
+            loc = folder / str(i)
+            if not (loc / "relaxed.json").is_file() or not (loc / "reference.json").is_file():
+                calc = resume_calc(len(draw["geometry"]["species"]))
+    if lowk and not checking and (calc is not None or resume_calc is not None):
+        disjoint.relax(folder, draws, calc)
+    attempts = []
+    label = "Checking relaxation trajectories" if checking or lowk else f"{cell.capitalize()}-cell relaxation"
+    for i, draw in enumerate(track(draws, label)):
+        loc = folder / str(i)
+        if checking:
+            for name in ("start.json", "relaxed.json", "reference.json", "trajectory.npz"):
+                if not (loc / name).is_file():
+                    raise ValueError(f"Missing relaxation evidence at {loc / name}")
+        attempt = relax_one(
+            loc,
+            draw,
+            i,
+            calc,
+            matches,
+            cell=cell,
+            reduce_cells=reduce_cells,
+            checking=checking,
+            resume_calc=resume_calc,
+        )
+        attempts.append(attempt)
+    return attempts
+
+
+def _verify_group(loc, group, attempts, calc, *, cell, lowk, adaptive, checking, resume_calc):
+    path = loc / "verification.json"
+    if not checking and not path.exists():
+        record = reduction.verification_record(loc)
+        collect = disjoint.forces if lowk else None
+        # Reduction changes the displaced basis but preserves the force lattice.
+        get_calc = partial(resume_calc, attempts[group["rep"]]["sites"]) if resume_calc else None
+        bind(
+            path, qualify(record, calc, loc, "target", adaptive=adaptive, collect=collect, get_calc=get_calc)
+        )
+    evidence = read(path)
+    group.update(verification_sha256=sha(path), decision=evidence["decision"], reason=evidence["reason"])
+    if cell == "variable" or adaptive:
+        completed = evidence["cells"] or evidence.get("completed_cells", [])
+        group["force_cells"] = [c["force_cell"] for c in completed]
+        if evidence["reason"] == "gamma_translations":
+            group["force_cells"].append(evidence["diagnostic"]["force_cell"])
+    if "skipped_force_cells" in evidence:
+        group["skipped_force_cells"] = evidence["skipped_force_cells"]
+    check = replay(loc, quarantine=lowk, adaptive=adaptive)
+    if checking or (loc / "replay.json").exists():
+        check = check_replay(loc, check)
+    else:
+        bind(loc / "replay.json", check)
+    cells = evidence["cells"]
+    if check and check.get("reason") == "ambiguous_direct_gamma":
+        group.update(decision=check["decision"], reason=check["reason"])
+    for i in group["members"]:
+        attempts[i]["status"] = group["decision"]
+    if lowk and not adaptive:
+        group["force_cells"] = POLICY["force_cells"]
+    minima = [level["minimum_frequency_thz"] for cell in cells for level in (cell["half_mesh"], cell)]
+    group.update(
+        minima_thz=minima,
+        strict=group["decision"] == "qualified" and len(minima) == 4 and min(minima) >= 0,
+        replay=check,
+    )
+
+
 def measure(
     folder,
     draws,
@@ -95,31 +183,27 @@ def measure(
     lowk=False,
     reduce_cells=True,
     physical_matching=True,
+    adaptive=True,
+    resume_calc=None,
 ):
-    identity = variable.cell_identity(cell)
     reduce_cells = cell == "variable" and reduce_cells
     physical_matching = reduce_cells and physical_matching
-    if reduce_cells:
-        identity.update(reduction_protocol=reduction.PROTOCOL)
+    identity = evaluation_identity(cell, reduce_cells, physical_matching, adaptive)
     if lowk and cell != "variable":
         raise ValueError("LowK requires simultaneous zero-pressure relaxation")
-    if lowk and calc is not None and not checking:
-        disjoint.relax(folder, draws, calc)
     # Archived runs retain their grouping and representative policy.
     matches = None if physical_matching else _Geometries(match_supercells=not reduce_cells)
-    attempts = []
-    label = "Checking relaxation trajectories" if checking or lowk else f"{cell.capitalize()}-cell relaxation"
-    for i, draw in enumerate(track(draws, label)):
-        loc = folder / str(i)
-        if checking:
-            for name in ("start.json", "relaxed.json", "reference.json", "trajectory.npz"):
-                if not (loc / name).is_file():
-                    raise ValueError(f"Missing relaxation evidence at {loc / name}")
-        attempt = relax_one(
-            loc, draw, i, calc, matches, cell=cell, reduce_cells=reduce_cells, checking=checking
-        )
-        attempts.append(attempt)
-
+    attempts = _relax_draws(
+        folder,
+        draws,
+        calc,
+        matches,
+        cell=cell,
+        lowk=lowk,
+        reduce_cells=reduce_cells,
+        checking=checking,
+        resume_calc=resume_calc,
+    )
     if physical_matching:
         records = {
             a["draw"]: reduction.verification_record(folder / str(a["draw"]))
@@ -127,7 +211,7 @@ def measure(
             if a["status"] == "candidate"
         }
         groups, evidence = deduplication.group(attempts, records)
-        identity.update(deduplication_protocol=deduplication.PROTOCOL, deduplication=evidence)
+        identity["deduplication"] = evidence
     else:
         groups = group_candidates(attempts, matches, smallest_first=reduce_cells)
     if groups:
@@ -135,48 +219,18 @@ def measure(
     for group in track(groups, "Verifying phonons", detail=True):
         log(f"Phonons · draw {group['rep'] + 1:03d}")
         loc = folder / str(group["rep"])
-        path = loc / "verification.json"
-        if not checking and not path.exists():
-            record = reduction.verification_record(loc)
-            if lowk:
-                disjoint.forces(loc, record, calc)
-            bind(path, qualify(record, None if lowk else calc, loc, "target"))
-        evidence = read(path)
-        group.update(verification_sha256=sha(path), decision=evidence["decision"], reason=evidence["reason"])
-        if cell == "variable":
-            completed = evidence["cells"] or evidence.get("completed_cells", [])
-            group["force_cells"] = [c["force_cell"] for c in completed]
-            if evidence["reason"] == "gamma_translations":
-                group["force_cells"].append(evidence["diagnostic"]["force_cell"])
-        check = replay(loc, quarantine=lowk)
-        if checking:
-            original = read(loc / "replay.json")
-            # Last-bit differences in independent CPU eigensolves are allowed.
-            if check is not None and original is not None and "max_delta_thz" in check:
-                if not 0 <= original["max_delta_thz"] < 2e-5:
-                    raise ValueError("Invalid recorded phonon replay error")
-                check["max_delta_thz"] = original["max_delta_thz"]
-            if check != original:
-                raise ValueError(f"Changed phonon decision at {loc}")
-        else:
-            bind(loc / "replay.json", check)
-        cells = evidence["cells"]
-        if check and check.get("reason") == "ambiguous_direct_gamma":
-            group.update(decision=check["decision"], reason=check["reason"])
-        for i in group["members"]:
-            attempts[i]["status"] = group["decision"]
-        if lowk:
-            group["force_cells"] = POLICY["force_cells"]
-        minima = [level["minimum_frequency_thz"] for cell in cells for level in (cell["half_mesh"], cell)]
-        group.update(
-            minima_thz=minima,
-            strict=group["decision"] == "qualified" and len(minima) == 4 and min(minima) >= 0,
-            replay=check,
+        _verify_group(
+            loc,
+            group,
+            attempts,
+            calc,
+            cell=cell,
+            lowk=lowk,
+            adaptive=adaptive,
+            checking=checking,
+            resume_calc=resume_calc,
         )
-    summary = dict(protocol=PROTOCOL, attempts=attempts, groups=groups, **identity)
-    if checking:
-        if read(folder / "summary.json") != summary:
-            raise ValueError("Physical summary disagrees with replay")
-    else:
+    summary = dict(attempts=attempts, groups=groups, **identity)
+    if not checking:
         bind(folder / "summary.json", summary)
     return summary

@@ -4,6 +4,7 @@ import fcntl
 import hashlib
 import json
 import os
+import shutil
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -29,6 +30,13 @@ def serialize(path, writer):
             os.replace(name, path)
         finally:
             Path(name).unlink(missing_ok=True)
+
+
+def copy_input(source, dest):
+    """Stream large spectra to an atomic file. The caller checks the stored digest."""
+    if not dest.exists():
+        with source.open("rb") as stream:
+            serialize(dest, lambda f: shutil.copyfileobj(stream, f))
 
 
 def save(path, obj):

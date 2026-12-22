@@ -12,7 +12,7 @@ from .policy import Draw, Policy
 from .space import index
 
 RULES = ("deterministic", "softest", "compact", "unlearned")
-# Fixed by experiments/cell_final/decide.py. The explicit research schedules
+# Fixed by the selection study in docs/evidence/decision.json. The research schedules
 # and their random streams remain available for reproducing earlier work.
 DEFAULT_STRATEGY = "portfolio"
 

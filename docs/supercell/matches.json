@@ -1,0 +1,527 @@
+{
+  "protocol": "3c028d021d5c67e0dcd61db2df8e7ffd856b0060964afae423e87bc2e8b084c4",
+  "labels": [
+    {
+      "panel": "extended",
+      "arm": "8192",
+      "parent": "HoGa2-332",
+      "draw": 1
+    },
+    {
+      "panel": "physical",
+      "arm": "16",
+      "parent": "mp-1256",
+      "draw": 1
+    },
+    {
+      "panel": "physical",
+      "arm": "16",
+      "parent": "mp-1105918",
+      "draw": 1
+    },
+    {
+      "panel": "physical",
+      "arm": "48",
+      "parent": "mp-1256",
+      "draw": 1
+    },
+    {
+      "panel": "physical",
+      "arm": "48",
+      "parent": "mp-1105918",
+      "draw": 2
+    },
+    {
+      "panel": "physical",
+      "arm": "96",
+      "parent": "mp-1256",
+      "draw": 1
+    },
+    {
+      "panel": "physical",
+      "arm": "96",
+      "parent": "mp-1105918",
+      "draw": 2
+    },
+    {
+      "panel": "physical",
+      "arm": "auto",
+      "parent": "mp-1256",
+      "draw": 1
+    },
+    {
+      "panel": "physical",
+      "arm": "auto",
+      "parent": "mp-1105918",
+      "draw": 2
+    }
+  ],
+  "groups": [
+    {
+      "rep": 1,
+      "members": [
+        1,
+        0
+      ],
+      "geometry_sha256": "9ed3d24e2c1cda08aafc98793bc5d75f37a7ebd941f1e82a291c1f8928158dd4"
+    },
+    {
+      "rep": 6,
+      "members": [
+        6,
+        4,
+        8,
+        2
+      ],
+      "geometry_sha256": "f1133f26551f731ca450142b4b79a10f5f0df5232ab6a20f0ef86fa82e5552b3"
+    },
+    {
+      "rep": 7,
+      "members": [
+        7,
+        3,
+        5
+      ],
+      "geometry_sha256": "9b7e8bd483f36a7acc78d007c35ffbca797dcd4f92f0566d7f74064e601f8dc7"
+    }
+  ],
+  "candidates": [
+    {
+      "draw": 0,
+      "comparison_sites": 12,
+      "repeat_error_angstrom": 0.0,
+      "repeat_rms_angstrom": 0.0,
+      "energy_ev_atom": -4.175991694132487,
+      "volume_a3_atom": 20.76267229106649,
+      "phonon_atoms": 707640
+    },
+    {
+      "draw": 1,
+      "comparison_sites": 12,
+      "repeat_error_angstrom": 0.0,
+      "repeat_rms_angstrom": 0.0,
+      "energy_ev_atom": -4.175991376241048,
+      "volume_a3_atom": 20.76300024706514,
+      "phonon_atoms": 78648
+    },
+    {
+      "draw": 2,
+      "comparison_sites": 14,
+      "repeat_error_angstrom": 0.0,
+      "repeat_rms_angstrom": 0.0,
+      "energy_ev_atom": -3.4444988795689175,
+      "volume_a3_atom": 34.661024220759785,
+      "phonon_atoms": 107044
+    },
+    {
+      "draw": 3,
+      "comparison_sites": 24,
+      "repeat_error_angstrom": 0.0,
+      "repeat_rms_angstrom": 0.0,
+      "energy_ev_atom": -4.174977938334147,
+      "volume_a3_atom": 20.752505576974958,
+      "phonon_atoms": 314544
+    },
+    {
+      "draw": 4,
+      "comparison_sites": 14,
+      "repeat_error_angstrom": 0.0,
+      "repeat_rms_angstrom": 0.0,
+      "energy_ev_atom": -3.4444991520472934,
+      "volume_a3_atom": 34.66043943020758,
+      "phonon_atoms": 107044
+    },
+    {
+      "draw": 5,
+      "comparison_sites": 24,
+      "repeat_error_angstrom": 0.0,
+      "repeat_rms_angstrom": 0.0,
+      "energy_ev_atom": -4.174977620442708,
+      "volume_a3_atom": 20.752430729637357,
+      "phonon_atoms": 314544
+    },
+    {
+      "draw": 6,
+      "comparison_sites": 14,
+      "repeat_error_angstrom": 0.0,
+      "repeat_rms_angstrom": 0.0,
+      "energy_ev_atom": -3.4444991520472934,
+      "volume_a3_atom": 34.66111365663809,
+      "phonon_atoms": 107044
+    },
+    {
+      "draw": 7,
+      "comparison_sites": 24,
+      "repeat_error_angstrom": 0.0,
+      "repeat_rms_angstrom": 0.0,
+      "energy_ev_atom": -4.174977620442708,
+      "volume_a3_atom": 20.75254576148515,
+      "phonon_atoms": 314544
+    },
+    {
+      "draw": 8,
+      "comparison_sites": 14,
+      "repeat_error_angstrom": 0.0,
+      "repeat_rms_angstrom": 0.0,
+      "energy_ev_atom": -3.4444986070905412,
+      "volume_a3_atom": 34.66033872111372,
+      "phonon_atoms": 107044
+    }
+  ],
+  "pairs": [
+    {
+      "draws": [
+        0,
+        1
+      ],
+      "reason": "equivalent",
+      "delta_ev_atom": 3.178914393942023e-07,
+      "relative_volume": 1.5795461877547033e-05,
+      "strain": 3.719566489257531e-05,
+      "rms_angstrom": 0.00012139090470631085,
+      "site_bound_angstrom": 0.00017593662424751
+    },
+    {
+      "draws": [
+        0,
+        2
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7314928145635697,
+      "relative_volume": 0.6693912871549443
+    },
+    {
+      "draws": [
+        0,
+        3
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.0010137557983398438,
+      "relative_volume": 0.0004899029687679017
+    },
+    {
+      "draws": [
+        0,
+        4
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7314925420851939,
+      "relative_volume": 0.6693631216787472
+    },
+    {
+      "draws": [
+        0,
+        5
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.001014073689779238,
+      "relative_volume": 0.0004935114137982282
+    },
+    {
+      "draws": [
+        0,
+        6
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7314925420851939,
+      "relative_volume": 0.6693955946870893
+    },
+    {
+      "draws": [
+        0,
+        7
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.001014073689779238,
+      "relative_volume": 0.00048796565480346485
+    },
+    {
+      "draws": [
+        0,
+        8
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.731493087041946,
+      "relative_volume": 0.6693582711906957
+    },
+    {
+      "draws": [
+        1,
+        2
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7314924966721303,
+      "relative_volume": 0.6693649187650103
+    },
+    {
+      "draws": [
+        1,
+        3
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.0010134379069004495,
+      "relative_volume": 0.0005057061688891157
+    },
+    {
+      "draws": [
+        1,
+        4
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7314922241937545,
+      "relative_volume": 0.6693367537336928
+    },
+    {
+      "draws": [
+        1,
+        5
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.0010137557983398438,
+      "relative_volume": 0.000509314670916498
+    },
+    {
+      "draws": [
+        1,
+        6
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7314922241937545,
+      "relative_volume": 0.6693692262291168
+    },
+    {
+      "draws": [
+        1,
+        7
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.0010137557983398438,
+      "relative_volume": 0.0005037688243239099
+    },
+    {
+      "draws": [
+        1,
+        8
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7314927691505066,
+      "relative_volume": 0.6693319033222558
+    },
+    {
+      "draws": [
+        2,
+        3
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7304790587652299,
+      "relative_volume": 0.6702091269025569
+    },
+    {
+      "draws": [
+        2,
+        4
+      ],
+      "reason": "equivalent",
+      "delta_ev_atom": 2.7247837586230617e-07,
+      "relative_volume": 1.687198898273378e-05,
+      "strain": 0.00018298609281397482,
+      "rms_angstrom": 0.0008967315137465347,
+      "site_bound_angstrom": 0.0015434940918846386
+    },
+    {
+      "draws": [
+        2,
+        5
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7304787408737905,
+      "relative_volume": 0.6702151508092506
+    },
+    {
+      "draws": [
+        2,
+        6
+      ],
+      "reason": "equivalent",
+      "delta_ev_atom": 2.7247837586230617e-07,
+      "relative_volume": 2.580301082245489e-06,
+      "strain": 0.0007415068693077398,
+      "rms_angstrom": 0.0007614146362765344,
+      "site_bound_angstrom": 0.0013299837246972131
+    },
+    {
+      "draws": [
+        2,
+        7
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7304787408737905,
+      "relative_volume": 0.6702058927675041
+    },
+    {
+      "draws": [
+        2,
+        8
+      ],
+      "reason": "equivalent",
+      "delta_ev_atom": 2.724783763063954e-07,
+      "relative_volume": 1.9777638400569818e-05,
+      "strain": 0.0007044952909829316,
+      "rms_angstrom": 0.0007612792241524423,
+      "site_bound_angstrom": 0.0012773381570746305
+    },
+    {
+      "draws": [
+        3,
+        4
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.730478786286854,
+      "relative_volume": 0.6701809476280093
+    },
+    {
+      "draws": [
+        3,
+        5
+      ],
+      "reason": "equivalent",
+      "delta_ev_atom": 3.178914393942023e-07,
+      "relative_volume": 3.606678108013932e-06,
+      "strain": 2.0625095491499934e-06,
+      "rms_angstrom": 2.0777371645390648e-05,
+      "site_bound_angstrom": 5.086999305869457e-05
+    },
+    {
+      "draws": [
+        3,
+        6
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.730478786286854,
+      "relative_volume": 0.6702134365449746
+    },
+    {
+      "draws": [
+        3,
+        7
+      ],
+      "reason": "equivalent",
+      "delta_ev_atom": 3.178914393942023e-07,
+      "relative_volume": 1.9363690828294296e-06,
+      "strain": 1.9615348587631587e-06,
+      "rms_angstrom": 3.5404679081611935e-05,
+      "site_bound_angstrom": 0.0001009168803300353
+    },
+    {
+      "draws": [
+        3,
+        8
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7304793312436062,
+      "relative_volume": 0.6701760947636893
+    },
+    {
+      "draws": [
+        4,
+        5
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7304784683954146,
+      "relative_volume": 0.6701869714330695
+    },
+    {
+      "draws": [
+        4,
+        6
+      ],
+      "reason": "equivalent",
+      "delta_ev_atom": 0.0,
+      "relative_volume": 1.9452333599790698e-05,
+      "strain": 0.0005983325423115637,
+      "rms_angstrom": 0.0012774701803291572,
+      "site_bound_angstrom": 0.0021333175742367034
+    },
+    {
+      "draws": [
+        4,
+        7
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7304784683954146,
+      "relative_volume": 0.6701777135475219
+    },
+    {
+      "draws": [
+        4,
+        8
+      ],
+      "reason": "equivalent",
+      "delta_ev_atom": 5.449567521687015e-07,
+      "relative_volume": 2.905600394578193e-06,
+      "strain": 0.0005801418805091441,
+      "rms_angstrom": 0.0013195195625660366,
+      "site_bound_angstrom": 0.0022538524122688664
+    },
+    {
+      "draws": [
+        5,
+        6
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7304784683954146,
+      "relative_volume": 0.6702194604672118
+    },
+    {
+      "draws": [
+        5,
+        7
+      ],
+      "reason": "equivalent",
+      "delta_ev_atom": 0.0,
+      "relative_volume": 5.543054174703342e-06,
+      "strain": 4.021585905178426e-06,
+      "rms_angstrom": 4.918505897625328e-05,
+      "site_bound_angstrom": 0.00013350686871162358
+    },
+    {
+      "draws": [
+        5,
+        8
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7304790133521668,
+      "relative_volume": 0.6701821185512468
+    },
+    {
+      "draws": [
+        6,
+        7
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7304784683954146,
+      "relative_volume": 0.6702102024015768
+    },
+    {
+      "draws": [
+        6,
+        8
+      ],
+      "reason": "equivalent",
+      "delta_ev_atom": 5.449567521687015e-07,
+      "relative_volume": 2.2357990515077077e-05,
+      "strain": 4.625332287488959e-05,
+      "rms_angstrom": 0.00026276292163190446,
+      "site_bound_angstrom": 0.0004023958850278174
+    },
+    {
+      "draws": [
+        7,
+        8
+      ],
+      "reason": "energy",
+      "delta_ev_atom": 0.7304790133521668,
+      "relative_volume": 0.6701728606925988
+    }
+  ]
+}

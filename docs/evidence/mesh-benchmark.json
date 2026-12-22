@@ -1,0 +1,559 @@
+{
+  "baseline_revision": "5695ca2a43abe1efcdbe3608b49e1c405ee0c43a",
+  "cpu": "AMD Ryzen Threadripper PRO 9955WX",
+  "logical_cpus": 1,
+  "thread_count": 1,
+  "paired_repeats": 4,
+  "first_in_pair": [
+    "baseline",
+    "embedded",
+    "baseline",
+    "embedded"
+  ],
+  "cases": [
+    {
+      "source": ".local/demo/ZrIr/parent",
+      "decision": "qualified",
+      "reason": "stationary_saddle",
+      "max_delta_thz": 3.1086244689504383e-15,
+      "changed_half_q": 0,
+      "signed_modes": 49152,
+      "max_band_delta_thz": 1.6303625116620424e-13,
+      "baseline_replay": {
+        "max_delta_thz": 4.884981308350689e-15,
+        "decision": "qualified",
+        "role": "parent",
+        "full_grid": true
+      },
+      "replay": {
+        "max_delta_thz": 4.884981308350689e-15,
+        "decision": "qualified",
+        "role": "parent",
+        "full_grid": true
+      },
+      "median_seconds": {
+        "baseline": {
+          "mesh": 0.14666606250079894,
+          "qualify": 0.17782193949983593
+        },
+        "embedded": {
+          "mesh": 0.12697246649963745,
+          "qualify": 0.15830024349975247
+        }
+      },
+      "samples_seconds": {
+        "baseline": [
+          {
+            "mesh": 0.14784762200088153,
+            "qualify": 0.180164182000226
+          },
+          {
+            "mesh": 0.14548450300071636,
+            "qualify": 0.17644212999994124
+          },
+          {
+            "mesh": 0.145050738000009,
+            "qualify": 0.1757736899999145
+          },
+          {
+            "mesh": 0.14800369900058286,
+            "qualify": 0.17920174899973063
+          }
+        ],
+        "embedded": [
+          {
+            "mesh": 0.12682656599963593,
+            "qualify": 0.1577316449997852
+          },
+          {
+            "mesh": 0.12581919500007643,
+            "qualify": 0.15668752700003097
+          },
+          {
+            "mesh": 0.12711836699963897,
+            "qualify": 0.15886884199971973
+          },
+          {
+            "mesh": 0.12922964700010198,
+            "qualify": 0.16075029500007076
+          }
+        ]
+      }
+    },
+    {
+      "source": "../98_publish/data/fresh/mp-1187004/evaluation/3",
+      "decision": "qualified",
+      "reason": "harmonically_stable_target",
+      "max_delta_thz": 1.8013368574543165e-14,
+      "changed_half_q": 1,
+      "signed_modes": 196608,
+      "max_band_delta_thz": 1.84297022087776e-14,
+      "baseline_replay": {
+        "max_delta_thz": 1.420807915764044e-13,
+        "decision": "qualified",
+        "role": "target",
+        "full_grid": true
+      },
+      "replay": {
+        "max_delta_thz": 1.420807915764044e-13,
+        "decision": "qualified",
+        "role": "target",
+        "full_grid": true
+      },
+      "median_seconds": {
+        "baseline": {
+          "mesh": 0.8901672394997604,
+          "qualify": 1.2967710835000616
+        },
+        "embedded": {
+          "mesh": 0.7807497479998347,
+          "qualify": 1.1870449049999934
+        }
+      },
+      "samples_seconds": {
+        "baseline": [
+          {
+            "mesh": 0.8895833990000028,
+            "qualify": 1.2946655129999272
+          },
+          {
+            "mesh": 0.8897758279999834,
+            "qualify": 1.29616612000018
+          },
+          {
+            "mesh": 0.8905586509995373,
+            "qualify": 1.2978776360000666
+          },
+          {
+            "mesh": 0.8920435929999257,
+            "qualify": 1.2973760469999434
+          }
+        ],
+        "embedded": [
+          {
+            "mesh": 0.7782394110004134,
+            "qualify": 1.1850173980001273
+          },
+          {
+            "mesh": 0.7804845119994752,
+            "qualify": 1.1856359710000106
+          },
+          {
+            "mesh": 0.7824079680003706,
+            "qualify": 1.1884538389999761
+          },
+          {
+            "mesh": 0.7810149840001941,
+            "qualify": 1.189166285000283
+          }
+        ]
+      },
+      "changed_half_minima": [
+        {
+          "force_cell": 4,
+          "baseline_q": [
+            0.03125,
+            0.03125,
+            -0.03125
+          ],
+          "embedded_q": [
+            -0.03125,
+            -0.03125,
+            0.03125
+          ],
+          "baseline_q_direct_thz": 0.20248059444573732,
+          "embedded_q_direct_thz": 0.20248059444573732
+        }
+      ]
+    },
+    {
+      "source": "../98_publish/data/fresh/mp-1183277/evaluation/2",
+      "decision": "real_space_instability",
+      "reason": "real_space_instability",
+      "max_delta_thz": 1.3322676295501878e-14,
+      "changed_half_q": 1,
+      "signed_modes": 245760,
+      "max_band_delta_thz": 1.0704354069801525e-12,
+      "baseline_replay": {
+        "max_delta_thz": 1.0658141036401503e-14,
+        "decision": "real_space_instability",
+        "role": "target",
+        "full_grid": false
+      },
+      "replay": {
+        "max_delta_thz": 1.0658141036401503e-14,
+        "decision": "real_space_instability",
+        "role": "target",
+        "full_grid": false
+      },
+      "median_seconds": {
+        "baseline": {
+          "mesh": 1.2374732429993855,
+          "qualify": 1.3707672190000721
+        },
+        "embedded": {
+          "mesh": 1.0889019525000094,
+          "qualify": 1.220209436999994
+        }
+      },
+      "samples_seconds": {
+        "baseline": [
+          {
+            "mesh": 1.2348944569994273,
+            "qualify": 1.3678009680002106
+          },
+          {
+            "mesh": 1.244118912000431,
+            "qualify": 1.3768350549999013
+          },
+          {
+            "mesh": 1.2338410759998624,
+            "qualify": 1.3664407830001437
+          },
+          {
+            "mesh": 1.2400520289993437,
+            "qualify": 1.3737334699999337
+          }
+        ],
+        "embedded": [
+          {
+            "mesh": 1.0898594440000124,
+            "qualify": 1.2211726169998656
+          },
+          {
+            "mesh": 1.0879444610000064,
+            "qualify": 1.2192462570001226
+          },
+          {
+            "mesh": 1.0831942350000645,
+            "qualify": 1.2149827960001858
+          },
+          {
+            "mesh": 1.097924036999757,
+            "qualify": 1.229825568999786
+          }
+        ]
+      },
+      "changed_half_minima": [
+        {
+          "force_cell": 4,
+          "baseline_q": [
+            -0.34375,
+            -0.25,
+            -0.5
+          ],
+          "embedded_q": [
+            0.34375,
+            0.25,
+            -0.5
+          ],
+          "baseline_q_direct_thz": -6.606173843384268,
+          "embedded_q_direct_thz": -6.606173843384264
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/physical/2",
+      "decision": "qualified",
+      "reason": "harmonically_stable_target",
+      "max_delta_thz": 0,
+      "changed_half_q": 0,
+      "signed_modes": 221184,
+      "max_band_delta_thz": 3.297362383136715e-14,
+      "baseline_replay": {
+        "max_delta_thz": 1.3428147482841268e-13,
+        "decision": "qualified",
+        "role": "target",
+        "full_grid": true
+      },
+      "replay": {
+        "max_delta_thz": 1.3428147482841268e-13,
+        "decision": "qualified",
+        "role": "target",
+        "full_grid": true
+      },
+      "median_seconds": {
+        "baseline": {
+          "mesh": 2.072651019999739,
+          "qualify": 2.232796951500177
+        },
+        "embedded": {
+          "mesh": 1.8595764045003307,
+          "qualify": 2.018914015000064
+        }
+      },
+      "samples_seconds": {
+        "baseline": [
+          {
+            "mesh": 2.0958956449999278,
+            "qualify": 2.25669340200011
+          },
+          {
+            "mesh": 2.072224475999519,
+            "qualify": 2.2323197610003263
+          },
+          {
+            "mesh": 2.0730775639999592,
+            "qualify": 2.2332741420000275
+          },
+          {
+            "mesh": 2.0709145670002727,
+            "qualify": 2.2315194509997127
+          }
+        ],
+        "embedded": [
+          {
+            "mesh": 1.8765699209998274,
+            "qualify": 2.036941683999885
+          },
+          {
+            "mesh": 1.8649738640001488,
+            "qualify": 2.024564226000166
+          },
+          {
+            "mesh": 1.8472289069995895,
+            "qualify": 2.006583431999843
+          },
+          {
+            "mesh": 1.8541789450005126,
+            "qualify": 2.013263803999962
+          }
+        ]
+      }
+    },
+    {
+      "source": "tests/fixtures/physical/3",
+      "decision": "qualified",
+      "reason": "harmonically_stable_target",
+      "max_delta_thz": 0,
+      "changed_half_q": 0,
+      "signed_modes": 294912,
+      "max_band_delta_thz": 4.285460875053104e-14,
+      "baseline_replay": {
+        "max_delta_thz": 1.3533618670180658e-13,
+        "decision": "qualified",
+        "role": "target",
+        "full_grid": true
+      },
+      "replay": {
+        "max_delta_thz": 1.3533618670180658e-13,
+        "decision": "qualified",
+        "role": "target",
+        "full_grid": true
+      },
+      "median_seconds": {
+        "baseline": {
+          "mesh": 3.930847940500371,
+          "qualify": 4.197862987999997
+        },
+        "embedded": {
+          "mesh": 3.4825984329997937,
+          "qualify": 3.748988296999869
+        }
+      },
+      "samples_seconds": {
+        "baseline": [
+          {
+            "mesh": 3.9307228759998907,
+            "qualify": 4.195649299000252
+          },
+          {
+            "mesh": 3.9336115600003723,
+            "qualify": 4.201705669000148
+          },
+          {
+            "mesh": 3.930973005000851,
+            "qualify": 4.200076676999743
+          },
+          {
+            "mesh": 3.9258994599999824,
+            "qualify": 4.192050553000172
+          }
+        ],
+        "embedded": [
+          {
+            "mesh": 3.4837313600000925,
+            "qualify": 3.7504643019997275
+          },
+          {
+            "mesh": 3.5058094239998354,
+            "qualify": 3.7738705309998295
+          },
+          {
+            "mesh": 3.481465505999495,
+            "qualify": 3.7475122920000103
+          },
+          {
+            "mesh": 3.4722894440001255,
+            "qualify": 3.7376596069998413
+          }
+        ]
+      }
+    },
+    {
+      "source": "../98_publish/data/fresh/mp-1096718/evaluation/1",
+      "decision": "inconclusive",
+      "reason": "force_cell_minimum_convergence",
+      "max_delta_thz": 5.218048215738236e-15,
+      "changed_half_q": 2,
+      "signed_modes": 98304,
+      "max_band_delta_thz": 5.562217353372034e-14,
+      "baseline_replay": {
+        "max_delta_thz": 7.749356711883593e-14,
+        "decision": "inconclusive",
+        "role": "target",
+        "full_grid": false
+      },
+      "replay": {
+        "max_delta_thz": 7.749356711883593e-14,
+        "decision": "inconclusive",
+        "role": "target",
+        "full_grid": false
+      },
+      "changed_half_minima": [
+        {
+          "force_cell": 3,
+          "baseline_q": [
+            0.125,
+            0,
+            -0.0625
+          ],
+          "embedded_q": [
+            -0.125,
+            0,
+            0.0625
+          ],
+          "baseline_q_direct_thz": 0.20661143151434058,
+          "embedded_q_direct_thz": 0.20661143151434058
+        },
+        {
+          "force_cell": 4,
+          "baseline_q": [
+            0,
+            0.0625,
+            -0.0625
+          ],
+          "embedded_q": [
+            0,
+            -0.0625,
+            0.0625
+          ],
+          "baseline_q_direct_thz": 0.2542161854350073,
+          "embedded_q_direct_thz": 0.2542161854350073
+        }
+      ]
+    },
+    {
+      "source": "../98_publish/data/fresh/mp-631545/evaluation/1",
+      "decision": "real_space_conflict",
+      "reason": "real_space_conflict",
+      "max_delta_thz": 2.1690982343613996e-14,
+      "changed_half_q": 2,
+      "signed_modes": 98304,
+      "max_band_delta_thz": 1.0314518336662637e-12,
+      "baseline_replay": {
+        "max_delta_thz": 5.935529845402243e-14,
+        "decision": "real_space_conflict",
+        "role": "target",
+        "full_grid": false
+      },
+      "replay": {
+        "max_delta_thz": 3.7664316110408436e-14,
+        "decision": "real_space_conflict",
+        "role": "target",
+        "full_grid": false
+      },
+      "changed_half_minima": [
+        {
+          "force_cell": 3,
+          "baseline_q": [
+            -0.0625,
+            -0.3125,
+            -0.1875
+          ],
+          "embedded_q": [
+            0.0625,
+            0.3125,
+            0.1875
+          ],
+          "baseline_q_direct_thz": -0.33386771523181474,
+          "embedded_q_direct_thz": -0.33386771523181474
+        },
+        {
+          "force_cell": 4,
+          "baseline_q": [
+            0.0625,
+            0,
+            0.0625
+          ],
+          "embedded_q": [
+            -0.0625,
+            0,
+            -0.0625
+          ],
+          "baseline_q_direct_thz": -0.06268786056064456,
+          "embedded_q_direct_thz": -0.06268786056064456
+        }
+      ]
+    },
+    {
+      "source": "../98_publish/data/fresh/mp-631389/evaluation/1",
+      "decision": "inconclusive",
+      "reason": "half_full_mesh_convergence",
+      "max_delta_thz": 0,
+      "changed_half_q": 0,
+      "signed_modes": 294912,
+      "max_band_delta_thz": 1.9259593919684903e-13,
+      "baseline_replay": {
+        "max_delta_thz": 1.8170187576771468e-13,
+        "decision": "inconclusive",
+        "role": "target",
+        "full_grid": false
+      },
+      "replay": {
+        "max_delta_thz": 1.8170187576771468e-13,
+        "decision": "inconclusive",
+        "role": "target",
+        "full_grid": false
+      }
+    },
+    {
+      "source": "../10_cell_variable_train/evidence/test/s29/mp-1180648/695d304e3f5a6afc93c6f4e605bb2760fa18fa4796346ac43d135711eaa5b68e",
+      "decision": "qualified",
+      "reason": "harmonically_stable_target",
+      "max_delta_thz": 3.3029134982598407e-15,
+      "changed_half_q": 1,
+      "signed_modes": 98304,
+      "max_band_delta_thz": 4.183331198809315e-12,
+      "baseline_replay": {
+        "max_delta_thz": 3.3181790648484366e-14,
+        "decision": "qualified",
+        "role": "target",
+        "full_grid": true
+      },
+      "replay": {
+        "max_delta_thz": 3.6484704146744207e-14,
+        "decision": "qualified",
+        "role": "target",
+        "full_grid": true
+      },
+      "changed_half_minima": [
+        {
+          "force_cell": 4,
+          "baseline_q": [
+            0.3125,
+            0,
+            0.375
+          ],
+          "embedded_q": [
+            -0.3125,
+            0,
+            -0.375
+          ],
+          "baseline_q_direct_thz": -0.09672297078139819,
+          "embedded_q_direct_thz": -0.09672297078139819
+        }
+      ]
+    }
+  ]
+}

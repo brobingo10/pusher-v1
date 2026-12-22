@@ -1,0 +1,13 @@
+{
+  "sites": 128,
+  "force_sites": 8192,
+  "edges": 266240,
+  "times_s": [
+    0.95625,
+    0.94514,
+    0.94585
+  ],
+  "rss_high_water_kib": 2647472,
+  "cuda_peak_bytes": 18777376768,
+  "cuda_reserved_bytes": 20940062720
+}

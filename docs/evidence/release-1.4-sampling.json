@@ -1,0 +1,22 @@
+{
+  "HoGa2": {
+    "fresh_screen": "257552d13523747d0c06f75a74e26c32670f3d193d53f475673d1a7aa7683f5a",
+    "fresh_spectrum": "618b259413d24ef6032a6ba91398a31e91ceff42ac9a54f443a12599d648ba45",
+    "identical_choices_on_fresh_screens": 4,
+    "identical_on_frozen_screen": 4,
+    "max_coordinate_delta_angstrom": 8.471310138702393e-06,
+    "original_screen": "e746cef74d269bd642a154a0165781e4cf09689565acbfd5d3ebd23876f4e4bd",
+    "original_spectrum": "798104549cbd1b636f799040f26360279ca352cb16bb67d67a93aef4fc9b01df",
+    "proposals": 4
+  },
+  "ZrIr": {
+    "fresh_screen": "c6a33249d8e5a542d0000d7243463342d045e43912f2d19a8788e2ecb2a38ce3",
+    "fresh_spectrum": "f8996b03bf37839232c270d58d7f0ae4cd86ed9d77f3da6de6d6a4d1dbc2a2ea",
+    "identical_choices_on_fresh_screens": 3,
+    "identical_on_frozen_screen": 4,
+    "max_coordinate_delta_angstrom": 7.923576049506664e-06,
+    "original_screen": "ded194cb75c95e3cea28225ac54ea034c09649c318ee25b0fa81fa20830c9be1",
+    "original_spectrum": "2da9f30c3b38bb2301bcd336c829d9fcc2a862cca4531d42db26b3df0f04700d",
+    "proposals": 4
+  }
+}
