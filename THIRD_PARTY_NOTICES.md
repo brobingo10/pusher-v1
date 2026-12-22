@@ -32,8 +32,8 @@ SOFTWARE.
 
 The following CC BY 4.0 sources supplied structures for the Pusher TACE collection. Pusher fixed the lattice, relaxed, displaced and relabelled the structures with the pinned potential. The original source labels do not determine the Pusher decisions.
 
-- Hrushikesh Sahasrabuddhe et al., [Materials Project Harmonic Phonon Dataset v1.2](https://doi.org/10.5281/zenodo.24510482). The HoGa₂ example is mp-1256. The included POSCAR is the original decompressed file. The screened parent, archived test cases and example daughters are derived records. The training subset includes mp-89.
-- 李文考, [PhononBench-MP40 V1](https://doi.org/10.57760/sciencedb.38735), Science Data Bank. The training subset includes mp-2647103, mp-1227075 and mp-1172831.
+- Hrushikesh Sahasrabuddhe et al., [Materials Project Harmonic Phonon Dataset v1.2](https://doi.org/10.5281/zenodo.24510482). The HoGa₂ example is mp-1256. The included POSCAR and [mp-3080](docs/supercell/mp-3080.vasp) are original decompressed files. The [54-site HoGa₂ benchmark](docs/supercell/HoGa2-332.vasp) is a 3 × 3 × 2 repeat of mp-1256 with sites grouped by species. The screened parent, archived test cases and example daughters are derived records. The training subset includes mp-89.
+- 李文考, [PhononBench-MP40 V1](https://doi.org/10.57760/sciencedb.38735), Science Data Bank. The training subset includes mp-2647103, mp-1227075 and mp-1172831. The budget benchmark includes mp-1105918 and mp-1215038.
 - The ZrIr CIF (mp-1017541) is from the Materials Project parent set distributed with the [Pusher inference prototype](https://github.com/brobingo10/pusher-inference).
 - [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) applies to the attributed datasets. Follow the upstream terms for the respective software, weights and data.
 

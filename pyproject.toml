@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pusher-crystals"
-version = "1.3.0"
+version = "1.4.0"
 description = "Generate and verify crystal daughters with Learned Portfolio, LowK and zero-pressure relaxation"
 requires-python = ">=3.12,<3.13"
 readme = "README.md"

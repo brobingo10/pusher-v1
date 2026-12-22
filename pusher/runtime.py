@@ -10,6 +10,7 @@ from pathlib import Path
 
 import torch
 
+from pusher_model.budget import VRAM_FRACTION
 from pusher_model.inference import WEIGHTS_SHA256, flow_numerics, load_flow, load_snapshot_flow
 from pusher_model.joint_flow import JOINT_FORMAT, JointFlow
 from pusher_model.tace_encoder import TACE_SHA256
@@ -18,6 +19,8 @@ from pusher_selector.schedule import STRATEGIES
 
 from . import __version__
 from .artifacts import sha
+from . import memory
+from .budget import FORCE_FACTOR, resolve
 from .physics import PROTOCOL, calculator
 from .progress import task
 from .weights import ensure
@@ -37,7 +40,7 @@ VARIABLE_SELECTOR_SHA = "5304d2b4499ab3bb4e5bac4c66f14351a3c5f7b6f468d944e459d5d
 class Config:
     samples: int = 4
     seed: int | None = None
-    max_sites: int = 48
+    max_sites: int | str = "auto"
     strategy: str | None = None
     temperature: float = 1.0
     diversity: float = 1.0
@@ -50,6 +53,9 @@ class Config:
     cell: str = "variable"
     parent_id: str | None = None
     offline: bool = False
+    parent_copies: int | None = None
+    max_force_sites: int | None = None
+    vram_fraction: float = VRAM_FRACTION
 
     def __post_init__(self):
         if self.cell not in ("fixed", "variable"):
@@ -74,8 +80,18 @@ class Config:
                 object.__setattr__(self, "checkpoint", VARIABLE_JOINT if self.cell == "variable" else JOINT)
             if self.selector is None and self.cell == "variable" and self.strategy != "unlearned":
                 object.__setattr__(self, "selector", VARIABLE_SELECTOR)
-        if not all(type(x) is int and x >= 1 for x in (self.samples, self.threads, self.max_sites)):
-            raise ValueError("Expected positive integral samples, threads and site cap")
+        if not all(type(x) is int and x >= 1 for x in (self.samples, self.threads)) or (
+            self.parent_copies is not None and (type(self.parent_copies) is not int or self.parent_copies < 1)
+        ):
+            raise ValueError("Expected positive integral samples, threads and parent copies")
+        if self.max_sites != "auto" and (type(self.max_sites) is not int or self.max_sites < 1):
+            raise ValueError("Use auto or a positive integer for --max-sites")
+        if self.max_force_sites is not None and (
+            type(self.max_force_sites) is not int or self.max_force_sites < FORCE_FACTOR
+        ):
+            raise ValueError(f"Use an integer of at least {FORCE_FACTOR} for --max-force-sites")
+        if type(self.vram_fraction) not in (int, float) or not 0 < self.vram_fraction <= 1:
+            raise ValueError("--vram-fraction must be in (0, 1]")
         if type(self.seed) is not int or not 0 <= self.seed < 2**64:
             raise ValueError("Seed must be an unsigned 64-bit integer")
         if (self.strategy is not None and self.strategy not in STRATEGIES) or self.generator not in (
@@ -87,6 +103,16 @@ class Config:
             raise ValueError("Unknown selector strategy or coefficient generator")
         if not (0 < self.temperature < math.inf and 0 <= self.diversity < math.inf):
             raise ValueError("Use finite positive temperature and nonnegative diversity")
+
+    def budget(self, parent_sites, *, resources=None):
+        return resolve(
+            parent_sites,
+            self.max_sites,
+            self.parent_copies,
+            self.max_force_sites,
+            resources=resources,
+            vram_fraction=self.vram_fraction,
+        )
 
 
 @contextmanager
@@ -136,6 +162,13 @@ class Session:
         torch.set_float32_matmul_precision("highest")
         torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
 
+    def resources(self, degree):
+        return memory.snapshot(self.device, degree, loaded="calc" in self.__dict__)
+
+    def budget(self, parent):
+        resources = self.resources(memory.neighbors(parent))
+        return self.config.budget(len(parent["geometry"]["species"]), resources=resources)
+
     @cached_property
     def weights(self):
         return ensure(self.config.tace, download=not self.config.offline)
@@ -148,7 +181,7 @@ class Session:
                 "Use pusher sample on a screened directory for CPU proposals."
             )
         with task("Loading TACE-OAM-L"), native_backend():
-            return calculator(self.weights, self.device)
+            return calculator(self.weights, self.device, vram_fraction=self.config.vram_fraction)
 
     @cached_property
     def checkpoint_digest(self):
@@ -214,6 +247,9 @@ class Session:
             diversity=cfg.diversity,
             samples=cfg.samples,
             max_sites=cfg.max_sites,
+            parent_copies=cfg.parent_copies,
+            max_force_sites=cfg.max_force_sites,
+            vram_fraction=cfg.vram_fraction,
             generator=cfg.generator,
             runtime=self.runtime,
             **cell_identity(cfg.cell),

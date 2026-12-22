@@ -9,6 +9,7 @@ import spglib
 from ase import Atoms
 from ase.optimize import BFGS
 
+from pusher_model.budget import VRAM_FRACTION
 from pusher_model.daughter_physics import geometry_sha256
 from pusher_model.tace_encoder import TACE_SHA256
 
@@ -42,6 +43,7 @@ POLICY = dict(
     nac=False,
 )
 PROTOCOL = hashlib.sha256(json.dumps(POLICY, sort_keys=True).encode()).hexdigest()
+DAUGHTER_VERIFICATION = "adaptive_fc3_v1"
 
 
 def geometry(atoms):
@@ -52,7 +54,7 @@ def geometry(atoms):
     )
 
 
-def calculator(path, device):
+def calculator(path, device, *, vram_fraction=VRAM_FRACTION):
     import torch
     from tace.interface.ase import TACEAseCalc
 
@@ -69,7 +71,7 @@ def calculator(path, device):
 
     if not any(isinstance(m, TensorProductConv) for m in calc.model.modules()):
         raise RuntimeError("Expected fused TACE")
-    return bounded(calc)
+    return bounded(calc, fraction=vram_fraction)
 
 
 def atoms(g, calc=None):
@@ -183,24 +185,22 @@ def cell(rec, calc, work, size, parent):
         images, blocks = dense._periodic_blocks(ph, ar, POLICY)
     factor = POLICY["unit_frequency_factor_thz"]
     _, rigid = dense._gamma(images, blocks, ph.primitive.masses, factor)
-    half, full = [
-        dense._dense_grid(
-            images,
-            blocks,
-            np.full(3, k, dtype=int),
-            rigid,
-            factor,
-            POLICY["frequency_floor_thz"],
-            False,
-            expansion=rec.get("expansion_matrix"),
-        )
-        for k in POLICY["meshes"]
-    ]
+    half, fine = POLICY["meshes"]
+    full = dense._dense_grid(
+        images,
+        blocks,
+        np.full(3, fine, dtype=int),
+        rigid,
+        factor,
+        POLICY["frequency_floor_thz"],
+        False,
+        expansion=rec.get("expansion_matrix"),
+        half_grid=np.full(3, half, dtype=int),
+    )
     if parent and size == 3 and full["minimum_frequency_thz"] < POLICY["frequency_floor_thz"]:
         mesh = fd._mesh(ph, np.full(3, POLICY["conditioning_grid"], dtype=int))
         fd._parent_outputs(g, masses, base, ph, order, mesh, rigid, work.parent, tag, PROTOCOL)
     full.update(
-        half_mesh=half,
         max_force_ev_a=float(np.linalg.norm(base["forces_ev_a"], axis=1).max()),
         force_cell=size,
         supercell_sites=len(ph.supercell),
@@ -245,13 +245,20 @@ def gamma_diagnostic(rec, out, size):
     )
 
 
-def qualify(rec, calc, out, role):
+def qualify(rec, calc, out, role, *, adaptive=True, collect=None):
+    """Measure cells in order, deferring even the batched 4³ forces until needed."""
     if not rec["converged"]:
         return dict(decision="nonconverged", reason="relaxation", cells=[])
+    adaptive = adaptive and role == "target"
+    if collect and not adaptive:
+        # Pre-adaptive LowK runs charged both cells even if the 3³ Γ test failed.
+        collect(out, rec, calc)
     cells = []
     for k in POLICY["force_cells"]:
+        if collect and adaptive:
+            collect(out, rec, calc, sizes=(k,))
         try:
-            cells.append(cell(rec, calc, out / f"fc{k}", k, role == "parent"))
+            cells.append(cell(rec, None if collect else calc, out / f"fc{k}", k, role == "parent"))
         except ValueError as e:
             if str(e) != GAMMA_AMBIGUOUS:
                 raise
@@ -261,7 +268,12 @@ def qualify(rec, calc, out, role):
                 cells=[],
                 completed_cells=cells,
                 diagnostic=gamma_diagnostic(rec, out, k),
+                **({"skipped_force_cells": [4]} if adaptive and k == 3 else {}),
             )
+        if adaptive and k == 3:
+            decision, reason = dense.decide(cells, role, POLICY, allow_veto=True)
+            if decision != "pending":
+                return {"decision": decision, "reason": reason, "cells": cells, "skipped_force_cells": [4]}
     decision, reason = dense.decide(cells, role, POLICY)
     return dict(decision=decision, reason=reason, cells=cells)
 

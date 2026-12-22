@@ -7,11 +7,11 @@ from .artifacts import load, serialize, sha
 from .physics import POLICY, atoms, fd, force_matrix
 
 
-def _bands(ax, rec, raw):
-    """Use the accepted cell's own Bravais path and the larger force lattice."""
+def _bands(ax, rec, raw, size):
+    """Use the verified structure's Bravais path and the largest measured force lattice."""
     g = rec["geometry"]
     a = atoms(g)
-    ph = fd._phonon(g, a.get_masses(), force_matrix(rec, 4), POLICY)
+    ph = fd._phonon(g, a.get_masses(), force_matrix(rec, size), POLICY)
     with np.load(raw, allow_pickle=False) as ar:
         ph.force_constants = ar["compact_fc_conditioned_ev_a2"].copy()
     try:
@@ -34,7 +34,10 @@ def _bands(ax, rec, raw):
         x, ticks, _ = path.get_linear_kpoint_axis()
         labels = ["Γ", "(½,0,0)", "(½,½,0)", "(½,½,½)", "Γ"]
         caption = "fractional coordinates"
-    freq = ph.run_qpoints(path.kpts).frequencies
+    chunk = fd.qpoint_chunk(3 * len(a))
+    freq = np.concatenate(
+        [ph.run_qpoints(path.kpts[i : i + chunk]).frequencies for i in range(0, len(path.kpts), chunk)]
+    )
     # A zero-length segment separates two disconnected path sections.
     cuts = np.flatnonzero(np.diff(x) == 0) + 1
     for indices in np.split(np.arange(len(x)), cuts):
@@ -44,7 +47,7 @@ def _bands(ax, rec, raw):
         axis.setdefault(tick, []).append("Γ" if label == "G" else label)
     ax.set_xticks(list(axis), ["|".join(names) for names in axis.values()])
     ax.set_xlim(0, x[-1])
-    ax.set_xlabel(f"Wave vector  ·  {caption}  ·  4×4×4 force lattice")
+    ax.set_xlabel(f"Wave vector  ·  {caption}  ·  {size}×{size}×{size} force lattice")
 
 
 def plot_phonons(folder, rec, row, path):
@@ -52,7 +55,6 @@ def plot_phonons(folder, rec, row, path):
     ax = fig.subplots()
     parent = row["structure"] == "parent"
     measurement = load(folder / ("screen.json" if parent else "verification.json"))
-    raw = folder / "fc4/raw.npz"
     if parent and not (folder / "relaxed.json").exists():
         # Imported screens do not contain the full signed-force archive.
         spectrum = folder / "spectrum.npz"
@@ -64,9 +66,12 @@ def plot_phonons(folder, rec, row, path):
         ax.hist(freq.ravel(), weights=weights, bins=56, orientation="horizontal", color="#136b80")
         ax.set_xlabel("Weighted mode count  ·  8×8×8 conditioning mesh")
     else:
-        if sha(raw) != measurement["cells"][-1]["ifc_sha256"]:
+        cell = measurement["cells"][-1]
+        size = cell["force_cell"]
+        raw = folder / f"fc{size}/raw.npz"
+        if sha(raw) != cell["ifc_sha256"]:
             raise ValueError(f"Force constants changed at {raw}")
-        _bands(ax, rec, raw)
+        _bands(ax, rec, raw, size)
     ax.set_ylabel("Signed frequency (THz)")
     ax.grid(color="#dde3e9", lw=0.7)
     ax.set_axisbelow(True)

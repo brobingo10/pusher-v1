@@ -43,7 +43,7 @@ class LowKTests(unittest.TestCase):
         self.assertEqual(identity["generator"], "lowk")
         self.assertEqual(identity["strategy"], "portfolio")
         self.assertEqual(identity["cell_protocol"], CELL_ID)
-        self.assertEqual((identity["samples"], identity["max_sites"], Config().seed), (4, 48, 29))
+        self.assertEqual((identity["samples"], identity["max_sites"], Config().seed), (4, "auto", 29))
         self.assertEqual(Config(generator="flow", cell="fixed").seed, 13)
         with self.assertRaisesRegex(ValueError, "v1.0"):
             _ = Session(Config(selector=VARIABLE_SELECTOR, device="cpu")).identity
@@ -57,7 +57,7 @@ class LowKTests(unittest.TestCase):
                 Config(**kw)
 
     def compare(self, device):
-        config = Config(device=device, parent_id=PARENT.name, tace=Path("absent.pt"))
+        config = Config(device=device, parent_id=PARENT.name, max_sites=48, tace=Path("absent.pt"))
         with (
             patch.object(Session, "model", new_callable=PropertyMock, side_effect=AssertionError),
             patch.object(Session, "calc", new_callable=PropertyMock, side_effect=AssertionError),

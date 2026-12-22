@@ -169,10 +169,12 @@ def _displaced(ph, index):
     return a
 
 
-def forces(folder, record, calc):
-    """Collect both signed force cells before running the standard CPU phonon decision."""
+def forces(folder, record, calc, *, sizes=None):
+    """Collect signed forces only for the requested cells, retaining per-cell batching."""
     g = record["geometry"]
-    for k in POLICY["force_cells"]:
+    if sizes is None:
+        sizes = POLICY["force_cells"]
+    for k in sizes:
         d = folder / f"fc{k}"
         bind(d / "identity.json", force_identity(record, k))
         if (d / "raw.npz").exists() and (d / "baseline.npz").exists():

@@ -79,7 +79,7 @@ class CLITests(unittest.TestCase):
                 self.assertFalse(json.loads(p.stdout)["ok"])
             else:
                 self.assertEqual(p.returncode, 0)
-                self.assertIn("1.3.0", p.stdout)
+                self.assertIn("1.4.0", p.stdout)
 
     def test_errors_are_actionable_and_do_not_write_outputs(self):
         bad = Path("bad.cif")
@@ -111,6 +111,21 @@ class CLITests(unittest.TestCase):
             status = json.loads(invoke("doctor", "--offline", "--device", "cpu", "--json", code=1)[0])
             self.assertFalse(status["ok"])
             self.assertIn("--download", status["checks"][-1]["detail"])
+
+    def test_budget_is_visible_and_reused_across_commands(self):
+        args = ("sample", PARENT, "--device", "cpu", "--offline", "--out", self.run_dir, "--plain")
+        with patch("pusher.memory.host_available", return_value=4 << 30) as probe:
+            stdout, _ = invoke(*args, "--max-sites", "auto", "--max-force-sites", 3072)
+            self.assertIn("Site cap 48", stdout)
+            probe.assert_called_once()
+        with patch("pusher.memory.snapshot", side_effect=AssertionError("unexpected replanning")):
+            budget = json.loads(invoke("summary", self.run_dir, "--json")[0])["supercell_budget"]
+            self.assertEqual(budget["max_sites"], 48)
+            self.assertEqual(budget["resources"], load(self.run_dir / "resources.json"))
+            self.assertEqual(load(self.run_dir / "plan.json")["max_sites"], "auto")
+        second = self.root / "fixed"
+        invoke("sample", PARENT, "--device", "cpu", "--out", second, "--max-sites", 48, "--offline")
+        self.assertEqual(load(second / "draws.json")["draws"], load(self.run_dir / "draws.json")["draws"])
 
     def test_noninteractive_batch_isolates_errors_and_resumes(self):
         a, b = self.root / "a/seed", self.root / "b/seed"
@@ -144,6 +159,8 @@ class CLITests(unittest.TestCase):
         self.assertEqual((ok / "summary.csv").stat().st_mtime_ns, stamp)
         result = json.loads(invoke("summary", self.run_dir, "--json")[0])
         self.assertEqual([p["state"] for p in result["parents"]], ["complete", "complete"])
+        self.assertEqual([p["max_sites"] for p in result["parents"]], [1, 1])
+        self.assertEqual([p["max_index"] for p in result["parents"]], [0, 0])
         with (self.run_dir / "summary.csv").open() as f:
             self.assertEqual([r["run"] for r in csv.DictReader(f)], ["001-seed", "002-seed"])
 

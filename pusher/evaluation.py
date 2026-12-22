@@ -5,7 +5,7 @@ from pusher_model.release_geometry import _Geometries
 from . import deduplication, disjoint, reduction, variable
 from .artifacts import bind, sha
 from .artifacts import load as read
-from .physics import POLICY, PROTOCOL, atoms, qualify, relax
+from .physics import DAUGHTER_VERIFICATION, POLICY, PROTOCOL, atoms, qualify, relax
 from .progress import log, track
 from .replay import check_trajectory, replay
 from .structures import parent_equivalent
@@ -95,8 +95,11 @@ def measure(
     lowk=False,
     reduce_cells=True,
     physical_matching=True,
+    adaptive=True,
 ):
     identity = variable.cell_identity(cell)
+    if adaptive:
+        identity.update(daughter_verification=DAUGHTER_VERIFICATION)
     reduce_cells = cell == "variable" and reduce_cells
     physical_matching = reduce_cells and physical_matching
     if reduce_cells:
@@ -138,17 +141,18 @@ def measure(
         path = loc / "verification.json"
         if not checking and not path.exists():
             record = reduction.verification_record(loc)
-            if lowk:
-                disjoint.forces(loc, record, calc)
-            bind(path, qualify(record, None if lowk else calc, loc, "target"))
+            collect = disjoint.forces if lowk else None
+            bind(path, qualify(record, calc, loc, "target", adaptive=adaptive, collect=collect))
         evidence = read(path)
         group.update(verification_sha256=sha(path), decision=evidence["decision"], reason=evidence["reason"])
-        if cell == "variable":
+        if cell == "variable" or adaptive:
             completed = evidence["cells"] or evidence.get("completed_cells", [])
             group["force_cells"] = [c["force_cell"] for c in completed]
             if evidence["reason"] == "gamma_translations":
                 group["force_cells"].append(evidence["diagnostic"]["force_cell"])
-        check = replay(loc, quarantine=lowk)
+        if "skipped_force_cells" in evidence:
+            group["skipped_force_cells"] = evidence["skipped_force_cells"]
+        check = replay(loc, quarantine=lowk, adaptive=adaptive)
         if checking:
             original = read(loc / "replay.json")
             # Last-bit differences in independent CPU eigensolves are allowed.
@@ -165,7 +169,7 @@ def measure(
             group.update(decision=check["decision"], reason=check["reason"])
         for i in group["members"]:
             attempts[i]["status"] = group["decision"]
-        if lowk:
+        if lowk and not adaptive:
             group["force_cells"] = POLICY["force_cells"]
         minima = [level["minimum_frequency_thz"] for cell in cells for level in (cell["half_mesh"], cell)]
         group.update(

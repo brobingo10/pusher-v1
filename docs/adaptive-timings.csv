@@ -1,0 +1,17 @@
+pid,arm,seconds,parent,proposed,steps,representatives,daughter_fc4,skipped,vetoes_on_fixed_evidence,strict,tolerance_only,groups
+mp-1207181,baseline,23.873837855999682,no_parent_instability,0,0,0,0,0,0,0,0,[]
+mp-1207181,adaptive,23.643773798999973,no_parent_instability,0,0,0,0,0,0,0,0,[]
+mp-974882,baseline,55.98577029599983,qualified,4,580,1,1,0,0,1,0,"[[[0, 1, 2], 8, 8, ""strict""]]"
+mp-974882,adaptive,56.74055425300003,qualified,4,578,1,1,0,0,1,0,"[[[0, 1, 2], 8, 8, ""strict""]]"
+mp-977128,baseline,95.96005684199963,qualified,4,421,3,3,0,3,0,0,"[[[0], 16, 16, ""rejected""], [[1, 2], 8, 8, ""rejected""], [[3], 12, 12, ""rejected""]]"
+mp-977128,adaptive,60.27798441899995,qualified,4,428,3,0,3,3,0,0,"[[[0], 16, 16, ""rejected""], [[1, 2], 8, 8, ""rejected""], [[3], 12, 12, ""rejected""]]"
+mp-1096718,baseline,60.554011127000194,qualified,4,870,2,2,0,2,0,0,"[[[1], 4, 4, ""rejected""], [[3], 8, 8, ""rejected""]]"
+mp-1096718,adaptive,58.73806257300021,qualified,4,1025,2,1,1,1,1,0,"[[[1], 4, 4, ""strict""], [[3], 8, 8, ""rejected""]]"
+mp-976061,baseline,48.735518404999766,qualified,4,312,2,2,0,1,1,0,"[[[0, 1], 8, 8, ""strict""], [[2, 3], 4, 4, ""rejected""]]"
+mp-976061,adaptive,47.32469985199987,qualified,4,320,2,1,1,1,1,0,"[[[0, 1], 8, 8, ""strict""], [[2, 3], 4, 4, ""rejected""]]"
+mp-1187004,baseline,156.27163293400008,qualified,4,374,3,3,0,2,0,0,"[[[0], 32, 32, ""rejected""], [[1, 2], 4, 4, ""rejected""], [[3], 8, 4, ""rejected""]]"
+mp-1187004,adaptive,89.00004265200005,qualified,4,371,3,1,2,2,1,0,"[[[0], 32, 32, ""rejected""], [[1, 2], 4, 4, ""rejected""], [[3], 8, 4, ""strict""]]"
+mp-1183948,baseline,24.887116824999794,no_parent_instability,0,0,0,0,0,0,0,0,[]
+mp-1183948,adaptive,27.899486185000114,no_parent_instability,0,0,0,0,0,0,0,0,[]
+mp-1100442,baseline,54.22317580100025,qualified,4,1004,1,1,0,0,0,0,"[[[3], 6, 6, ""rejected""]]"
+mp-1100442,adaptive,55.47338501599961,qualified,4,1003,1,1,0,0,0,0,"[[[3], 6, 6, ""rejected""]]"

@@ -2,13 +2,15 @@
 
 from pathlib import Path
 
+from pusher_model.budget import VRAM_FRACTION
 from pusher_model.daughter_physics import geometry_sha256
 from pusher_selector.sample import screened_parent
 
-from . import deduplication, reduction
+from . import deduplication, memory, reduction
 from .artifacts import bind, exclusive, load, serialize, sha
+from .budget import check_force_size, check_memory, resolve
 from .evaluation import measure
-from .physics import POLICY, PROTOCOL, screen_parent
+from .physics import DAUGHTER_VERIFICATION, POLICY, PROTOCOL, screen_parent
 from .progress import log, task
 from .replay import replay
 from .runtime import SELECTOR_SHA, Config, Session
@@ -23,7 +25,14 @@ def _prepare(source, out, session):
         with task("Checking screened parent"):
             return import_parent(source, folder)
     with task("Screening parent at fixed lattice"):
-        screen = screen_parent(read_crystal(source), session.calc, folder)
+        geometry = read_crystal(source)
+        n = len(geometry["species"])
+        check_force_size(n, session.config.max_force_sites)
+        if session.device.type == "cuda":
+            check_memory(
+                n, session.resources(memory.neighbors(dict(geometry=geometry))), session.config.vram_fraction
+            )
+        screen = screen_parent(geometry, session.calc, folder)
         bind(folder / "replay.json", replay(folder, parent=True))
     write_cif(folder / "parent.cif", load(folder / "relaxed.json")["geometry"])
     if screen["decision"] != "qualified":
@@ -36,6 +45,26 @@ def _receipt(out):
         plan_sha256=sha(out / "plan.json"),
         screen_sha256=sha(out / "parent/screen.json"),
         draws_sha256=sha(out / "draws.json"),
+    )
+
+
+def _budget(out, plan, parent, session=None):
+    # Pin the resource decision before the first RNG draw. Verification is offline.
+    resources = None
+    if "vram_fraction" in plan and "max_force_sites" in plan:
+        path = out / "resources.json"
+        if session is not None and not path.exists():
+            resources = session.resources(memory.neighbors(parent))
+            bind(path, resources)
+        else:
+            resources = load(path)
+    return resolve(
+        len(parent["geometry"]["species"]),
+        plan["max_sites"],
+        plan.get("parent_copies"),
+        plan.get("max_force_sites"),
+        resources=resources,
+        vram_fraction=plan.get("vram_fraction", VRAM_FRACTION),
     )
 
 
@@ -60,7 +89,16 @@ def _read_run(out):
     if load(out / "parent/protocol.json") != POLICY:
         raise ValueError("Stored parent protocol changed")
     if batch["parent_decision"] == "qualified":
-        screened_parent(out / "parent")
+        parent, _, _ = screened_parent(out / "parent")
+        if "max_force_sites" in plan:
+            budget = _budget(out, plan, parent)
+            if batch.get("supercell_budget") != budget:
+                raise ValueError("Stored supercell budget disagrees with the parent or plan")
+            cap = budget["max_sites"]
+        else:
+            cap = plan["max_sites"]
+        if any(len(d["geometry"]["species"]) > cap for d in batch["draws"]):
+            raise ValueError("Proposal exceeds the recorded site budget")
     if batch["draws"] and len(batch["draws"]) != plan["samples"]:
         raise ValueError("Missing proposals")
     return plan, batch
@@ -98,6 +136,16 @@ def _propose(source, out, session, seed):
         raise RuntimeError(
             "Screening a raw crystal requires CUDA. Use a screened directory for CPU sampling."
         )
+    # An interrupted v1.3 run has a fixed integer cap and no policy fields.
+    old = load(path) if path.exists() else plan
+    legacy = "max_force_sites" not in old
+    if legacy and old.get("pusher") == "1.3.0":
+        # Never rewrite a pre-upgrade plan. All other settings must still match.
+        plan["pusher"] = old["pusher"]
+    if legacy and plan["max_force_sites"] is None and plan["parent_copies"] is None:
+        del plan["max_force_sites"], plan["parent_copies"]
+    if "vram_fraction" not in old and plan["vram_fraction"] == VRAM_FRACTION:
+        del plan["vram_fraction"]
     bind(path, plan)
     if (out / "receipt.json").exists():
         return _read_run(out)[1]
@@ -110,10 +158,22 @@ def _propose(source, out, session, seed):
             raise ValueError("Parent file changed during preparation")
         source = saved
     parent, catalog, screen = _prepare(source, out, session)
+    budget = None
     if parent is None:
         draws, reason = [], screen["reason"]
     else:
-        draws, reason = sample(session, parent, catalog, seed)
+        budget = _budget(out, plan, parent, session)
+        cap = budget["max_sites"]
+        if "resources" in budget:
+            log(
+                f"Estimated peak · {budget['reserved_vram_bytes'] / 2**30:.2f} GiB reserved VRAM "
+                f"· {budget['peak_ram_bytes'] / 2**30:.2f} GiB RAM · limited by {budget['limiting_factor']}"
+            )
+        log(
+            f"Supercell budget · {budget['parent_sites']} parent sites · up to {cap} generation sites "
+            f"· {budget['largest_force_cell_sites']} force sites"
+        )
+        draws, reason = sample(session, parent, catalog, seed, budget=budget)
     for i, draw in enumerate(draws):
         draw["cif"] = f"draw-{i + 1:03d}.cif"
         write_cif(out / "proposals" / draw["cif"], draw["geometry"])
@@ -124,6 +184,8 @@ def _propose(source, out, session, seed):
         reason=reason,
         draws=draws,
     )
+    if budget and not legacy:
+        batch["supercell_budget"] = budget
     bind(out / "draws.json", batch)
     bind(out / "receipt.json", _receipt(out))
     return batch
@@ -179,9 +241,22 @@ def _evaluate(out, session):
                 f"{previous['runtime']['threads']} threads. Use pusher resume with the original environment."
             )
         # Do not pin a run to a runtime that cannot start the physical calculation.
-        calc = None if (folder / "summary.json").exists() else session.calc
+        calc = None
+        if not (folder / "summary.json").exists():
+            sizes = {len(d["geometry"]["species"]) for d in draws}
+            check_force_size(max(sizes), plan.get("max_force_sites"))
+            if session.device.type == "cuda":
+                saved = batch.get("supercell_budget", {}).get("resources")
+                degree = (
+                    saved["neighbors"] if saved else memory.neighbors(dict(geometry=draws[0]["geometry"]))
+                )
+                available = session.resources(degree)
+                for size in sizes:
+                    check_memory(size, available, plan.get("vram_fraction", VRAM_FRACTION))
+            calc = session.calc
         reduce_cells = cell == "variable" and (previous is None or "reduction_protocol" in previous)
         physical = reduce_cells and (previous is None or "deduplication_protocol" in previous)
+        adaptive = previous is None or "daughter_verification" in previous
         bind(
             inputs,
             dict(
@@ -191,6 +266,7 @@ def _evaluate(out, session):
                 **cell_identity(cell),
                 **({"reduction_protocol": reduction.PROTOCOL} if reduce_cells else {}),
                 **({"deduplication_protocol": deduplication.PROTOCOL} if physical else {}),
+                **({"daughter_verification": DAUGHTER_VERIFICATION} if adaptive else {}),
             ),
         )
         summary = measure(
@@ -201,6 +277,7 @@ def _evaluate(out, session):
             lowk=plan["generator"] == "lowk",
             reduce_cells=reduce_cells,
             physical_matching=physical,
+            adaptive=adaptive,
         )
     else:
         summary = dict(protocol=PROTOCOL, attempts=[], groups=[], **cell_identity(cell))
@@ -225,6 +302,8 @@ def _report(out, plan, batch, summary, *, checking):
     if plan.get("cell") == "variable":
         counts.update(nominal_work(summary["attempts"], summary["groups"]))
     extra = {}
+    if "supercell_budget" in batch:
+        extra["supercell_budget"] = batch["supercell_budget"]
     if plan["generator"] == "lowk":
         extra["tolerance_only"] = [d for d in daughters if not d["strict"]]
         daughters = [d for d in daughters if d["strict"]]
@@ -256,8 +335,9 @@ def generate(parent, out, *, config=None, proposals_only=False):
 def evaluate(out, *, device="auto", threads=2, tace=None, offline=False):
     """Finish a proposals-only run, even when the proposals used another device."""
     out = Path(out)
-    config = Config(device=device, threads=threads, tace=tace, offline=offline)
     with exclusive(out):
+        fraction = load(out / "plan.json").get("vram_fraction", VRAM_FRACTION)
+        config = Config(device=device, threads=threads, tace=tace, offline=offline, vram_fraction=fraction)
         return _evaluate(out, Session(config))
 
 
@@ -297,6 +377,7 @@ def resume(
                 threads=threads if threads is not None else runtime.get("threads", 2),
                 tace=tace,
                 offline=offline,
+                vram_fraction=plan.get("vram_fraction", VRAM_FRACTION),
             )
             if not sampled:
                 options.update(
@@ -307,6 +388,8 @@ def resume(
                 )
                 options.update(
                     cell=plan.get("cell", "fixed"),
+                    parent_copies=plan.get("parent_copies"),
+                    max_force_sites=plan.get("max_force_sites"),
                     parent_id=plan.get("parent_id"),
                     seed=plan.get("study_seed", plan["seed"]),
                     checkpoint=checkpoint,
@@ -337,6 +420,7 @@ def verify(out, *, extra_q=False):
                 or inputs["protocol"] != PROTOCOL
                 or inputs.get("cell", "fixed") != cell
                 or inputs.get("cell_protocol") != plan.get("cell_protocol")
+                or inputs.get("daughter_verification", DAUGHTER_VERIFICATION) != DAUGHTER_VERIFICATION
                 or (
                     "reduction_protocol" in inputs
                     and (cell != "variable" or inputs["reduction_protocol"] != reduction.PROTOCOL)
@@ -359,6 +443,7 @@ def verify(out, *, extra_q=False):
                 lowk=plan["generator"] == "lowk",
                 reduce_cells="reduction_protocol" in inputs,
                 physical_matching="deduplication_protocol" in inputs,
+                adaptive="daughter_verification" in inputs,
             )
         else:
             summary = dict(protocol=PROTOCOL, attempts=[], groups=[], **cell_identity(cell))

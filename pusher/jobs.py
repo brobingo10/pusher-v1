@@ -79,7 +79,11 @@ def generate(args):
     report = run_parent(args.parent, out, session, proposals_only=sampling)
     if sampling:
         return dict(
-            run=str(out), state="awaiting evaluation", proposed=len(report["draws"]), reason=report["reason"]
+            run=str(out),
+            state="awaiting evaluation",
+            proposed=len(report["draws"]),
+            reason=report["reason"],
+            supercell_budget=report.get("supercell_budget"),
         )
     return publish(out, report, plots=not args.no_plots)
 
@@ -114,6 +118,9 @@ def _sources(paths):
             yield path
 
 
+_BUDGET_COLUMNS = ("parent_sites", "max_sites", "max_index", "largest_force_cell_sites")
+
+
 def batch_summary(out):
     plan = load(out / "batch.json")
     records = out / "batch-results.json"
@@ -122,8 +129,10 @@ def batch_summary(out):
     for i, path in enumerate(plan["parents"], 1):
         name = f"{i:03d}-{_stem(Path(path))}"
         row = dict(run=name, source=path, state="pending", proposed=None, strict=None, error=None)
-        if name in saved:
-            row.update({key: saved[name][key] for key in ("state", "proposed", "strict", "error")})
+        record = saved.get(name, {})
+        row.update({key: record.get(key) for key in _BUDGET_COLUMNS})
+        if record:
+            row.update({key: record[key] for key in ("state", "proposed", "strict", "error")})
         rows.append(row)
     return dict(run=str(out), parents=rows)
 
@@ -179,11 +188,13 @@ def batch(args):
                     else:
                         report = pipeline.run_parent(source, target, session)
                     data = publish(target, report, plots=not args.no_plots)
+                budget = data.get("supercell_budget", {})
                 row.update(
                     state="complete",
                     proposed=data["counts"]["proposed"],
                     strict=data["counts"]["strict"],
                     error=None,
+                    **{key: budget.get(key) for key in _BUDGET_COLUMNS},
                 )
             except Exception as exc:
                 if args.debug:

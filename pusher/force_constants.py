@@ -194,13 +194,18 @@ def _signed_ifcs(ph, calc, directory, step, meter):
     return raw_file
 
 
+def qpoint_chunk(bands, maximum=256):
+    """Aim for at most 16 MiB of complex128 dynamical matrices per solve."""
+    return max(1, min(maximum, (16 << 20) // (16 * bands**2)))
+
+
 def _mesh(ph, grid):
     ph.init_mesh(grid, is_gamma_center=True, is_time_reversal=True, with_eigenvectors=False)
     q = ph.mesh.qpoints.copy()
     weights = ph.mesh.weights.copy()
     dim = 3 * len(ph.primitive)
     freq = np.empty((len(q), dim))
-    chunk = max(1, min(256, (16 * 1024**2) // (16 * dim * dim)))
+    chunk = qpoint_chunk(dim)
     with task("Conditioning spectrum", len(q), detail=True) as advance:
         for i in range(0, len(q), chunk):
             points = q[i : i + chunk]
@@ -283,7 +288,7 @@ def _parent_outputs(geometry, masses, baseline, ph, order, mesh, rigid, director
     work = directory / "eig-work.npy"
     try:
         eigs = np.lib.format.open_memmap(work, mode="w+", dtype=np.complex128, shape=(len(points), n, n))
-        chunk = max(1, min(128, 16 * 1024**2 // (16 * n * n)))
+        chunk = qpoint_chunk(n, 128)
         with task("Parent eigenvectors", len(points), detail=True) as advance:
             for i in range(0, len(points), chunk):
                 qq = points[i : i + chunk]

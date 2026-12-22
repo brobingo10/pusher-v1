@@ -9,8 +9,16 @@ from .progress import track
 from .runtime import native_backend
 
 
-def sample(session, parent, catalog, seed):
+def sample(session, parent, catalog, seed, *, budget=None):
     cfg = session.config
+    if budget is None:
+        budget = session.budget(parent)
+    max_sites = budget["max_sites"]
+    if max_sites < len(catalog.species):
+        reason = f"Site budget of {max_sites} is smaller than the {len(catalog.species)}-site parent"
+        if budget.get("limiting_factor") in ("VRAM", "RAM"):
+            reason += f" (insufficient {budget['limiting_factor']})"
+        return [], reason
     with native_backend(), flow_numerics(session.device):
         model = None if cfg.generator == "lowk" else session.model
         try:
@@ -21,7 +29,7 @@ def sample(session, parent, catalog, seed):
                 count=cfg.samples,
                 seed=seed,
                 folded=getattr(model, "folded", False),
-                max_sites=cfg.max_sites,
+                max_sites=max_sites,
                 strategy=session.strategy,
                 temperature=cfg.temperature,
                 diversity=cfg.diversity,

@@ -1,6 +1,6 @@
 # Training and reproduction for v1.0
 
-Use the [locked installation](../README.md#install), a fresh output directory per experiment and a fixed snapshot. Commands assume the checkout is beside the dataset worker's directory. Replace the snapshot path if the collection lives elsewhere.
+Use the [locked installation](../README.md#quick-start), a fresh output directory per experiment and a fixed snapshot. Commands assume the checkout is beside the dataset worker's directory. Replace the snapshot path if the collection lives elsewhere.
 
 ## Data and checkpoints
 

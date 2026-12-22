@@ -168,10 +168,24 @@ def grid_points(n, expansion):
     return q, (original % 2 == 0).all(axis=1)
 
 
-def _dense_grid(images, blocks, grid, rigid, factor, floor, progress, expansion=None):
+def _half_slices(offsets, expansion):
+    """Map fine (offset, x parity) to coarse offset and the required y/z parities."""
+    # Replay tests whether (address + offset) @ H is even. This repeats every
+    # two primitive steps, so a 2³ tile suffices even for non-diagonal H.
+    q, keep = grid_points(2, expansion)
+    # On this tile each selected q is itself a coarse-grid offset. Restore
+    # grid_offsets order for the frequency digest and first-minimum tie break.
+    order = np.lexsort(q[keep].T[::-1])
+    _require(np.allclose(q[keep][order], offsets, rtol=0, atol=1e-12), "Invalid embedded grid offsets")
+    slices = [[[], []] for _ in offsets]
+    for j, (i, x, y, z) in enumerate(np.argwhere(keep.reshape(-1, 2, 2, 2))[order]):
+        slices[i][x].append((j, y, z))
+    return slices
+
+
+def _dense_batches(images, blocks, grid, factor, offsets, half, slices):
     """Transform one x plane and a bounded number of y rows at a time, covering every q and branch."""
     nx, ny, nz = map(int, grid)
-    offsets = grid_offsets(expansion)
     count = len(offsets) * nx * ny * nz
     dim = blocks.shape[1]
     yvalues, yi = np.unique(images[:, 1] % ny, return_inverse=True)
@@ -179,14 +193,11 @@ def _dense_grid(images, blocks, grid, rigid, factor, floor, progress, expansion=
     xphase = np.exp((2j * np.pi / nx) * np.outer(np.arange(nx), images[:, 0] % nx))
     yphase = np.exp((2j * np.pi / ny) * np.outer(np.arange(ny), yvalues))
     batch = max(1, min(ny, BATCH_BYTES // (3 * 16 * dim**2 * nz)))
-    minimum, argmin = np.inf, None
-    negative_modes, unstable_q = 0, 0
-    fingerprint = hashlib.sha256()
     with task(f"Phonon mesh · {nx}×{ny}×{nz}", count, detail=True) as advance:
-        for offset, ix in product(offsets, range(nx)):
+        for i, ix in product(range(len(offsets)), range(nx)):
             if ix == 0:
                 # A shift of the grid origin is a phase on each real-space image.
-                phase = np.exp(2j * np.pi * (images @ (offset / grid)))
+                phase = np.exp(2j * np.pi * (images @ (offsets[i] / grid)))
             yz = np.zeros((len(yvalues), nz, dim, dim), dtype=np.complex128)
             for t, (y, z) in enumerate(zip(yi, zi, strict=True)):
                 yz[y, z] += (xphase[ix, t] * phase[t]) * blocks[t]
@@ -196,20 +207,40 @@ def _dense_grid(images, blocks, grid, rigid, factor, floor, progress, expansion=
                 dynamical = _hermitian(np.fft.ifft(ytransformed, axis=1, norm="forward"))
                 freq = _frequencies(np.linalg.eigvalsh(dynamical), factor)
                 _require(np.isfinite(freq).all(), "Nonfinite dense signed frequency")
-                fingerprint.update(np.ascontiguousarray(freq, dtype="<f8").tobytes())
-                if ix == 0 and lo == 0 and not offset.any():
-                    freq[0, 0, rigid] = np.inf
-                unstable = freq < floor
-                negative_modes += int(unstable.sum())
-                unstable_q += int(unstable.any(axis=-1).sum())
-                iy, iz, branch = np.unravel_index(np.argmin(freq), freq.shape)
-                value = float(freq[iy, iz, branch])
-                if value < minimum:
-                    minimum, argmin = value, (ix, int(iy + lo), int(iz), int(branch))
-                    best_offset = offset
+                if half is not None:
+                    for j, y, z in slices[i][ix % 2]:
+                        first = (y - lo) % 2
+                        rows = freq[first::2, z::2]
+                        start = (lo + first) // 2
+                        half[j, ix // 2, start : start + len(rows)] = rows
+                yield freq
                 advance((hi - lo) * nz)
+
+
+def _summarize(batches, grid, offsets, rigid, floor, expansion):
+    """Consume signed frequencies in (offset, x, y, z, branch) order."""
+    minimum, argmin = np.inf, None
+    count = negative_modes = unstable_q = 0
+    fingerprint = hashlib.sha256()
+    for batch in batches:
+        dim = batch.shape[-1]
+        freq = batch.reshape(-1, dim)
+        fingerprint.update(np.ascontiguousarray(freq, dtype="<f8"))
+        if count == 0:  # Γ is first on both grids. Hash before excluding translations.
+            freq[0, rigid] = np.inf
+        unstable = freq < floor
+        negative_modes += int(unstable.sum())
+        unstable_q += int(unstable.any(axis=1).sum())
+        index = np.argmin(freq)
+        value = float(freq.flat[index])
+        if value < minimum:
+            minimum, argmin = value, count * dim + index
+        count += len(freq)
+    _require(count == len(offsets) * np.prod(grid), "Incomplete dense grid")
     _require(argmin is not None and np.isfinite(minimum), "Dense grid has no retained branch")
-    address = np.array(argmin[:3])
+    i, ix, iy, iz, branch = np.unravel_index(argmin, (len(offsets), *grid, dim))
+    best_offset = offsets[i]
+    address = np.array([ix, iy, iz])
     q = ((address + best_offset + grid // 2) % grid - grid // 2) / grid
     return dict(
         grid=grid.tolist(),
@@ -220,29 +251,47 @@ def _dense_grid(images, blocks, grid, rigid, factor, floor, progress, expansion=
         minimum_frequency_thz=minimum,
         minimum_q_address=address.tolist(),
         minimum_q_fractional=q.tolist(),
-        minimum_branch=argmin[3],
+        minimum_branch=int(branch),
         below_floor_modes=negative_modes,
         below_floor_q_points=unstable_q,
         all_signed_frequencies_sha256=fingerprint.hexdigest(),
     )
 
 
-def decide(cells, role, policy, original_dense_qualified=True, conflict_only=False):
-    """Return the physical decision and its reason in the registered order."""
+def _dense_grid(images, blocks, grid, rigid, factor, floor, progress, expansion=None, *, half_grid=None):
+    """Stream the fine grid, retaining only the embedded coarse spectrum when requested."""
+    offsets = grid_offsets(expansion)
+    half = slices = None
+    if half_grid is not None:
+        _require(np.array_equal(grid, 2 * half_grid), "Expected a factor of two between phonon grids")
+        slices = _half_slices(offsets, expansion)
+        half = np.empty((len(offsets), *half_grid, blocks.shape[1]))
+    batches = _dense_batches(images, blocks, grid, factor, offsets, half, slices)
+    full = _summarize(batches, grid, offsets, rigid, floor, expansion)
+    if half is not None:
+        full["half_mesh"] = _summarize(half, half_grid, offsets, rigid, floor, expansion)
+    return full
+
+
+def decide(cells, role, policy, original_dense_qualified=True, conflict_only=False, *, allow_veto=False):
+    """Apply the registered tests in order. A lone 3³ daughter can only fail or remain pending."""
     _require(
         role in ("parent", "target") and (not conflict_only or role == "target"),
         "Invalid role for range evaluation",
     )
     ineligible = role == "target" and (conflict_only or not original_dense_qualified)
     exclusion = "conflict_only_observation" if conflict_only else "original_target_not_dense_qualified"
-    if len(cells) < 2:
+    partial = (
+        allow_veto and role == "target" and not ineligible and len(cells) == 1 and cells[0]["force_cell"] == 3
+    )
+    if len(cells) < 2 and not partial:
         return ("ineligible", exclusion) if ineligible else ("pending", "missing_larger_force_cell")
-    _require(len(cells) == 2, "The range study compares exactly two distinct force cells")
+    _require(partial or len(cells) == 2, "The range study compares exactly two distinct force cells")
     if any(c["max_force_ev_a"] > policy["force_tolerance_ev_a"] for c in cells):
         return ("ineligible" if ineligible else "nonstationary"), "force_above_tolerance"
     floor, tol = policy["frequency_floor_thz"], policy["convergence_tolerance_thz"]
-    f3, f4 = (c["minimum_frequency_thz"] for c in cells)
-    if (f3 < floor) != (f4 < floor):
+    f3 = cells[0]["minimum_frequency_thz"]
+    if not partial and (f3 < floor) != (cells[1]["minimum_frequency_thz"] < floor):
         return "real_space_conflict", "real_space_conflict"
     if ineligible:
         return "ineligible", exclusion
@@ -258,6 +307,9 @@ def decide(cells, role, policy, original_dense_qualified=True, conflict_only=Fal
         fine, half = c["minimum_frequency_thz"], c["half_mesh"]["minimum_frequency_thz"]
         if (fine < floor) != (half < floor) or (min(fine, half) < 0 and not half - tol <= fine <= half + tol):
             return "inconclusive", "half_full_mesh_convergence"
+    if partial:
+        return "pending", "missing_larger_force_cell"
+    f4 = cells[1]["minimum_frequency_thz"]
     if max(f3, f4) > min(f3, f4) + tol:
         return "inconclusive", "force_cell_minimum_convergence"
     return "qualified", "harmonically_stable_target"

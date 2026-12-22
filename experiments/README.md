@@ -4,7 +4,7 @@ Keep the same parent, seed, number of attempts, site budget and device. Use a ne
 
 ```bash
 for strategy in portfolio deterministic learned unlearned compact independent primary8; do
-    pusher sample examples/mp-1256 --generator flow --cell fixed --device cpu --threads 1 --strategy "$strategy" \
+    pusher sample examples/mp-1256 --generator flow --cell fixed --max-sites 48 --device cpu --threads 1 --strategy "$strategy" \
         --seed 938678763914205859 --out "results/ablation-$strategy"
 done
 python -m pusher_selector.sample --parent examples/mp-1256 --select-only joint \
@@ -31,7 +31,7 @@ For the joint and folded flows, compare `--generator flow` with `--generator sou
 
 ## Checkpoints and trainers
 
-All files are listed in [SHA256SUMS](../models/SHA256SUMS). Select the original models with `--generator flow --cell fixed` and choose a file with `--checkpoint`. Joint and folded models default to Portfolio. The other flows default to deterministic selection. Specify the strategy explicitly in matched experiments.
+All files are listed in [SHA256SUMS](../models/SHA256SUMS). Select the original models with `--generator flow --cell fixed --max-sites 48` and choose a file with `--checkpoint`. Joint and folded models default to Portfolio. The other flows default to deterministic selection. Specify the strategy explicitly in matched experiments.
 
 | Location | Contents |
 | --- | --- |

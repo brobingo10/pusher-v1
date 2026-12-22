@@ -147,7 +147,7 @@ def work(out, stage):
             if stage == "force":
                 disjoint.forces(d, rec, calc)
             else:
-                bind(d / "verification.json", qualify(rec, None, d, "target"))
+                bind(d / "verification.json", qualify(rec, None, d, "target", adaptive=False))
                 bind(d / "replay.json", replay(d, quarantine=True))
             save(receipt, time.perf_counter() - start)
             print(stage, pid, i, load(receipt), flush=True)
@@ -324,6 +324,7 @@ def timed(archive, out, shard, shards):
                 calc,
                 cell="variable",
                 lowk=True,
+                adaptive=False,
                 reduce_cells=key != "original",
                 physical_matching=key == "physical",
             )

@@ -1,6 +1,6 @@
 # The v1.0 fixed-cell calculation
 
-Use `--generator flow --cell fixed` for this pathway. See [LowK](lowk.md) for the v1.2 default.
+Use `--generator flow --cell fixed --max-sites 48` for this pathway. See [LowK](lowk.md) for the current default.
 
 [The pipeline](../pusher/pipeline.py) separates generating starts from measuring them. A [session](../pusher/runtime.py) holds the frozen models and calculator for one serial worker. Its two TACE instances share the same upstream checkpoint. The native encoder supplies descriptors to the flow. The fused OpenEquivariance calculator supplies energies, forces and stress to the physical tests. The runtime isolates their acceleration settings and disables TF32. Use separate processes for concurrent devices.
 
@@ -45,7 +45,11 @@ Process candidates in ascending residual force and greedily group each with the 
 
 ## 5. Test harmonic stability
 
-[Force constants](../pusher/force_constants.py) use signed ±0.01 Å displacements, Phonopy symmetrization level 2, symmetry precision 10⁻⁷, frequency factor 15.633302 and no non-analytical correction. Evaluate Γ-centered 16³ and 32³ meshes for both 3³ and 4³ force supercells. Exclude only the three verified rigid translations at Γ. Ambiguous translation assignments are inconclusive.
+[Force constants](../pusher/force_constants.py) use signed ±0.01 Å displacements, Phonopy symmetrization level 2, symmetry precision 10⁻⁷, frequency factor 15.633302 and no non-analytical correction. Qualification requires Γ-centered 16³ and 32³ meshes for both 3³ and 4³ force supercells. Exclude only the three verified rigid translations at Γ. Ambiguous translation assignments are inconclusive.
+
+Each force cell needs one 32³ solve. The [mesh implementation](../pusher/mesh.py) extracts the 16³ frequencies using the same original-cell address test as direct replay. For expansion matrix H, primitive address a and offset s, the row vector (a + s) H must have three even components. Adding two to any component of a preserves this test, so a 2³ tile determines all extraction strides, including for non-diagonal H. The selected points on that tile give the coarse offsets (a + s)/2 in primitive coordinates.
+
+The solver streams fine-grid batches and stores the coarse frequencies in their own offset and address order. Each mesh hashes all signed frequencies before masking the three Γ translations. A standalone 16³ transform can differ in roundoff, so its digest and the representative of a tied minimum can change. See the [equivalence checks and timings](mesh-benchmark.md).
 
 [Decision rules](../pusher/mesh.py) apply the following tests to each representative.
 
@@ -53,6 +57,8 @@ Process candidates in ascending residual force and greedily group each with the 
 2. Both 32³ minima are ≥ −0.10 THz. Each 16³ minimum must lie on the same side of this floor as its 32³ counterpart.
 3. Within each force cell, if either minimum is negative, the two minima differ by at most 0.02 THz. The two 32³ minima across cells must always agree to within 0.02 THz.
 4. **Strict** additionally requires all four minima ≥ 0 THz. The report lists them in order (3³,16³), (3³,32³), (4³,16³), (4³,32³). The qualified count includes the strict subset.
+
+In new daughter evaluations, a failed 3³ translation test or a failure of any of the above qualification conditions within 3³ ends verification before 4³ force collection. A possible tolerance-only pass always continues. [Adaptive verification](adaptive-verification.md) changes the available evidence on rejections. The parent screen and physical thresholds stay the same.
 
 [Replay](../pusher/replay.py) reconstructs BFGS steps from stored forces with a 10⁻⁸ Å update tolerance. It checks direct Phonopy frequencies at every mesh point for qualifying daughters and checks extrema for rejected cases, with minimum discrepancies below 2 × 10⁻⁵ THz. Replay checks recorded numerical evidence, group decisions and exported JSON. CIF files are for visualization. It does not recompute TACE forces.
 

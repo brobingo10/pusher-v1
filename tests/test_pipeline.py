@@ -10,7 +10,7 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from pusher import Config, evaluate, generate, verify
+from pusher import Config, evaluate, generate, mesh, verify
 from pusher.artifacts import load, save, sha
 from pusher.evaluation import measure
 from pusher.mesh import decide
@@ -158,7 +158,9 @@ class PipelineTests(unittest.TestCase):
         for group in archived["groups"]:
             loc = self.out / str(group["rep"])
             evidence = load(loc / "verification.json")
-            rebuilt = qualify(load(loc / "relaxed.json"), None, loc, "target")
+            with patch.object(mesh, "_dense_grid", wraps=mesh._dense_grid) as solve:
+                rebuilt = qualify(load(loc / "relaxed.json"), None, loc, "target")
+            self.assertEqual(solve.call_count, 2)  # One transform per force cell.
             for a, b in zip(evidence["cells"], rebuilt["cells"], strict=True):
                 for old, new in ((a, b), (a["half_mesh"], b["half_mesh"])):
                     self.assertAlmostEqual(
@@ -179,7 +181,9 @@ class PipelineTests(unittest.TestCase):
 
     def compare_flow(self, device):
         ref = load(FIXTURE / f"{device}.json")
-        cfg = Config(generator="flow", cell="fixed", seed=SEED, device=device, threads=1, tace=TACE)
+        cfg = Config(
+            generator="flow", cell="fixed", seed=SEED, device=device, threads=1, tace=TACE, max_sites=48
+        )
         batch = generate(DATA, self.out, config=cfg, proposals_only=True)
         self.assertFalse((self.out / "stable").exists())
         for old, new in zip(ref["draws"], batch["draws"], strict=True):

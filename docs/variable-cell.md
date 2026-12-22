@@ -73,14 +73,14 @@ Both intervals include zero. The [selector diagnostics](variable-cell/selector-s
 
 ## Intended use and limits
 
-Use the two checkpoints together with the locked four-attempt, 48-site Portfolio strategy for the principal model. A first deterministic mode selection anchors the portfolio. The separate learned-only strategy removes that anchor and changes the policy. Both produce stochastic proposals. A different device, seed or draw count can change the structures. The finite harmonic tests apply to the TACE-OAM-L potential at the relaxed cell. They do not establish stability for every wavevector, stability under all homogeneous strains, DFT accuracy, synthesizability, thermodynamic ranking or finite-temperature stability.
+Use the two checkpoints together with the locked four-attempt Portfolio strategy (`--max-sites 48`) for the principal model. A first deterministic mode selection anchors the portfolio. The separate learned-only strategy removes that anchor and changes the policy. Both produce stochastic proposals. A different device, seed or draw count can change the structures. The finite harmonic tests apply to the TACE-OAM-L potential at the relaxed cell. They do not establish stability for every wavevector, stability under all homogeneous strains, DFT accuracy, synthesizability, thermodynamic ranking or finite-temperature stability.
 
 ## Inference and verification
 
-Use the [installation guide](../README.md#install). For an already screened parent and a direct sampling seed, try
+Use the [installation guide](../README.md#quick-start). For an already screened parent and a direct sampling seed, try
 
 ```bash
-pusher sample examples/mp-1256 --generator flow --cell variable --device cpu --samples 4 --seed 29 --out results/variable
+pusher sample examples/mp-1256 --max-sites 48 --generator flow --cell variable --device cpu --samples 4 --seed 29 --out results/variable
 pusher evaluate results/variable --device cuda:0
 pusher verify results/variable
 ```
@@ -96,7 +96,7 @@ The report includes nominal calls and atom evaluations for the completed calcula
 To measure v1.0 under the same variable-cell relaxation, pass both original weights as explicit overrides. For the historical fixed-cell run use `--generator flow --cell fixed`.
 
 ```bash
-pusher generate examples/mp-1256 --generator flow --cell variable --out results/v10-vc --seed 29 \
+pusher generate examples/mp-1256 --max-sites 48 --generator flow --cell variable --out results/v10-vc --seed 29 \
     --checkpoint pusher_model/weights/pusher-tace-joint.pt \
     --selector pusher_model/weights/pusher-selector.json
 ```

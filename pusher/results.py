@@ -21,6 +21,9 @@ def write_csv(path, rows):
 def _row(name, rec, status, reason, delta, minima, *, original=None, stem=None):
     symmetry = rec.get("symmetry") or {}
     n = len(rec["geometry"]["species"])
+    columns = ("fc3_16_thz", "fc3_32_thz", "fc4_16_thz", "fc4_32_thz")
+    if len(minima) not in ((0, 2) if status == "fc3_veto" else (0, 4)):
+        raise ValueError(f"Unexpected number of phonon minima for {name}")
     return dict(
         structure=name,
         space_group=symmetry.get("symbol"),
@@ -31,9 +34,7 @@ def _row(name, rec, status, reason, delta, minima, *, original=None, stem=None):
         min_frequency_thz=min(minima, default=None),
         stability=status,
         reason=reason,
-        **dict(
-            zip(("fc3_16_thz", "fc3_32_thz", "fc4_16_thz", "fc4_32_thz"), minima or [None] * 4, strict=True)
-        ),
+        **dict(zip(columns, minima + [None] * (len(columns) - len(minima)), strict=True)),
         cif=stem + ".cif" if stem else None,
         poscar=("parent/POSCAR" if name == "parent" else stem + ".POSCAR") if stem else None,
         phonons=None,
@@ -76,7 +77,9 @@ def _attempt(out, attempt, group):
     elif group:
         minima = group["minima_thz"]
         reason = group["reason"]
-        if group["decision"] == "qualified":
+        if group.get("skipped_force_cells"):
+            status = "fc3_veto"
+        elif group["decision"] == "qualified":
             status = "stable" if group["strict"] else "tolerance_only"
             stem = f"{status}/daughter-{i + 1:03d}"
         elif group["decision"] == "real_space_instability":
@@ -103,6 +106,8 @@ def _records(out, report):
 
 def _summary(out, report, rows):
     result = dict(run=str(out), state="complete", counts=report["counts"], reason=report["reason"], rows=rows)
+    if "supercell_budget" in report:
+        result["supercell_budget"] = report["supercell_budget"]
     if (out / "extra-q.json").is_file():
         extra = load(out / "extra-q.json")
         if extra["report_sha256"] != sha(out / "report.json"):
@@ -124,7 +129,13 @@ def summary(out):
                 if (out / "evaluation/inputs.json").exists()
                 else "awaiting evaluation"
             )
-            return dict(run=str(out), state=state, proposed=len(batch["draws"]), reason=batch["reason"])
+            return dict(
+                run=str(out),
+                state=state,
+                proposed=len(batch["draws"]),
+                reason=batch["reason"],
+                supercell_budget=batch.get("supercell_budget"),
+            )
         return dict(run=str(out), state="incomplete sampling")
     if (out / "manifest.json").is_file():
         digests = load(out / "manifest.json")["sha256"]
@@ -182,6 +193,7 @@ def publish(out, report, *, plots=True):
         write_csv(out / "summary.csv", rows)
         paths = [
             "plan.json",
+            "resources.json",
             "receipt.json",
             "report.json",
             "summary.csv",

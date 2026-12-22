@@ -17,7 +17,7 @@ The conclusion concerns **harmonic stability under TACE on the sampled wavevecto
 
 ## Show the CLI
 
-The video and slide need no installation. Both terminal demos require Pusher 1.3. Run these commands from the directory containing the `demo/` folder. The script finds the project's `.venv` or uses `pusher` on your PATH. Use a terminal at least 86 columns wide. The commands below enable color for the demo only.
+The video and slide need no installation. Both terminal demos work with Pusher 1.4. The replay uses archived v1.3 evidence. A fresh run uses the 48-site budget with adaptive verification. Run these commands from the directory containing the `demo/` folder. The script finds the project's `.venv` or uses `pusher` on your PATH. Use a terminal at least 86 columns wide. The commands below enable color for the demo only.
 
 **On a laptop or login node**, present the exact recorded calculation and recheck it on CPU. This uses no GPU, model download or network access.
 

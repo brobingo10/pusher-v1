@@ -36,8 +36,9 @@ def direct_mesh(ph, c, diagnostics=None, expansion=None):
     all_freq[0] = gamma.frequencies[0]
     all_freq[0, rigid] = np.inf
     with task("Independent replay · q points", len(points), initial=1, detail=True) as advance:
-        for start in range(1, len(points), 512):
-            sub = slice(start, start + 512)
+        chunk = fd.qpoint_chunk(3 * len(m), 512)
+        for start in range(1, len(points), chunk):
+            sub = slice(start, start + chunk)
             all_freq[sub] = ph.run_qpoints(points[sub]).frequencies
             advance(len(points[sub]))
     errors = []
@@ -53,12 +54,18 @@ def direct_mesh(ph, c, diagnostics=None, expansion=None):
     return errors
 
 
-def replay(directory, *, parent=False, quarantine=False):
+def replay(directory, *, parent=False, quarantine=False, adaptive=None):
+    """Check the evaluation's bound policy or infer it from a standalone receipt."""
     rec = load(directory / "relaxed.json") if parent else verification_record(directory)
     g = rec["geometry"]
     tag = geometry_sha256(g)
     receipt = load(directory / ("screen.json" if parent else "verification.json"))
     full = receipt["decision"] == "qualified"
+    skipped = "skipped_force_cells" in receipt
+    if adaptive is None:
+        adaptive = skipped
+    if skipped and (parent or not adaptive or full or receipt["skipped_force_cells"] != [4]):
+        raise ValueError("Invalid 4³ skip in phonon receipt")
     if tag != rec["geometry_sha256"]:
         raise ValueError(f"Geometry digest mismatch at {directory}")
     if not receipt["cells"]:
@@ -66,6 +73,9 @@ def replay(directory, *, parent=False, quarantine=False):
             diag = receipt["diagnostic"]
             if not (receipt["decision"] == "inconclusive" and not full):
                 raise ValueError("Unexpected decision for ambiguous translations")
+            sizes = [c["force_cell"] for c in receipt["completed_cells"]] + [diag["force_cell"]]
+            if sizes not in ([3], [3, 4]) or skipped != (adaptive and sizes == [3]):
+                raise ValueError("Invalid force cells for ambiguous translations")
             again = gamma_diagnostic(rec, directory, diag["force_cell"])
             for key in ["ifc_sha256", "baseline_sha256"]:
                 if not (again[key] == diag[key]):
@@ -75,11 +85,16 @@ def replay(directory, *, parent=False, quarantine=False):
                 if not (sha(directory / f"fc{c['force_cell']}" / "raw.npz") == c["ifc_sha256"]):
                     raise ValueError("IFCs changed for a completed cell")
         else:
-            if not (receipt["decision"] == "nonconverged" and not rec["converged"]):
+            if skipped or not (receipt["decision"] == "nonconverged" and not rec["converged"]):
                 raise ValueError("Invalid nonconvergence receipt")
         return None
-    if [c["force_cell"] for c in receipt["cells"]] != POLICY["force_cells"]:
-        raise ValueError("Replay requires both distinct force cells in protocol order")
+    expected = [3] if skipped else POLICY["force_cells"]
+    if [c["force_cell"] for c in receipt["cells"]] != expected:
+        raise ValueError("Unexpected force cells in phonon receipt")
+    role = "parent" if parent else "target"
+    decision, reason = ranges.decide(receipt["cells"], role, POLICY, allow_veto=skipped)
+    if decision == "pending" or (decision, reason) != (receipt["decision"], receipt["reason"]):
+        raise ValueError("Replayed decision differs from the recorded outcome")
     n = len(g["species"])
     errors = []
     diagnostics = [] if quarantine and full and not parent else None
@@ -144,13 +159,10 @@ def replay(directory, *, parent=False, quarantine=False):
         )
     if not (max(errors) < 2e-5):
         raise ValueError("Phonon minima disagree by at least 0.00002 THz")
-    decision, reason = ranges.decide(receipt["cells"], "parent" if parent else "target", POLICY)
-    if not ((decision, reason) == (receipt["decision"], receipt["reason"])):
-        raise ValueError("Replayed decision differs from the recorded outcome")
     return dict(
         max_delta_thz=max(errors),
         decision=decision,
-        role="parent" if parent else "target",
+        role=role,
         full_grid=full,
     )
 

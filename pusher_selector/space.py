@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from functools import lru_cache
 from itertools import combinations
-from math import gcd
+from math import comb, gcd
 
 import numpy as np
 
@@ -131,8 +131,10 @@ class Space:
         In complete mode retain every nonempty spanning subset up to size three.
         """
         if complete:
-            # A 48-site cell has at most 144 linearly independent real modes.
-            # Compute this cubic expansion only for an actually requested cell.
+            # The exhaustive strategy materializes triples and their probabilities.
+            # Fail before allocating a pathological support, never truncate its law.
+            if sum(comb(len(folded), k) for k in (1, 2, 3)) > 1_000_000:
+                raise ValueError("Exhaustive mode support exceeds memory limit. Use portfolio or fewer sites.")
             ids = sorted(folded)
             options = [choice for size in (1, 2, 3) for choice in combinations(ids, size)
                        if self.key(choice) == key]

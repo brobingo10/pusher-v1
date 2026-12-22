@@ -1,0 +1,576 @@
+{
+  "order": [
+    [
+      "ZrIr",
+      "v1.3"
+    ],
+    [
+      "ZrIr",
+      "v1.4"
+    ],
+    [
+      "HoGa2",
+      "v1.4"
+    ],
+    [
+      "HoGa2",
+      "v1.3"
+    ]
+  ],
+  "pairs": {
+    "HoGa2": {
+      "identical_proposals": 0,
+      "plan": {
+        "cell": "variable",
+        "cell_protocol": "d2001970f1822ddad36b136ebd2bc0321895b41e70975e1479b8deca1ccf9143",
+        "checkpoint_sha256": null,
+        "diversity": 1.0,
+        "generator": "lowk",
+        "max_sites": 48,
+        "parent_id": "mp-1256",
+        "protocol": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+        "runtime": {
+          "cuda": "12.8",
+          "device": "cuda:0",
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "packages": {
+            "ase": "3.29.0",
+            "e3nn": "0.6.0",
+            "matscipy": "1.1.1",
+            "numpy": "1.26.4",
+            "phonopy": "4.11.0",
+            "pymatgen-core": "2026.12.3",
+            "scipy": "1.17.1",
+            "spglib": "2.8.0",
+            "tace": "0.2.0",
+            "torch-geometric": "2.8.1"
+          },
+          "threads": 2,
+          "torch": "2.10.0+cu128"
+        },
+        "samples": 4,
+        "seed": 938678763914205859,
+        "selector_sha256": "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2",
+        "source": {
+          "input": "POSCAR",
+          "structure_sha256": "548c0b2585eeec0e3c14c44e03ac0ed15098f1793b456c2d81fc2ba2a1a2c2ca"
+        },
+        "strategy": "portfolio",
+        "study_seed": 29,
+        "tace_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+        "temperature": 1.0
+      },
+      "pooled_strict_groups": [
+        [
+          [
+            "v1.3",
+            2
+          ],
+          [
+            "v1.4",
+            2
+          ]
+        ],
+        [
+          [
+            "v1.3",
+            3
+          ],
+          [
+            "v1.4",
+            3
+          ]
+        ],
+        [
+          [
+            "v1.4",
+            0
+          ],
+          [
+            "v1.3",
+            0
+          ]
+        ]
+      ],
+      "same_membership_and_outcomes": true,
+      "same_parent_decision": true,
+      "v1.3": {
+        "daughter_fc4": 4,
+        "fixed_parent": {
+          "cells": 2,
+          "changed_half_q": 0,
+          "decision": "qualified",
+          "direct_delta_thz": 6.8833827526759706e-15,
+          "max_delta_thz": 0.0,
+          "original_decision": "qualified"
+        },
+        "groups": [
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "real_space_instability",
+            "fixed": {
+              "cells": 1,
+              "changed_half_q": 1,
+              "decision": "real_space_instability",
+              "direct_delta_thz": 5.773159728050814e-15,
+              "max_delta_thz": 1.3322676295501878e-15,
+              "original_decision": "real_space_instability"
+            },
+            "members": [
+              1
+            ],
+            "minima_thz": [
+              -1.3066032161366672,
+              -1.3175868710702698,
+              -1.3067795554697206,
+              -1.311340745479156
+            ],
+            "outcome": "rejected",
+            "reason": "real_space_instability",
+            "rep": 1
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "qualified",
+            "fixed": {
+              "cells": 2,
+              "changed_half_q": 0,
+              "decision": "qualified",
+              "direct_delta_thz": 6.195044477408373e-14,
+              "max_delta_thz": 0.0,
+              "original_decision": "qualified"
+            },
+            "members": [
+              2
+            ],
+            "minima_thz": [
+              0.1399186466180611,
+              0.06995558631335036,
+              0.13971069377061537,
+              0.06972015631737316
+            ],
+            "outcome": "strict",
+            "reason": "harmonically_stable_target",
+            "rep": 2
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "qualified",
+            "fixed": {
+              "cells": 2,
+              "changed_half_q": 0,
+              "decision": "qualified",
+              "direct_delta_thz": 1.0121070648239083e-13,
+              "max_delta_thz": 0.0,
+              "original_decision": "qualified"
+            },
+            "members": [
+              3
+            ],
+            "minima_thz": [
+              0.1064993109230367,
+              0.05324334815569043,
+              0.10610225646674247,
+              0.052802277160933504
+            ],
+            "outcome": "strict",
+            "reason": "harmonically_stable_target",
+            "rep": 3
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "qualified",
+            "fixed": {
+              "cells": 2,
+              "changed_half_q": 0,
+              "decision": "qualified",
+              "direct_delta_thz": 1.3869808079824963e-13,
+              "max_delta_thz": 0.0,
+              "original_decision": "qualified"
+            },
+            "members": [
+              0
+            ],
+            "minima_thz": [
+              0.05258452998212711,
+              0.02617158102279001,
+              0.05276025336683086,
+              0.026326747732285105
+            ],
+            "outcome": "strict",
+            "reason": "harmonically_stable_target",
+            "rep": 0
+          }
+        ],
+        "nominal_atom_evaluations": 451632,
+        "nominal_calls": 854,
+        "parent": "qualified",
+        "proposed": 4,
+        "qualified": 3,
+        "qualified_draws": 3,
+        "report_sha256": "23a14688f9d4af9699783937d6a5a33660815f7b87f1f535fb3347fdda40fc78",
+        "representatives": 4,
+        "requested": 4,
+        "seconds": 149.2003685189993,
+        "steps": 257,
+        "strict": 3,
+        "strict_draws": 3,
+        "tolerance_only": 0
+      },
+      "v1.4": {
+        "daughter_fc4": 3,
+        "groups": [
+          {
+            "cells": [
+              3
+            ],
+            "decision": "real_space_instability",
+            "members": [
+              1
+            ],
+            "minima_thz": [
+              -1.3065686307910702,
+              -1.3174850317129843
+            ],
+            "outcome": "rejected",
+            "reason": "real_space_instability",
+            "rep": 1
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "qualified",
+            "members": [
+              2
+            ],
+            "minima_thz": [
+              0.1399125871230939,
+              0.06993409326564796,
+              0.13976874005620973,
+              0.06976307086351083
+            ],
+            "outcome": "strict",
+            "reason": "harmonically_stable_target",
+            "rep": 2
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "qualified",
+            "members": [
+              3
+            ],
+            "minima_thz": [
+              0.10650809693546276,
+              0.05325092791851359,
+              0.10630362791491084,
+              0.053038318243658115
+            ],
+            "outcome": "strict",
+            "reason": "harmonically_stable_target",
+            "rep": 3
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "qualified",
+            "members": [
+              0
+            ],
+            "minima_thz": [
+              0.05267654540081242,
+              0.02627882512332451,
+              0.0526423977819824,
+              0.026215677823230192
+            ],
+            "outcome": "strict",
+            "reason": "harmonically_stable_target",
+            "rep": 0
+          }
+        ],
+        "nominal_atom_evaluations": 444717,
+        "nominal_calls": 835,
+        "parent": "qualified",
+        "proposed": 4,
+        "qualified": 3,
+        "qualified_draws": 3,
+        "report_sha256": "deefb2cdaf8b64f499868c1028e502874c129bf96730da92a629423aa885f5bd",
+        "representatives": 4,
+        "requested": 4,
+        "seconds": 145.40130632299952,
+        "steps": 257,
+        "strict": 3,
+        "strict_draws": 3,
+        "tolerance_only": 0
+      }
+    },
+    "ZrIr": {
+      "identical_proposals": 0,
+      "plan": {
+        "cell": "variable",
+        "cell_protocol": "d2001970f1822ddad36b136ebd2bc0321895b41e70975e1479b8deca1ccf9143",
+        "checkpoint_sha256": null,
+        "diversity": 1.0,
+        "generator": "lowk",
+        "max_sites": 48,
+        "protocol": "07cbe9be7ea87e65c4e6a17f2dc03838f4c5317dab03479cc339203c014edda6",
+        "runtime": {
+          "cuda": "12.8",
+          "device": "cuda:0",
+          "gpu": "NVIDIA GeForce RTX 5090",
+          "packages": {
+            "ase": "3.29.0",
+            "e3nn": "0.6.0",
+            "matscipy": "1.1.1",
+            "numpy": "1.26.4",
+            "phonopy": "4.11.0",
+            "pymatgen-core": "2026.12.3",
+            "scipy": "1.17.1",
+            "spglib": "2.8.0",
+            "tace": "0.2.0",
+            "torch-geometric": "2.8.1"
+          },
+          "threads": 2,
+          "torch": "2.10.0+cu128"
+        },
+        "samples": 4,
+        "seed": 29,
+        "selector_sha256": "78d3d18a3f3e0fcbbbc78baa077c40dd6fecf872563f9eb5fa83d2a2768a3ae2",
+        "source": {
+          "input": "ZrIr.cif",
+          "structure_sha256": "0dc0e22587e7222006b2973a5ceea95c78949fea731da8123ff9a919ecff497a"
+        },
+        "strategy": "portfolio",
+        "tace_sha256": "448ff14c92d0fe29b8f038e98ffad02bccfc77012d85cc29cc2e7a7a8b1e4a5a",
+        "temperature": 1.0
+      },
+      "pooled_strict_groups": [
+        [
+          [
+            "v1.4",
+            1
+          ],
+          [
+            "v1.3",
+            1
+          ]
+        ]
+      ],
+      "same_membership_and_outcomes": true,
+      "same_parent_decision": true,
+      "v1.3": {
+        "daughter_fc4": 3,
+        "fixed_parent": {
+          "cells": 2,
+          "changed_half_q": 0,
+          "decision": "qualified",
+          "direct_delta_thz": 3.1086244689504383e-15,
+          "max_delta_thz": 2.6645352591003757e-15,
+          "original_decision": "qualified"
+        },
+        "groups": [
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "qualified",
+            "fixed": {
+              "cells": 2,
+              "changed_half_q": 1,
+              "decision": "qualified",
+              "direct_delta_thz": 1.469657728847551e-14,
+              "max_delta_thz": 2.0539125955565396e-15,
+              "original_decision": "qualified"
+            },
+            "members": [
+              0,
+              1
+            ],
+            "minima_thz": [
+              0.22142112071065587,
+              0.11096804683569933,
+              0.2074609915513116,
+              0.1037573302737977
+            ],
+            "outcome": "strict",
+            "reason": "harmonically_stable_target",
+            "rep": 1
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "real_space_instability",
+            "fixed": {
+              "cells": 1,
+              "changed_half_q": 0,
+              "decision": "real_space_instability",
+              "direct_delta_thz": 3.774758283725532e-15,
+              "max_delta_thz": 0.0,
+              "original_decision": "real_space_instability"
+            },
+            "members": [
+              2
+            ],
+            "minima_thz": [
+              -0.5410827801274213,
+              -0.5410827801274213,
+              -0.6511556118352263,
+              -0.7226024496237868
+            ],
+            "outcome": "rejected",
+            "reason": "real_space_instability",
+            "rep": 2
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "real_space_conflict",
+            "fixed": {
+              "cells": 2,
+              "changed_half_q": 2,
+              "decision": "real_space_conflict",
+              "direct_delta_thz": 5.206945985491984e-14,
+              "max_delta_thz": 3.36952687973735e-14,
+              "original_decision": "real_space_conflict"
+            },
+            "members": [
+              3
+            ],
+            "minima_thz": [
+              0.060317407847518004,
+              0.029431255168034555,
+              -0.3021023098638378,
+              -0.4748728392513791
+            ],
+            "outcome": "rejected",
+            "reason": "real_space_conflict",
+            "rep": 3
+          }
+        ],
+        "nominal_atom_evaluations": 230752,
+        "nominal_calls": 585,
+        "parent": "qualified",
+        "proposed": 4,
+        "qualified": 1,
+        "qualified_draws": 2,
+        "report_sha256": "9a7b55acd99da7069486f3eb8b13fac54185295f911623e88987265c7f6dd876",
+        "representatives": 3,
+        "requested": 4,
+        "seconds": 69.34089397599928,
+        "steps": 182,
+        "strict": 1,
+        "strict_draws": 2,
+        "tolerance_only": 0
+      },
+      "v1.4": {
+        "daughter_fc4": 2,
+        "groups": [
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "qualified",
+            "members": [
+              0,
+              1
+            ],
+            "minima_thz": [
+              0.22142571885031637,
+              0.11097009279178496,
+              0.20744282698809133,
+              0.10374742214509293
+            ],
+            "outcome": "strict",
+            "reason": "harmonically_stable_target",
+            "rep": 1
+          },
+          {
+            "cells": [
+              3
+            ],
+            "decision": "real_space_instability",
+            "members": [
+              2
+            ],
+            "minima_thz": [
+              -0.5408626053340034,
+              -0.5408626053340034
+            ],
+            "outcome": "rejected",
+            "reason": "real_space_instability",
+            "rep": 2
+          },
+          {
+            "cells": [
+              3,
+              4
+            ],
+            "decision": "real_space_conflict",
+            "members": [
+              3
+            ],
+            "minima_thz": [
+              0.060328087662991275,
+              0.030088118186669358,
+              -0.3020040860320654,
+              -0.47499991842304556
+            ],
+            "outcome": "rejected",
+            "reason": "real_space_conflict",
+            "rep": 3
+          }
+        ],
+        "nominal_atom_evaluations": 176084,
+        "nominal_calls": 532,
+        "parent": "qualified",
+        "proposed": 4,
+        "qualified": 1,
+        "qualified_draws": 2,
+        "report_sha256": "70d9acceb4d22e6afbe45ae49b83538a3b4278d4d2c81a79347beab53b300301",
+        "representatives": 3,
+        "requested": 4,
+        "seconds": 59.895802281000215,
+        "steps": 202,
+        "strict": 1,
+        "strict_draws": 2,
+        "tolerance_only": 0
+      }
+    }
+  },
+  "totals": {
+    "v1.3": {
+      "seconds": 218.5412624949986,
+      "seconds_per_strict": 54.63531562374965,
+      "strict": 4
+    },
+    "v1.4": {
+      "seconds": 205.29710860399973,
+      "seconds_per_strict": 51.32427715099993,
+      "strict": 4
+    }
+  }
+}

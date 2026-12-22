@@ -16,7 +16,7 @@ if [[ -x "$demo/../.venv/bin/pusher" ]]; then
     export PATH="$demo/../.venv/bin:$PATH"
 fi
 if ! command -v pusher >/dev/null; then
-    echo "Install Pusher 1.3 or activate its environment first. The MP4 plays without Pusher." >&2
+    echo "Install Pusher 1.4 or activate its environment first. The MP4 plays without Pusher." >&2
     exit 1
 fi
 
@@ -37,7 +37,7 @@ if [[ ${1:-} == --replay ]]; then
     run_command pusher summary "$run"
 else
     cp "$demo/ZrIr.cif" "$work/"
-    run_command pusher generate "$work/ZrIr.cif" --out "$run"
+    run_command pusher generate "$work/ZrIr.cif" --max-sites 48 --out "$run"
 fi
 run_command pusher verify "$run" --extra-q
 printf '\nInspect %s/%s/\n  summary.csv    stable/    phonons/    extra-q.json\n' "$PWD" "$run"
