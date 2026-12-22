@@ -1,7 +1,5 @@
 """All-site signed displacements, symmetrized force constants and conditioning spectra."""
 
-import json
-
 import numpy as np
 from ase import Atoms
 from ase.calculators.calculator import all_changes
@@ -9,15 +7,12 @@ from ase.stress import voigt_6_to_full_3x3_stress
 
 from pusher_model.daughter_physics import FREQ_FLOOR_THZ
 
-from .artifacts import save as _json
-from .artifacts import serialize as _serialize
+from .artifacts import load, save, serialize
 from .progress import task
-
-COST_KEYS = ("force_calls", "phonon_calls", "relax_steps")
 
 
 def _save_npz(path, arrays):
-    _serialize(path, lambda f: np.savez_compressed(f, **arrays))
+    serialize(path, lambda f: np.savez_compressed(f, **arrays))
 
 
 def _load_npz(path):
@@ -28,24 +23,16 @@ def _load_npz(path):
 class _Meter:
     """Write the count before invoking a backend, including calls interrupted by a failed job."""
 
-    def __init__(self, directory, limit):
+    def __init__(self, directory):
         self.path = directory / "cost.json"
-        self.used = json.loads(self.path.read_text()) if self.path.exists() else dict.fromkeys(COST_KEYS, 0)
-        self.limits = dict(limit or {})
-        if set(self.limits) - set(COST_KEYS) or any(
-            type(x) is not int or x < 0 for x in self.limits.values()
-        ):
-            raise ValueError("Calculation budget must contain nonnegative integer counts")
+        # Retain the historical cost schema. Relaxation is accounted for separately.
+        self.used = (
+            load(self.path) if self.path.exists() else dict(force_calls=0, phonon_calls=0, relax_steps=0)
+        )
 
-    def check(self, **counts):
-        for k, count in counts.items():
-            if k in self.limits and self.used[k] + count > self.limits[k]:
-                raise ValueError(f"Calculation would exceed the {k} budget")
-
-    def charge(self, key):
-        self.check(**{key: 1})
-        self.used[key] += 1
-        _json(self.path, self.used)
+    def charge(self, key, count=1):
+        self.used[key] += count
+        save(self.path, self.used)
 
 
 def _atoms(geometry, masses, calc):
@@ -64,6 +51,12 @@ def _array(a, shape, label):
     if out.shape != shape or not np.isfinite(out).all():
         raise ValueError(f"Malformed or nonfinite {label}; expected {shape}")
     return out
+
+
+def _save_force(path, forces, nsc):
+    array = _array(forces, (nsc, 3), "signed supercell forces")
+    serialize(path, lambda f: np.save(f, array, allow_pickle=False))
+    return array
 
 
 def _baseline(geometry, masses, calc, file, meter):
@@ -134,10 +127,9 @@ def _signed_ifcs(ph, calc, directory, step, meter):
         return raw_file
     files = [directory / f"force-{j:05d}.npy" for j in range(6 * n)]
     marker = directory / "started.json"
-    meter.check(force_calls=sum(not f.is_file() for f in files), phonon_calls=int(not marker.is_file()))
     if not marker.is_file():
         meter.charge("phonon_calls")
-        _json(marker, {"force_supercell_sites": nsc})
+        save(marker, {"force_supercell_sites": nsc})
     signed = np.empty((n, 3, 2, nsc, 3))
     sc = ph.supercell
     completed = sum(path.is_file() for path in files)
@@ -145,7 +137,7 @@ def _signed_ifcs(ph, calc, directory, step, meter):
         for i, axis, s in np.ndindex(n, 3, 2):
             path = files[6 * i + 2 * axis + s]
             if path.is_file():
-                array = np.load(path, allow_pickle=False)
+                array = _array(np.load(path, allow_pickle=False), (nsc, 3), "signed supercell forces")
             else:
                 atoms = Atoms(
                     list(sc.symbols),
@@ -157,11 +149,9 @@ def _signed_ifcs(ph, calc, directory, step, meter):
                 )
                 atoms.positions[ph.primitive.p2s_map[i], axis] += (-step, step)[s]
                 meter.charge("force_calls")
-                forces = atoms.get_forces()
-                array = _array(forces, (nsc, 3), "signed supercell forces")
-                _serialize(path, lambda f: np.save(f, array, allow_pickle=False))
+                array = _save_force(path, atoms.get_forces(), nsc)
                 advance()
-            signed[i, axis, s] = _array(array, (nsc, 3), "signed supercell forces")
+            signed[i, axis, s] = array
     raw_fc = ((signed[:, :, 0] - signed[:, :, 1]) / (2 * step)).transpose(0, 2, 1, 3).copy()
     ph.force_constants = raw_fc.copy()
     # Finite differences of float32 forces can slightly violate translation and
@@ -318,4 +308,4 @@ def _parent_outputs(geometry, masses, baseline, ph, order, mesh, rigid, director
         )
     finally:
         work.unlink(missing_ok=True)
-    _json(directory / "parent.json", raw)
+    save(directory / "parent.json", raw)

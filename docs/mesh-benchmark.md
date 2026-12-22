@@ -44,11 +44,11 @@ Use the pinned environment and a checkout containing the v1.3 commit. The follow
 ```bash
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 scratch=$(mktemp -d)
-git archive 5695ca2 pusher/mesh.py pusher/physics.py | tar -x -C "$scratch"
+git archive 5695ca2 pusher/mesh.py pusher/physics.py pusher/force_constants.py | tar -x -C "$scratch"
 tar -xzf demo/ZrIr-evidence.tar.gz -C "$scratch"
 python -m experiments.mesh_benchmark --baseline "$scratch" --repeats 4 \
     "$scratch/ZrIr/parent" tests/fixtures/physical/2 tests/fixtures/physical/3
 python -m unittest tests.test_mesh tests.test_reduction tests.test_pipeline -v
 ```
 
-Supply additional parent or evaluation directories as positional arguments. The two reduced cases and the additional validation cases use local archives identified by the source paths in the results. Set `--repeats 0` to run only the numerical checks. The benchmark imports the old mesh and physics modules from the supplied trusted source and shares all other code with the current checkout. It copies only force inputs for each timed run, so a saved measurement cannot bypass either solver.
+Supply additional parent or evaluation directories as positional arguments. The extracted `$scratch/ZrIr/parent` replaces the local demo path in the archived results. The two reduced cases and additional validation cases use local archives identified by the source paths in the results. Set `--repeats 0` to run only the numerical checks. The benchmark imports the old mesh, physics and force-constant modules from the supplied trusted source and shares all other code with the current checkout. It copies only force inputs for each timed run, so a saved measurement cannot bypass either solver.

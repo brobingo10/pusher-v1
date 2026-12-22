@@ -10,11 +10,10 @@ from unittest.mock import PropertyMock, patch
 import numpy as np
 import torch
 
-from pusher import Config, generate, resume, verify
+from pusher import Config, generate, memory, resume, verify
 from pusher.artifacts import load, save
-from pusher import memory
 from pusher.bounded import check_cuda_graph
-from pusher.budget import check_memory, estimate
+from pusher.budget import AUTO_POLICY, check_memory, estimate, resolve
 from pusher.cli import parser_for_cli
 from pusher.force_constants import qpoint_chunk
 from pusher.pipeline import _prepare, _receipt
@@ -115,6 +114,44 @@ class BudgetTests(unittest.TestCase):
             args = parser.parse_args([command, "x", "--max-sites", "48", "--vram-fraction", ".7"])
             self.assertEqual((args.max_sites, args.vram_fraction), (48, 0.7))
         self.assertEqual(parser.parse_args(["validate", "--snapshot", "x", "--out", "y"]).max_sites, 48)
+
+    def test_automatic_search_checks_only_whole_parent_multiples(self):
+        hw = dict(neighbors=44, available_ram_bytes=16 << 30, host_baseline_bytes=memory.HOST_BASE)
+        for n, gib in [(16, 8), (48, 14)]:
+            resources = dict(hw, available_vram_bytes=gib << 30)
+            check_memory(n, resources, 0.85)
+            self.assertGreaterEqual(Config().budget(n, resources=resources)["max_index"], 1)
+            old = resolve(n, "auto", resources=resources, policy=None)
+            self.assertEqual(old["max_index"], 0)
+
+        # Compare the closed form to explicit per-cell checks around both switches.
+        for degree in (15, 44, 75, 135):
+            for gib in (1, 8, 12, 14, 24, 32):
+                resources = dict(hw, neighbors=degree, available_vram_bytes=gib << 30)
+                for n in (1, 3, 16, 48, 54):
+                    budget = Config().budget(n, resources=resources)
+                    for i in range(1, budget["max_index"] + 1):
+                        check_memory(i * n, resources, 0.85)
+                    with self.assertRaises(MemoryError):
+                        check_memory((budget["max_index"] + 1) * n, resources, 0.85)
+
+    def test_original_auto_plan_reuses_its_recorded_planner(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            cfg = Config(device="cpu", max_force_sites=128)
+            with (
+                patch("pusher.pipeline.sample", side_effect=KeyboardInterrupt),
+                self.assertRaises(KeyboardInterrupt),
+            ):
+                generate(EXAMPLES / "mp-1256", out, config=cfg)
+            plan = load(out / "plan.json")
+            self.assertEqual(plan.pop("budget_policy"), AUTO_POLICY)
+            save(out / "plan.json", plan)
+            with patch("pusher.memory.capacity", wraps=memory.capacity) as capacity:
+                self.assertEqual(resume(out), verify(out))
+            self.assertTrue(capacity.called)
+            self.assertTrue(all(c.kwargs["parent_sites"] is None for c in capacity.call_args_list))
+            self.assertEqual(load(out / "plan.json"), plan)
 
     def test_raw_screen_guard_precedes_model_load(self):
         session = Session(Config(device="cpu", max_force_sites=191))

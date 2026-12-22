@@ -116,6 +116,34 @@ def _summary(out, report, rows):
     return result
 
 
+def _digests(out):
+    manifest = out / "manifest.json"
+    return load(manifest)["sha256"] if manifest.is_file() else None
+
+
+def changed_exports(out, digests=None):
+    """Return repairable exports with bad digests. Never re-sign changed calculation inputs."""
+    if digests is None:
+        digests = _digests(out) or {}
+    root = out.resolve()
+    changed = set()
+    for name, digest in digests.items():
+        path = out / name
+        if not path.resolve().is_relative_to(root):
+            raise ValueError(f"Manifest entry outside the run directory: {name}")
+        if path.is_file() and sha(path) == digest:
+            continue
+        if (
+            name in ("summary.csv", "parent/POSCAR", "parent/parent.cif")
+            or (name.startswith(("stable/", "tolerance_only/")) and name.endswith((".cif", ".POSCAR")))
+            or (name.startswith("phonons/") and name.endswith(".png"))
+        ):
+            changed.add(name)
+        else:
+            raise ValueError(f"{name} changed since export. Check the original calculation evidence.")
+    return changed
+
+
 def summary(out):
     """Inspect a run without loading a model, replaying it or writing to it."""
     out = Path(out)
@@ -137,8 +165,8 @@ def summary(out):
                 supercell_budget=batch.get("supercell_budget"),
             )
         return dict(run=str(out), state="incomplete sampling")
-    if (out / "manifest.json").is_file():
-        digests = load(out / "manifest.json")["sha256"]
+    digests = _digests(out)
+    if digests is not None:
         for name in ("plan.json", "report.json", "parent/screen.json", "parent/relaxed.json"):
             if name in digests and sha(out / name) != digests[name]:
                 raise ValueError(f"{name} changed since export. Check the evidence with pusher verify.")
@@ -148,7 +176,7 @@ def summary(out):
     rows = [row for row, _ in _records(out, report)]
     for row in rows:
         plot = f"phonons/{row['structure']}.png"
-        if (out / plot).is_file():
+        if (digests is None or plot in digests) and (out / plot).is_file():
             row["phonons"] = plot
         for key in ("poscar", "cif"):
             if row[key] and not (out / row[key]).is_file():
@@ -156,14 +184,16 @@ def summary(out):
     return _summary(out, report, rows)
 
 
-def _structures(out, row, rec):
+def _structures(out, row, rec, changed):
     from ase.io import write
 
     from .physics import atoms
     from .structures import write_cif
 
     if row["cif"]:
-        write_cif(out / row["cif"], rec["geometry"])
+        # The Python API already writes raw-parent and verified daughter CIFs.
+        if row["cif"] in changed or not (out / row["cif"]).is_file():
+            write_cif(out / row["cif"], rec["geometry"])
         data = io.StringIO()
         write(data, atoms(rec["geometry"]), format="vasp", direct=True, sort=True, vasp5=True)
         text = "".join(line.rstrip() + "\n" for line in data.getvalue().splitlines())
@@ -175,11 +205,13 @@ def publish(out, report, *, plots=True):
     with exclusive(out):
         if load(out / "report.json") != report:
             raise ValueError("Report changed before export")
+        prior = _digests(out) or {}
+        changed = changed_exports(out, prior)
         records = list(_records(out, report))
         rows = []
         for i, (row, rec) in enumerate(track(records, "Exporting structures and results")):
             rows.append(row)
-            _structures(out, row, rec)
+            _structures(out, row, rec, changed)
             plot = f"phonons/{row['structure']}.png"
             if plots and row["min_frequency_thz"] is not None:
                 from .plot import plot_phonons
@@ -188,7 +220,8 @@ def publish(out, report, *, plots=True):
                     out / "parent" if not i else out / "evaluation" / str(report["attempts"][i - 1]["draw"])
                 )
                 plot_phonons(folder, rec, row, out / plot)
-            if (out / plot).exists():
+                row["phonons"] = plot
+            elif plot in prior and plot not in changed:
                 row["phonons"] = plot
         write_csv(out / "summary.csv", rows)
         paths = [

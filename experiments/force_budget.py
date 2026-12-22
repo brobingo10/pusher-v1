@@ -61,4 +61,7 @@ def measure(parent, repeats):
 
 
 if __name__ == "__main__":
-    measure(read(Path(__file__).resolve().parents[1] / "examples" / "POSCAR"), REPEATS)
+    parent = Path(__file__).resolve().parents[1] / "examples" / "POSCAR"
+    if not parent.is_file():
+        raise SystemExit("Run this experiment from a Pusher source tree containing examples/POSCAR.")
+    measure(read(parent), REPEATS)

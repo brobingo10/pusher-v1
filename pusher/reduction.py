@@ -76,8 +76,9 @@ def _observe(g, calc, saved, index):
     calc.reset()
     try:
         return properties(atoms(g, calc))
-    except (ValueError, FloatingPointError, RuntimeError):
-        # A failed or nonfinite single point cannot establish equivalence.
+    except FloatingPointError:
+        # Nonfinite observations cannot establish equivalence. Backend failures
+        # (including CUDA OOM) must interrupt the run before reduction is bound.
         return None
 
 
@@ -111,7 +112,7 @@ def _assess(original, ref, obs, mapping, n):
     return "accepted", errors
 
 
-def select(folder, original, ref, calc, *, checking=False):
+def select(folder, original, ref, calc, *, checking=False, resume_calc=None):
     """Bind trial observations separately from BFGS. CPU replay repeats every acceptance test."""
     path = folder / "reduction.json"
     saved = load(path) if checking or path.exists() else None
@@ -137,6 +138,8 @@ def select(folder, original, ref, calc, *, checking=False):
             trial.update(reason="parent_equivalent")
             continue
         evaluated.append(n)
+        if saved is None and resume_calc:
+            calc = resume_calc(n, 1)
         obs = _observe(g, calc, saved, len(trials) - 1)
         reason, errors = _assess(original, ref, obs, mapping, n)
         trial.update(reason=reason, observation=obs, **errors)

@@ -66,7 +66,7 @@ pusher batch examples/POSCAR examples/ZrIr.cif --out results/set
 pusher batch crystals/ --gpu 0 --out results/screen --non-interactive --offline
 ```
 
-`summary` reads saved results. `resume` continues interrupted stages or completes a proposals-only run. `verify` independently checks the stored evidence on CPU. The optional extra probes preserve the primary classification and write `extra-q.json`. Transfer the **whole directory** to retain replay and resume capabilities.
+`summary` reads saved results. `resume` completes pending work and repairs exported files. It can rebuild a report on CPU when all physical evidence is present. `verify` replays the stored evidence on CPU and checks the files listed in the export manifest. The optional extra probes preserve the primary classification and write `extra-q.json`. Transfer the **whole directory** to retain replay and resume capabilities.
 
 See the [CLI guide](docs/cli.md) for cache setup, Slurm, batch recovery, exit codes and interpretation. Run `pusher generate --help` to see all sampling controls.
 

@@ -207,6 +207,8 @@ class EvidenceTests(unittest.TestCase):
                 evaluate(self.out, device="cpu")
             cost = load(self.loc / "fc3/cost.json")
             self.assertFalse((self.loc / "fc4").exists())
+            with self.assertRaisesRegex(ValueError, "original environment"):
+                resume(self.out, threads=3)
             report = resume(self.out)
         self.assertEqual(load(self.loc / "fc3/cost.json"), cost)
         self.assertEqual(report["counts"]["strict"], 1)
@@ -220,6 +222,29 @@ class EvidenceTests(unittest.TestCase):
         save(path, receipt)
         with self.assertRaisesRegex(ValueError, "Replayed decision"):
             replay(self.loc)
+
+    def test_resume_from_signed_forces_needs_no_original_gpu(self):
+        with patch.object(Session, "calc", new=Springs()):
+            report = evaluate(self.out, device="cpu")
+        inputs = self.out / "evaluation/inputs.json"
+        record = load(inputs)
+        record["runtime"].update(device="cuda:0", gpu="prior allocation")
+        save(inputs, record)
+        for name in ("report.json", "evaluation/summary.json", "evaluation/0/verification.json"):
+            (self.out / name).unlink()
+        with patch("pusher.pipeline.Session", side_effect=AssertionError("Unexpected device setup")):
+            self.assertEqual(resume(self.out), report)
+            self.assertEqual(verify(self.out), report)
+        self.assertEqual(load(inputs), record)
+
+    def test_resume_from_fc3_veto_never_asks_for_fc4_or_a_calculator(self):
+        with patch.object(Session, "calc", new=UnstableSprings()):
+            report = evaluate(self.out, device="cpu")
+        for name in ("report.json", "evaluation/summary.json", "evaluation/0/verification.json"):
+            (self.out / name).unlink()
+        with patch("pusher.pipeline.Session", side_effect=AssertionError("Unexpected device setup")):
+            self.assertEqual(resume(self.out), report)
+        self.assertFalse((self.loc / "fc4").exists())
 
     def test_pre_adaptive_inputs_resume_and_verify_with_both_cells(self):
         with patch.object(Session, "calc", new=UnstableSprings()):

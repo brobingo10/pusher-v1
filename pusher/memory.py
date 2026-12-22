@@ -1,11 +1,11 @@
 """Inexpensive bounds for the pinned float32 TACE potential and signed IFC arrays."""
 
+import os
+import resource
 from bisect import bisect_left
 from functools import lru_cache
 from math import ceil, isqrt, pi
 from pathlib import Path
-import os
-import resource
 
 import numpy as np
 import torch
@@ -125,19 +125,8 @@ def snapshot(device, degree, *, loaded=False):
     )
 
 
-def capacity(resources, fraction, factor):
-    """Invert the quadratic host bound and each linear CUDA regime in constant time."""
-    degree = resources["neighbors"]
-    available = resources["available_vram_bytes"]
-    ram = int(resources["available_ram_bytes"] * RAM_FRACTION) - resources["host_baseline_bytes"]
-    # 1024*s² + (4096 + 256*d)*s <= ram/factor
-    b = 4096 + 256 * degree
-    ram_sites = (isqrt(b * b + 4096 * (max(0, ram) // factor)) - b) // 2048
-    if available is None:
-        return ram_sites, "RAM"
-    # A switch to recomputation can lower the peak. Every smaller cell, including
-    # the 3³ force lattice, must fit before increasing the allowed search range.
-    limit = int(available * fraction)
+def _cuda_atoms(degree, limit, step):
+    """Stop at the first regime with an unsafe multiple of the force-cell step."""
     last = INTERACTION_EDGES // degree
     for end, (per_edge, reserve) in (
         (min(PRODUCT_SITES, last), SMALL),
@@ -145,8 +134,29 @@ def capacity(resources, fraction, factor):
         (None, INTERACTIONS),
     ):
         atoms = max(0, int(limit / reserve) - MODEL) // ((NODE_KIB + per_edge * degree) * 1024)
-        if end is None or atoms < end:
-            break
-    if atoms // factor < ram_sites:
-        return atoms // factor, "VRAM"
+        # Checkpointing can lower the peak at the next boundary. Cross it
+        # only if every reachable graph up to this boundary already fits.
+        if end is None or atoms // step < end // step:
+            return atoms
+
+
+def capacity(resources, fraction, factors, *, parent_sites):
+    """Invert the quadratic host and piecewise linear CUDA bounds in constant time."""
+    degree = resources["neighbors"]
+    available = resources["available_vram_bytes"]
+    ram = int(resources["available_ram_bytes"] * RAM_FRACTION) - resources["host_baseline_bytes"]
+    # 1024*s² + (4096 + 256*d)*s <= ram/max(factors)
+    b = 4096 + 256 * degree
+    largest = max(factors)
+    ram_sites = (isqrt(b * b + 4096 * (max(0, ram) // largest)) - b) // 2048
+    if available is None:
+        return ram_sites, "RAM"
+    limit = int(available * fraction)
+    if parent_sites is None:
+        # The original v1.4 planner required every intermediate atom count to fit.
+        gpu_sites = _cuda_atoms(degree, limit, 1) // largest
+    else:
+        gpu_sites = min(_cuda_atoms(degree, limit, parent_sites * k) // k for k in factors)
+    if gpu_sites < ram_sites:
+        return gpu_sites, "VRAM"
     return ram_sites, "RAM"

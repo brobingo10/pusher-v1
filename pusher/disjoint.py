@@ -9,7 +9,7 @@ from ase import Atoms
 from ase.calculators.singlepoint import SinglePointCalculator
 
 from . import variable
-from .artifacts import bind, load, serialize
+from .artifacts import bind, load
 from .physics import POLICY, atoms, fd, force_identity, force_matrix, geometry_sha256, properties
 from .progress import task
 
@@ -183,7 +183,7 @@ def forces(folder, record, calc, *, sizes=None):
         matrix = force_matrix(record, k)
         ph = fd._phonon(g, masses, matrix, POLICY)
         fd._site_order(g, ph)
-        meter = fd._Meter(d, {})
+        meter = fd._Meter(d)
         fd._baseline(g, masses, calc, d / "baseline.npz", meter)
         nsc = len(ph.supercell)
         if nsc != len(masses) * round(np.linalg.det(matrix)):
@@ -201,8 +201,7 @@ def forces(folder, record, calc, *, sizes=None):
             while todo:
                 indices = todo[:width]
                 systems = [_displaced(ph, j) for j in indices]
-                for _ in indices:
-                    meter.charge("force_calls")
+                meter.charge("force_calls", len(indices))
                 try:
                     if len(indices) == 1 and nsc < 192:
                         systems[0].calc = calc
@@ -218,8 +217,7 @@ def forces(folder, record, calc, *, sizes=None):
                     torch.cuda.empty_cache()
                     continue
                 for j, value in zip(indices, values, strict=True):
-                    array = fd._array(value, (nsc, 3), "signed supercell forces")
-                    serialize(files[j], lambda f: np.save(f, array, allow_pickle=False))
+                    fd._save_force(files[j], value, nsc)
                 del todo[: len(indices)]
                 advance(len(indices))
         fd._signed_ifcs(ph, None, d, POLICY["displacement_angstrom"], meter)

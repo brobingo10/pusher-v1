@@ -9,21 +9,21 @@ import spglib
 from ase import Atoms
 from ase.optimize import BFGS
 
+from pusher_model import FREQUENCY_FLOOR_THZ, TACE_SHA256
 from pusher_model.budget import VRAM_FRACTION
 from pusher_model.daughter_physics import geometry_sha256
-from pusher_model.tace_encoder import TACE_SHA256
 
 from . import force_constants as fd
 from . import mesh as dense
 from .artifacts import bind, load, save, sha
 from .bounded import bounded
 from .progress import task
+from .weights import ensure
 
-WEIGHT = TACE_SHA256
 PROTO = "5f02e11f980bbf17787884ea99cbb42c27fd134b"
 POLICY = dict(
     model="TACE-OAM-L",
-    checkpoint_sha256=WEIGHT,
+    checkpoint_sha256=TACE_SHA256,
     prototype=PROTO,
     backend="OpenEquivariance",
     float32=True,
@@ -31,7 +31,7 @@ POLICY = dict(
     displacement_angstrom=0.01,
     unit_frequency_factor_thz=15.633302,
     force_tolerance_ev_a=0.001,
-    frequency_floor_thz=-0.1,
+    frequency_floor_thz=FREQUENCY_FLOOR_THZ,
     convergence_tolerance_thz=0.02,
     force_cells=[3, 4],
     meshes=[16, 32],
@@ -54,18 +54,17 @@ def geometry(atoms):
     )
 
 
-def calculator(path, device, *, vram_fraction=VRAM_FRACTION):
+def calculator(path, device, *, vram_fraction=VRAM_FRACTION, download=False):
     import torch
     from tace.interface.ase import TACEAseCalc
 
-    if sha(path) != WEIGHT:
-        raise RuntimeError("Wrong TACE checkpoint")
     if device.type != "cuda" or not torch.cuda.is_available():
         raise RuntimeError("TACE physical verification requires CUDA and OpenEquivariance")
     torch.cuda.set_device(device.index if device.index is not None else torch.cuda.current_device())
     torch.set_float32_matmul_precision("highest")
     torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
     torch.manual_seed(0)
+    path = ensure(path, download=download)
     calc = TACEAseCalc(str(path), device="cuda", dtype="float32", enable_oeq=True)
     from openequivariance import TensorProductConv
 
@@ -89,7 +88,7 @@ def properties(a):
     stress = a.get_stress(voigt=False).astype(float)
     energy = float(a.get_potential_energy())
     if not (np.isfinite(forces).all() and np.isfinite(stress).all() and np.isfinite(energy)):
-        raise ValueError("Nonfinite E/F/stress")
+        raise FloatingPointError("Nonfinite E/F/stress")
     return dict(
         energy_ev=energy,
         forces_ev_a=forces.tolist(),
@@ -178,7 +177,7 @@ def cell(rec, calc, work, size, parent):
     masses = atoms(g).get_masses()
     ph = fd._phonon(g, masses, force_matrix(rec, size), POLICY)
     order = fd._site_order(g, ph)
-    meter = fd._Meter(work, {})
+    meter = fd._Meter(work)
     base = fd._baseline(g, masses, calc, work / "baseline.npz", meter)
     raw = fd._signed_ifcs(ph, calc, work, POLICY["displacement_angstrom"], meter)
     with np.load(raw, allow_pickle=False) as ar:
@@ -193,7 +192,6 @@ def cell(rec, calc, work, size, parent):
         rigid,
         factor,
         POLICY["frequency_floor_thz"],
-        False,
         expansion=rec.get("expansion_matrix"),
         half_grid=np.full(3, half, dtype=int),
     )
@@ -245,16 +243,24 @@ def gamma_diagnostic(rec, out, size):
     )
 
 
-def qualify(rec, calc, out, role, *, adaptive=True, collect=None):
+def _needs_forces(folder):
+    return not ((folder / "raw.npz").is_file() and (folder / "baseline.npz").is_file())
+
+
+def qualify(rec, calc, out, role, *, adaptive=True, collect=None, get_calc=None):
     """Measure cells in order, deferring even the batched 4³ forces until needed."""
     if not rec["converged"]:
         return dict(decision="nonconverged", reason="relaxation", cells=[])
     adaptive = adaptive and role == "target"
     if collect and not adaptive:
         # Pre-adaptive LowK runs charged both cells even if the 3³ Γ test failed.
+        if get_calc and any(_needs_forces(out / f"fc{k}") for k in POLICY["force_cells"]):
+            calc = get_calc()
         collect(out, rec, calc)
     cells = []
     for k in POLICY["force_cells"]:
+        if get_calc and (adaptive or not collect) and _needs_forces(out / f"fc{k}"):
+            calc = get_calc(k)
         if collect and adaptive:
             collect(out, rec, calc, sizes=(k,))
         try:

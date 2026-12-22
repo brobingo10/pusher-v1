@@ -19,7 +19,7 @@ from pusher.replay import replay
 
 
 def baseline(root):
-    """Load the two changed modules from a trusted v1.3 checkout, sharing the remaining code."""
+    """Load the matched physics, mesh and force archive readers from a trusted v1.3 checkout."""
 
     def module(name):
         spec = importlib.util.spec_from_file_location(f"pusher.old_{name}", root / "pusher" / f"{name}.py")
@@ -29,6 +29,7 @@ def baseline(root):
 
     old = module("physics")
     old.dense = module("mesh")
+    old.fd = module("force_constants")
     if old.POLICY != physics.POLICY:
         raise ValueError("Baseline and candidate protocols differ")
     return old

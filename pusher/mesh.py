@@ -258,7 +258,7 @@ def _summarize(batches, grid, offsets, rigid, floor, expansion):
     )
 
 
-def _dense_grid(images, blocks, grid, rigid, factor, floor, progress, expansion=None, *, half_grid=None):
+def _dense_grid(images, blocks, grid, rigid, factor, floor, *, expansion=None, half_grid=None):
     """Stream the fine grid, retaining only the embedded coarse spectrum when requested."""
     offsets = grid_offsets(expansion)
     half = slices = None
@@ -273,28 +273,19 @@ def _dense_grid(images, blocks, grid, rigid, factor, floor, progress, expansion=
     return full
 
 
-def decide(cells, role, policy, original_dense_qualified=True, conflict_only=False, *, allow_veto=False):
+def decide(cells, role, policy, *, allow_veto=False):
     """Apply the registered tests in order. A lone 3³ daughter can only fail or remain pending."""
-    _require(
-        role in ("parent", "target") and (not conflict_only or role == "target"),
-        "Invalid role for range evaluation",
-    )
-    ineligible = role == "target" and (conflict_only or not original_dense_qualified)
-    exclusion = "conflict_only_observation" if conflict_only else "original_target_not_dense_qualified"
-    partial = (
-        allow_veto and role == "target" and not ineligible and len(cells) == 1 and cells[0]["force_cell"] == 3
-    )
+    _require(role in ("parent", "target"), "Invalid role for phonon verification")
+    partial = allow_veto and role == "target" and len(cells) == 1 and cells[0]["force_cell"] == 3
     if len(cells) < 2 and not partial:
-        return ("ineligible", exclusion) if ineligible else ("pending", "missing_larger_force_cell")
-    _require(partial or len(cells) == 2, "The range study compares exactly two distinct force cells")
+        return "pending", "missing_larger_force_cell"
+    _require(partial or len(cells) == 2, "Expected two distinct force cells")
     if any(c["max_force_ev_a"] > policy["force_tolerance_ev_a"] for c in cells):
-        return ("ineligible" if ineligible else "nonstationary"), "force_above_tolerance"
+        return "nonstationary", "force_above_tolerance"
     floor, tol = policy["frequency_floor_thz"], policy["convergence_tolerance_thz"]
     f3 = cells[0]["minimum_frequency_thz"]
     if not partial and (f3 < floor) != (cells[1]["minimum_frequency_thz"] < floor):
         return "real_space_conflict", "real_space_conflict"
-    if ineligible:
-        return "ineligible", exclusion
     if role == "parent":
         return (
             ("qualified", "stationary_saddle")

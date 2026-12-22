@@ -5,7 +5,10 @@ from collections.abc import Mapping
 import numpy as np
 from ase.data import atomic_numbers
 
-FREQ_FLOOR_THZ = -0.10
+from . import FREQUENCY_FLOOR_THZ
+
+# Historical import used by archived force readers.
+FREQ_FLOOR_THZ = FREQUENCY_FLOOR_THZ
 
 
 def _digest(data):

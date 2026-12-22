@@ -22,6 +22,8 @@ from pusher import Config, generate, weights
 from pusher.artifacts import load, save, sha
 from pusher.cli import main, parser_for_cli
 from pusher.runtime import Session
+from pusher.structures import write_cif
+from pusher_selector.sample import read_mode_catalog
 from tests.test_reduction import PARENT, Springs, batch, draw_for
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -177,6 +179,70 @@ class CLITests(unittest.TestCase):
         self.assertTrue((self.run_dir / "phonons/parent.png").is_file())
         save(self.run_dir / "draws.json", {})
         self.assertIn("changed after sampling", invoke("resume", self.run_dir, code=1)[1])
+
+    def test_partial_screen_import_recovers_from_batch_source(self):
+        with patch("pusher.pipeline.sample", side_effect=KeyboardInterrupt):
+            invoke("batch", PARENT, "--device", "cpu", "--max-sites", 1, "-o", self.run_dir, code=130)
+        child = self.run_dir / "001-mp-1256"
+        spectrum = child / "parent/spectrum.npz"
+        spectrum.unlink()
+        self.assertIn("same --out", invoke("resume", child, code=1)[1])
+        invoke("resume", self.run_dir, "--no-plots", "--offline")
+        self.assertEqual(sha(spectrum), sha(PARENT / "spectrum.npz"))
+        self.assertTrue((child / "report.json").is_file())
+
+    def test_batch_repairs_missing_exports_without_a_session(self):
+        invoke("batch", PARENT, "--device", "cpu", "--max-sites", 1, "--no-plots", "-o", self.run_dir)
+        path = self.run_dir / "001-mp-1256/parent/parent.cif"
+        original = sha(path)
+        path.unlink()
+        with patch("pusher.jobs._session", side_effect=AssertionError):
+            invoke("resume", self.run_dir, "--no-plots", "--offline")
+        self.assertEqual(sha(path), original)
+
+    def test_export_validation_and_repair(self):
+        draw = draw_for(Atoms("Al", cell=3 * np.eye(3), pbc=True).repeat((2, 1, 1)))
+        with (
+            patch("pusher.pipeline.sample", return_value=([draw], None)),
+            patch.object(Session, "calc", new=Springs()),
+            patch("pusher.disjoint.forward", batch),
+            patch("pusher_selector.sample.read_mode_catalog", wraps=read_mode_catalog) as catalog,
+            patch("pusher.pipeline.write_cif", wraps=write_cif) as generated,
+            patch("pusher.structures.write_cif", wraps=write_cif) as exported,
+        ):
+            invoke("generate", PARENT, "--device", "cpu", "--samples", 1, "-o", self.run_dir)
+        catalog.assert_called_once()
+        written = [c.args[0] for c in generated.call_args_list + exported.call_args_list]
+        self.assertEqual(len(written), len(set(written)))
+        out = self.run_dir
+        cif = out / "stable/daughter-001.cif"
+        poscar = cif.with_suffix(".POSCAR")
+        plot = "phonons/draw-001.png"
+        original = sha(cif)
+        cif.write_text("damaged")
+        poscar.unlink()
+        (out / plot).write_text("damaged")
+        (out / "summary.csv").write_text("damaged")
+        error = invoke("verify", out, code=1)[1]
+        for name in (cif.name, poscar.name, plot, "summary.csv"):
+            self.assertIn(name, error)
+        summary = out / "evaluation/summary.json"
+        digest = sha(summary)
+        summary.unlink()
+        with patch("pusher.pipeline.Session", side_effect=AssertionError):
+            invoke("resume", out, "--no-plots")
+        self.assertEqual(sha(summary), digest)
+        self.assertEqual(sha(cif), original)
+        self.assertTrue(poscar.is_file())
+        self.assertNotIn(plot, load(out / "manifest.json")["sha256"])
+        checked = json.loads(invoke("verify", out, "--json")[0])
+        self.assertIsNone(checked["rows"][1]["phonons"])
+        inputs = out / "evaluation/inputs.json"
+        record = load(inputs)
+        record["runtime"]["threads"] += 1
+        save(inputs, record)
+        self.assertIn("inputs.json changed", invoke("verify", out, code=1)[1])
+        self.assertIn("inputs.json changed", invoke("resume", out, code=1)[1])
 
     def test_reduced_cell_export_and_idempotent_cpu_resume(self):
         a = Atoms("Al", cell=3 * np.eye(3), pbc=True).repeat((2, 1, 1))

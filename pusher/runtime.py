@@ -17,9 +17,8 @@ from pusher_model.tace_encoder import TACE_SHA256
 from pusher_selector.sample import DEFAULT, load_selector
 from pusher_selector.schedule import STRATEGIES
 
-from . import __version__
+from . import __version__, memory
 from .artifacts import sha
-from . import memory
 from .budget import FORCE_FACTOR, resolve
 from .physics import PROTOCOL, calculator
 from .progress import task
@@ -181,7 +180,12 @@ class Session:
                 "Use pusher sample on a screened directory for CPU proposals."
             )
         with task("Loading TACE-OAM-L"), native_backend():
-            return calculator(self.weights, self.device, vram_fraction=self.config.vram_fraction)
+            return calculator(
+                self.config.tace,
+                self.device,
+                vram_fraction=self.config.vram_fraction,
+                download=not self.config.offline,
+            )
 
     @cached_property
     def checkpoint_digest(self):

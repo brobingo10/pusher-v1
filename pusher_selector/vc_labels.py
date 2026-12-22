@@ -35,32 +35,10 @@ def table(path, rows):
         writer.writerows(rows)
 
 
-def jobs(release):
-    """Join executed actions to their sealed measurements using the train partition only."""
-    if (
-        release.split != "train"
-        or release.identity["manifest_sha256"] != MANIFEST
-        or release.identity["snapshot"] != SNAPSHOT
-    ):
-        raise ValueError(f"Expected the training partition of release {SNAPSHOT}")
-
-    def by_split(name):
-        return _partition(release.directory / name, release.hashes[name], "train")
-
-    def checked(ref):
-        path = (release.root / ref["path"]).resolve(strict=True)
-        if not path.is_relative_to(release.root):
-            raise ValueError("Source outside the release workspace")
-        return checked_json(path, ref["sha256"])
-
-    parents = {r["root_id"]: r for r in by_split("parents.jsonl")}
-    attempts = {r["job_id"]: r for r in by_split("attempts.jsonl")}
-    representatives = {r["path"]: r for r in by_split("representatives.jsonl")}
-    if not (len(attempts) == 2014 and len(representatives) == 1822):
-        raise ValueError("Expected 2,014 measured launches and 1,822 representatives on train")
+def _direct_routes(routes, attempts, parents, rejects):
+    """Retain one-hop launches, including only transfers from their actual fixed endpoint."""
     candidates = defaultdict(list)
-    rejects = Counter()
-    for r in by_split("routes.jsonl"):
+    for r in routes:
         a = attempts[r["job_id"]]
         if not (
             a["roots"] == [r["root_id"]]
@@ -89,7 +67,42 @@ def jobs(release):
         candidates[r["job_id"]].append(r)
     if not (set(candidates) == set(attempts)):
         raise ValueError("Every measured attempt must have a direct launch record")
-    pending = defaultdict(lambda: dict(actions=[], power=[]))
+    return candidates
+
+
+def _outcome(job, route, attempt, representatives, checked):
+    """Verify a measurement against its training representative before labeling it."""
+    endpoint = attempt.get("representative")
+    if not endpoint:
+        if attempt["status"] not in ("nonconverged", "not_lower"):
+            raise ValueError(f"Missing representative for job {job}")
+        return attempt["status"], False
+    ref = representatives[endpoint]
+    if not (ref["formula_key"] == route["formula_key"] and ref["split"] == "train"):
+        raise ValueError(f"Representative for job {job} crosses the split or composition")
+    decision = checked(ref["proof"]["verified"])
+    if not (
+        (decision["decision"], decision["strict"], decision["minima_thz"], decision["tag"])
+        == (ref["decision"], ref["strict"], ref["minima_thz"], ref["geometry_sha256"])
+    ):
+        raise ValueError(f"Phonon receipt differs from the representative for job {job}")
+    if not (
+        ref["strict"] == (ref["qualified"] and len(ref["minima_thz"]) == 4 and min(ref["minima_thz"]) >= 0)
+    ):
+        raise ValueError(f"Strict flag disagrees with the four minima for job {job}")
+    if not (ref["stress_gpa"] <= 0.01 and ref["fmax_ev_a"] <= 0.0005):
+        raise ValueError(f"Force or stress exceeds the convergence tolerance for job {job}")
+    if ref["strict"]:
+        replay = checked(ref["proof"]["replay"])
+        if not (replay["full_grid"] and replay["max_delta_thz"] < 2e-5):
+            raise ValueError(f"Strict endpoint failed full replay for job {job}")
+    if route["status"] == "candidate":
+        if not (route["measured_endpoint"] == endpoint and route["decision"] == ref["decision"]):
+            raise ValueError(f"Measured endpoint or decision mismatch for job {job}")
+    return ("strict" if ref["strict"] else ref["decision"]), ref["strict"]
+
+
+def _actions(candidates, attempts, parents, representatives, checked, pending, rejects):
     inventory = []
     for job, rs in candidates.items():
         # Historical copies of the same route are not distinct attempts.
@@ -105,38 +118,7 @@ def jobs(release):
             raise ValueError(f"Arrival status changed for job {job}")
         if not (r["root_id"] in parents and len(r["directions"]) == 1):
             raise ValueError(f"Expected one direction from a training parent for job {job}")
-        endpoint = a.get("representative")
-        if endpoint:
-            ref = representatives[endpoint]
-            if not (ref["formula_key"] == r["formula_key"] and ref["split"] == "train"):
-                raise ValueError(f"Representative for job {job} crosses the split or composition")
-            decision = checked(ref["proof"]["verified"])
-            if not (
-                (decision["decision"], decision["strict"], decision["minima_thz"], decision["tag"])
-                == (ref["decision"], ref["strict"], ref["minima_thz"], ref["geometry_sha256"])
-            ):
-                raise ValueError(f"Phonon receipt differs from the representative for job {job}")
-            if not (
-                ref["strict"]
-                == (ref["qualified"] and len(ref["minima_thz"]) == 4 and min(ref["minima_thz"]) >= 0)
-            ):
-                raise ValueError(f"Strict flag disagrees with the four minima for job {job}")
-            if not (ref["stress_gpa"] <= 0.01 and ref["fmax_ev_a"] <= 0.0005):
-                raise ValueError(f"Force or stress exceeds the convergence tolerance for job {job}")
-            if ref["strict"]:
-                replay = checked(ref["proof"]["replay"])
-                if not (replay["full_grid"] and replay["max_delta_thz"] < 2e-5):
-                    raise ValueError(f"Strict endpoint failed full replay for job {job}")
-            hit = ref["strict"]
-            status = ref["decision"] if not hit else "strict"
-            if r["status"] == "candidate":
-                if not (r["measured_endpoint"] == endpoint and r["decision"] == ref["decision"]):
-                    raise ValueError(f"Measured endpoint or decision mismatch for job {job}")
-        else:
-            if a["status"] not in ("nonconverged", "not_lower"):
-                raise ValueError(f"Missing representative for job {job}")
-            status = a["status"]
-            hit = False
+        status, hit = _outcome(job, r, a, representatives, checked)
         v = r["view"]
         root = r["root_id"]
         pid = r["ancestor_id"]
@@ -149,7 +131,7 @@ def jobs(release):
             route=r["route"],
             outcome=status,
             hit=int(hit),
-            endpoint=endpoint,
+            endpoint=a.get("representative"),
             method=r["method"],
             role="root" if pid == root else "intermediate",
         )
@@ -178,8 +160,12 @@ def jobs(release):
                 base_sha=tag(meta["generation_parent"]),
             )
         )
+    return inventory
+
+
+def _power_targets(pairs, parents, pending):
     power = []
-    for r in by_split("train/pairs.jsonl"):
+    for r in pairs:
         root = r["root_id"]
         if not (r["strict"] and r["formula_key"] == parents[root]["formula_key"]):
             raise ValueError(f"Expected a strict training target with the same composition for {root}")
@@ -202,6 +188,10 @@ def jobs(release):
         pending[r["parent_id"]]["power"].append(dict(info=info, view=r, ancestor_sha=r["ancestor_sha256"]))
     if not (len(power) == 855):
         raise ValueError("Expected 855 default training pairs")
+    return power
+
+
+def _parent_inputs(root_dir, parents, pending):
     todo = []
     for pid, obs in sorted(pending.items()):
         items = obs["actions"] + obs["power"]
@@ -212,19 +202,50 @@ def jobs(release):
             p = parents[root]
             if not (items[0]["ancestor_sha"] == p["geometry_sha256"]):
                 raise ValueError(f"Root geometry digest mismatch for {pid}")
-            files = (release.root / "data" / pid, p["condition_sha256"], "spectrum.npz", p["spectrum_sha256"])
+            files = (root_dir / "data" / pid, p["condition_sha256"], "spectrum.npz", p["spectrum_sha256"])
         else:
             v = items[0]["view"]
             if not (v["parent_dir"].startswith("conditions/train/") and pid == v["parent_id"]):
                 raise ValueError(f"Invalid intermediate training parent {pid}")
             files = (
-                release.root / v["parent_dir"],
+                root_dir / v["parent_dir"],
                 v["condition_sha256"],
                 v["spectrum"],
                 v["spectrum_sha256"],
             )
         todo.append((pid, files, obs))
-    return todo, inventory, power, rejects
+    return todo
+
+
+def jobs(release):
+    """Join executed actions to their sealed measurements using the train partition only."""
+    if (
+        release.split != "train"
+        or release.identity["manifest_sha256"] != MANIFEST
+        or release.identity["snapshot"] != SNAPSHOT
+    ):
+        raise ValueError(f"Expected the training partition of release {SNAPSHOT}")
+
+    def by_split(name):
+        return _partition(release.directory / name, release.hashes[name], "train")
+
+    def checked(ref):
+        path = (release.root / ref["path"]).resolve(strict=True)
+        if not path.is_relative_to(release.root):
+            raise ValueError("Source outside the release workspace")
+        return checked_json(path, ref["sha256"])
+
+    parents = {r["root_id"]: r for r in by_split("parents.jsonl")}
+    attempts = {r["job_id"]: r for r in by_split("attempts.jsonl")}
+    representatives = {r["path"]: r for r in by_split("representatives.jsonl")}
+    if not (len(attempts) == 2014 and len(representatives) == 1822):
+        raise ValueError("Expected 2,014 measured launches and 1,822 representatives on train")
+    rejects = Counter()
+    candidates = _direct_routes(by_split("routes.jsonl"), attempts, parents, rejects)
+    pending = defaultdict(lambda: dict(actions=[], power=[]))
+    inventory = _actions(candidates, attempts, parents, representatives, checked, pending, rejects)
+    power = _power_targets(by_split("train/pairs.jsonl"), parents, pending)
+    return _parent_inputs(release.root, parents, pending), inventory, power, rejects
 
 
 def family(args):

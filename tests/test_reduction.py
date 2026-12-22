@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import numpy as np
+import torch
 from ase import Atoms
 from ase.build import make_supercell
 from ase.calculators.calculator import Calculator, all_changes
@@ -94,6 +95,10 @@ class ReductionTests(unittest.TestCase):
     def test_reject_non_equivalent_single_points_and_replay_fallback(self):
         g = geometry(self.large)
         ref = dict(parent=draw_for(self.large)["parent"], energy_ev=-1.0)
+        calc = Springs()
+        rec = dict(geometry=g, converged=True, **properties(atoms(g, calc)))
+        rec["forces_ev_a"][1][0] = rec["fmax_ev_a"] = 0.0004
+        rec["stress_tensile_ev_a3"] = (np.eye(3) * 0.004 * GPa).tolist()
         for reason, energy, force, stress in [
             ("delta_ev_atom", -1.0001, 0, 0),
             ("delta_force_ev_a", -1, -0.0004, 0),
@@ -104,16 +109,13 @@ class ReductionTests(unittest.TestCase):
         ]:
             with self.subTest(reason=reason, force=force, stress=stress), TemporaryDirectory() as d:
                 folder = Path(d)
-                calc = Springs()
-                rec = dict(geometry=g, converged=True, **properties(atoms(g, calc)))
-                rec["forces_ev_a"][1][0] = rec["fmax_ev_a"] = 0.0004
-                rec["stress_tensile_ev_a3"] = (np.eye(3) * 0.004 * GPa).tolist()
                 save(folder / "relaxed.json", rec)
+                values = dict(
+                    energy=energy, forces=np.array([[force, 0, 0]]), stress=np.eye(3) * stress * GPa
+                )
 
-                def calculate(*args, **kwargs):
-                    calc.results = dict(
-                        energy=energy, forces=np.array([[force, 0, 0]]), stress=np.eye(3) * stress * GPa
-                    )
+                def calculate(*args, result=values, **kwargs):
+                    calc.results = result.copy()
 
                 with patch.object(calc, "calculate", side_effect=calculate):
                     chosen, info = reduction.select(folder, rec, ref, calc)
@@ -122,6 +124,22 @@ class ReductionTests(unittest.TestCase):
                 self.assertEqual(chosen, rec)
                 self.assertEqual(reduction.select(folder, rec, ref, None, checking=True), (chosen, info))
                 self.assertEqual(reduction.verification_record(folder), rec)
+
+    def test_backend_failure_leaves_primitive_trial_resumable(self):
+        g = geometry(self.large)
+        calc = Springs()
+        rec = dict(geometry=g, converged=True, **properties(atoms(g, calc)))
+        ref = dict(parent=draw_for(self.large)["parent"], energy_ev=-1.0)
+        save(self.out / "relaxed.json", rec)
+        for error in (torch.cuda.OutOfMemoryError, RuntimeError, ValueError):
+            with patch("pusher.reduction.properties", side_effect=error("backend failed")):
+                with self.assertRaisesRegex(error, "backend failed"):
+                    reduction.select(self.out, rec, ref, calc)
+            self.assertFalse((self.out / "reduction.json").exists())
+        chosen, info = reduction.select(self.out, rec, ref, calc)
+        self.assertEqual(info["reduction_reason"], "accepted")
+        self.assertEqual(info["verification_sites"], 1)
+        self.assertEqual(reduction.select(self.out, rec, ref, None, checking=True), (chosen, info))
 
     def test_only_smallest_converged_equivalent_wins(self):
         matches = _Geometries(match_supercells=False)
@@ -185,7 +203,7 @@ class ReductionTests(unittest.TestCase):
         # A minimum on a shifted grid must survive, with only Gamma translations removed.
         images = np.array([[0, 0, 0], [1, 0, 0], [-1, 0, 0], [2, 0, 0], [-2, 0, 0]])
         blocks = np.array([0.5, -0.5, -0.5, 0.25, 0.25])[:, None, None] * np.eye(3)
-        result = mesh._dense_grid(images, blocks, np.full(3, n), np.arange(3), 1.0, -0.1, False, expansion=h)
+        result = mesh._dense_grid(images, blocks, np.full(3, n), np.arange(3), 1.0, -0.1, expansion=h)
         freqs = mesh._frequencies(np.linalg.eigvalsh(mesh._direct(q, images, blocks)), 1.0)
         self.assertAlmostEqual(result["minimum_frequency_thz"], freqs[1:].min(), places=10)
         self.assertEqual(result["below_floor_modes"], (freqs[1:] < -0.1).sum())

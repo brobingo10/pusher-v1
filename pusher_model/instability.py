@@ -3,7 +3,7 @@ import numpy as np
 from ase.data import atomic_numbers
 
 
-FREQUENCY_FLOOR_THZ = -0.10
+from . import FREQUENCY_FLOOR_THZ as FREQUENCY_FLOOR_THZ
 
 
 DEGENERACY_TOL_THZ = 1e-4

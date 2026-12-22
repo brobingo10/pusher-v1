@@ -5,6 +5,7 @@ from collections import defaultdict
 from hashlib import sha256
 from pathlib import Path
 
+from pusher_model import FREQUENCY_FLOOR_THZ
 from pusher_model.daughter_physics import geometry_sha256
 from pusher_model.saddle_modes import read_mode_catalog
 from pusher_model.tace_encoder import TACE_SHA256
@@ -67,7 +68,7 @@ class ParentRecords:
         minima = [m["minimum_frequency_thz"] for c in evidence["cells"] for m in (c, c["half_mesh"])]
         if (geometry_sha256(row["daughter"]) != row["daughter_sha256"]
                 or evidence["decision"] != "qualified" or len(minima) != 4
-                or min(minima) < -.1 or (min(minima) >= 0) != row["nonnegative"]):
+                or min(minima) < FREQUENCY_FLOOR_THZ or (min(minima) >= 0) != row["nonnegative"]):
             raise ValueError(f"Unverified daughter at {path}")
 
 
@@ -84,7 +85,7 @@ class Release(ParentRecords):
         physics = meta["physics"]
         if (meta["format"] != "pusher-tace-v1" or physics["checkpoint_sha256"] != TACE_SHA256
                 or physics["unit_frequency_factor_thz"] != THZ or physics["conditioning_grid"] != 8
-                or physics["frequency_floor_thz"] != -.10):
+                or physics["frequency_floor_thz"] != FREQUENCY_FLOOR_THZ):
             raise ValueError("Expected the pinned TACE-OAM-L parent convention")
         self.identity = dict(snapshot=self.directory.name, manifest_sha256=sha256(raw).hexdigest(),
                              index="pairs.jsonl", index_sha256=self.hashes["pairs.jsonl"], physics=physics)

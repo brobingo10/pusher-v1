@@ -64,7 +64,9 @@ pusher batch inputs/ --parent-copies 4 --max-force-sites 8192 --out results/boun
 
 A parent with **n** sites generates `n × det(H)` sites for an integer commensurate matrix H. For example, doubling a 54-site parent requires 108 generation sites and a 6,912-site force cell. Only compatible unstable modes within the resolved budget can be drawn. A zero-proposal report explains an exclusion.
 
-`plan.json` records the controls and `resources.json` freezes the planning snapshot before sampling. For a qualified parent, `draws.json`, `report.json` and JSON summaries include the resolved `supercell_budget`, the limiting resource and estimated peaks for the largest allowed multiple of the parent. The batch CSV includes each parent’s effective cap. Resume reuses the recorded search budget and checks current resources before physical work. Start a fresh output directory to change the search. Old plans retain their recorded limits.
+`plan.json` records the controls and `resources.json` freezes the planning snapshot before sampling. New automatic plans record `budget_policy=whole_parent_v1`. This policy checks the 3³ and 4³ force lattices at whole multiples of the parent. Earlier automatic plans retain the original continuous size bound. Fixed searches keep their numeric cap.
+
+For a qualified parent, `draws.json`, `report.json` and JSON summaries include the resolved `supercell_budget`, the limiting resource and estimated peaks for the largest allowed multiple of the parent. The batch CSV includes each parent’s effective cap. Resume reuses the recorded search budget and checks current resources before physical work. Start a fresh output directory to change the search.
 
 ### Zirconium iridium example
 
@@ -91,9 +93,11 @@ pusher verify results/split
 ```
 
 - `summary` inspects the saved state without writing. `--json` returns the counts and rows at full precision for a completed run.
-- `resume` reads the immutable plan, including the original seed and selector identity. It can continue parent preparation from the saved input. LowK checkpoints active relaxation paths every 50 steps and saves individual displacement forces until the force archive is complete. Stages with no committed checkpoint restart. Keep the original settings and runtime for a partially evaluated run. Repeat explicit model paths if needed.
-- A completed `sample` can start evaluation on a different device with `resume` or `evaluate`. A completed calculation can regenerate CSV, POSCAR and plots with `resume` without new TACE calls. `--no-plots` skips rendering. Use a fresh output directory when changing sampling settings.
-- `verify` replays trajectories, group decisions and signed-force phonons on CPU. For unrounded evidence retain `parent/`, `evaluation/`, the proposal files, JSON receipts and daughter records together. `manifest.json` lists the exported files and key records with SHA-256 digests. The calculation stores device and package identities in `plan.json` and `evaluation/inputs.json`. Earlier evaluations keep their recorded cell and grouping policies.
+- `resume` uses the original seed, selector and inputs. If a single screened import stopped before copying the full parent, repeat the original command with the same `--out`. A batch can recover that import from the source path in `batch.json`.
+- LowK checkpoints active relaxation paths every 50 steps and saves individual displacement forces until the force archive is complete. Pending calculator work requires the original evaluation runtime. Repeat explicit model paths if needed. A GPU or backend failure during primitive evaluation now interrupts the run before recording a reduction. Older `invalid_observation` records may also represent a backend failure. Review the original logs before relying on those records.
+- A completed `sample` can start evaluation on a different device with `resume` or `evaluate`. When the physical evidence is complete, `resume` can rebuild the summary and report on CPU without loading TACE. It can also regenerate CSV, CIF, POSCAR and plots. `--no-plots` skips rendering and retains links only to plots matching their prior checksums.
+- `verify` replays daughter trajectories, grouping and signed-force phonons on CPU. For raw inputs it also checks the parent's starting coordinates, fixed-cell trajectory and phonon replay. Imported screens contain the parent conditioning data and spectrum only. Keep `parent/`, `evaluation/`, the proposal files, JSON receipts and daughter records together.
+- When `manifest.json` is present, `verify` checks its file digests after physical replay. Changed or missing exports cause a nonzero exit even if physical replay passed. Use `resume` to repair them. Recover altered calculation evidence from a trusted copy. Python API runs without a manifest support physical replay alone.
 - New evaluations record `daughter_verification` in `evaluation/inputs.json`. Evaluations started before this field was introduced retain the original two-cell schedule on resume and verification.
 
 ## Batches and Slurm
@@ -104,7 +108,7 @@ pusher summary results/set
 pusher resume results/set --offline
 ```
 
-Batch accepts explicit files, screened parents or input directories. A directory scan is nonrecursive and sorted, accepting CIF, VASP, POSCAR and CONTCAR files. Parents run serially on one GPU and reuse the calculator. Numbered subdirectories avoid collisions. The root `summary.csv` and `batch-results.json` record parent counts and errors after each parent. Per-parent directories contain the full structure tables. Failed parents do not stop later ones. Resume skips completed jobs and retries unfinished ones. Keep unstarted inputs at their original paths.
+Batch accepts explicit files, screened parents or input directories. A directory scan is nonrecursive and sorted, accepting CIF, VASP, POSCAR and CONTCAR files. Parents run serially on one GPU and reuse the calculator. Numbered subdirectories avoid collisions. The root `summary.csv` and `batch-results.json` record parent counts and errors after each parent. Per-parent directories contain the full structure tables. Failed parents do not stop later ones. Resume skips intact completed jobs, repairs damaged exports and continues unfinished calculations. Keep unstarted inputs at their original paths.
 
 For a Slurm job, first stage the cache on a connected node. Adjust the GPU request and environment paths to your cluster.
 

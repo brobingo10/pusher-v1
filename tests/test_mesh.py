@@ -44,7 +44,6 @@ class EmbeddedMeshTests(unittest.TestCase):
                         rigid,
                         1.0,
                         -0.1,
-                        False,
                         expansion=h,
                         half_grid=np.full(3, n // 2),
                     )
@@ -88,7 +87,6 @@ class EmbeddedMeshTests(unittest.TestCase):
             np.arange(3),
             1.0,
             -0.1,
-            False,
             half_grid=np.full(3, 16),
         )
         for level, n in ((result, 32), (result["half_mesh"], 16)):

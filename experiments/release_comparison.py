@@ -146,8 +146,9 @@ def audit(root):
 
 def fixed_sampling(root):
     """Isolate generation from differences in freshly computed parent force constants."""
-    import numpy as np
     from tempfile import TemporaryDirectory
+
+    import numpy as np
 
     from pusher import Config, generate
     from pusher.artifacts import load, save
@@ -202,6 +203,8 @@ def main():
         help="1–4 time one CLI process each, 5 audits on CPU, 6 resamples the saved screens on CUDA",
     )
     args = parser.parse_args()
+    if not (ROOT / "examples").is_dir():
+        parser.error("Run the comparison from a Pusher checkout or extracted source archive.")
     root = args.out.resolve()
     for step in args.steps:
         if step == 5:

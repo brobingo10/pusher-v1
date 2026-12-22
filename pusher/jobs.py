@@ -1,11 +1,12 @@
 """Single and serial batch jobs. The physics pipeline owns all calculation state."""
 
 import re
+from functools import cache
 from pathlib import Path
 
 from .artifacts import bind, exclusive, load, save
 from .progress import log, track
-from .results import publish, summary, write_csv
+from .results import changed_exports, publish, summary, write_csv
 
 
 def _stem(path):
@@ -169,24 +170,31 @@ def batch(args):
         bind(path, plan)
         result = batch_summary(out)
         rows = result["parents"]
-        session = None
+
+        @cache
+        def session():
+            return _session(config)
+
         for row in track(rows, "Processing parents"):
             target = out / row["run"]
             source = Path(row["source"])
             log(f"Parent · {row['run']}")
             try:
                 resume_child = continuing and (target / "plan.json").is_file()
-                if resume_child and row["state"] == "complete" and (target / "report.json").exists():
+                complete = (
+                    resume_child
+                    and row["state"] == "complete"
+                    and (target / "report.json").is_file()
+                    and (not row["proposed"] or (target / "evaluation/summary.json").is_file())
+                )
+                if complete and (target / "manifest.json").is_file() and not changed_exports(target):
                     data = summary(target)
                 else:
-                    if not resume_child:
-                        _check_source(source)
-                    if session is None:
-                        session = _session(config)
                     if resume_child:
-                        report = pipeline.resume(target, session=session)
+                        report = pipeline._resume(target, lambda *_: session(), original=source)
                     else:
-                        report = pipeline.run_parent(source, target, session)
+                        _check_source(source)
+                        report = pipeline.run_parent(source, target, session())
                     data = publish(target, report, plots=not args.no_plots)
                 budget = data.get("supercell_budget", {})
                 row.update(
